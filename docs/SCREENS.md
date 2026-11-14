@@ -710,6 +710,24 @@ Three levels, each its own list, and nothing is announced in the background.
 - GeneralMenuNavigator keeps the `MailboxList` / `MailboxContent` overlays only as a filter, so the
   home screen never leaks into the moment between the inbox opening and MailboxNavigator taking over.
 
+## Social V2 Blade, Discord Chat, Gatherings (not yet live)
+
+Replaces the Friends Panel below when the server's `SocialBladeV2Status` switch is on. Written from
+decompiled code, not yet run in game. Full reference: [SOCIAL_V2.md](SOCIAL_V2.md).
+
+**Navigators (src/Core/Services/SocialV2/):**
+- `SocialBladeNavigator` (61) - the blade. Main level: tabs (Friends, Gatherings), "Your status", the tab's
+  content (friend folders, or Gathering actions and Gatherings). Folder level: players with Left/Right actions
+  (Chat, Accept, Decline, Revoke, then the info panel's buttons). Status level: Online/Idle/Do Not Disturb/Invisible.
+- `GatheringNavigator` (63) - a Gathering's page (overview, About/Chat/other tabs, Members with admin actions,
+  Invite, Close), the create wizard (Step x/y, fields, Previous/Next) and the join-by-code panel.
+- `SocialChatV2Navigator` (64) - a direct conversation (Arena and Discord friends).
+
+**Trigger:** F4 (toggles the blade from any menu) or the nav bar social icon
+**Close:** Backspace (one level up; on the blade's main level it closes the blade)
+
+---
+
 ## Friends Panel (Social System)
 
 **Navigator:** `GeneralMenuNavigator` (overlay mode via element grouping)

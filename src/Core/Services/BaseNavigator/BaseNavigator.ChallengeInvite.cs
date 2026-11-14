@@ -188,6 +188,23 @@ namespace AccessibleArena.Core.Services
             return null;
         }
 
+        /// <summary>
+        /// Name for the recent-invitees dropdown: past opponents in a challenge invite, past invitees
+        /// in a Gathering invite (GatheringInvitePopup shares the base and the dropdown).
+        /// </summary>
+        private static string RecentInviteesLabel(GameObject popup)
+        {
+            if (popup != null)
+            {
+                foreach (var mb in popup.GetComponentsInChildren<MonoBehaviour>(true))
+                {
+                    if (mb != null && mb.GetType().Name == T.GatheringInvitePopup)
+                        return Strings.GatheringRecentInvitees;
+                }
+            }
+            return Strings.ChallengeInviteRecentOpponents;
+        }
+
         private static bool IsInviteWindowPopup(Type type)
         {
             for (var t = type; t != null && t != typeof(MonoBehaviour); t = t.BaseType)

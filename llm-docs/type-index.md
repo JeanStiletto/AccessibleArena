@@ -254,11 +254,122 @@ See `docs/investigations/unsupported-events.md`.
 | ChallengePlayerDisplay | Wizards.Mtga.PrivateGame.ChallengePlayerDisplay | Core |
 | UnifiedChallengeBladeWidget | UnifiedChallengeBladeWidget | Core |
 | ChallengeInviteWindowPopup | Wizards.Mtga.UnifiedChallenges.ChallengeInviteWindowPopup | Core |
-| InviteWindowPopupBase | Core.Meta.MainNavigation.PopoutMenu.Invites.InviteWindowPopupBase | Core |
 | ChallengeInviteWindowEntityPlayer | Core.Meta.MainNavigation.PopoutMenu.Challenges.ChallengeInviteWindowEntityPlayer | Core |
 | InviteWindowEntityInvited | Core.Meta.MainNavigation.PopoutMenu.Challenges.InviteWindowEntityInvited | Core |
 | InviteWindowPlayer | Core.Meta.MainNavigation.PopoutMenu.Challenges.InviteWindowPlayer | Core |
 | InviteWindowPlayerData | Core.Meta.MainNavigation.PopoutMenu.Challenges.InviteWindowPlayerData | Core |
+
+## Social V2 Blade, Gatherings, Discord (shipped 2026-11, behind server toggles)
+
+Gated by feature toggles: `SocialBladeV2Status` (new blade replaces SocialUI; PAPA.LoadWrapperRoutine picks one), `SocialGatheringStatus` (Gatherings tab). Discord needs a DiscordAppId from the front door. The Gathering page prefabs (home page, create wizard, invite popup, members list) were not in the downloaded bundles as of 2026-11-14; only SocialBladePrefab, SocialChatWindowPrefab and SocialV2FriendInvitePanelPrefab ship. See docs/SOCIAL_V2.md.
+
+| Short Name | Full Namespace | DLL |
+|---|---|---|
+| GatheringInvitePopup | Core.Meta.MainNavigation.PopoutMenu.Invites.GatheringInvitePopup | Core |
+| InviteWindowPopupBase | Core.Meta.MainNavigation.PopoutMenu.Invites.InviteWindowPopupBase | Core |
+| ChatController | Core.Meta.MainNavigation.SocialV2.ChatController | Core |
+| CreateCacheGathering | Core.Meta.MainNavigation.SocialV2.CreateCacheGathering | Core |
+| ExternalChatFriendType | Core.Meta.MainNavigation.SocialV2.ExternalChatFriendType | Core |
+| Gathering | Core.Meta.MainNavigation.SocialV2.Gathering | Core |
+| GatheringAccess | Core.Meta.MainNavigation.SocialV2.GatheringAccess | Core |
+| GatheringField | Core.Meta.MainNavigation.SocialV2.GatheringField | Core |
+| GatheringFocus | Core.Meta.MainNavigation.SocialV2.GatheringFocus | Core |
+| GatheringManager | Core.Meta.MainNavigation.SocialV2.GatheringManager | Core |
+| GatheringPlayer | Core.Meta.MainNavigation.SocialV2.GatheringPlayer | Core |
+| GatheringPlayerPresence | Core.Meta.MainNavigation.SocialV2.GatheringPlayerPresence | Core |
+| GatheringPrivilegeLevel | Core.Meta.MainNavigation.SocialV2.GatheringPrivilegeLevel | Core |
+| ChatMessage | Core.Meta.MainNavigation.SocialV2.Models.ChatMessage | Core |
+| SocialNotificationController | Core.Meta.MainNavigation.SocialV2.SocialNotificationController | Core |
+| GatheringIcon | GatheringIcon | Core |
+| GatheringInviteCodePanel | GatheringInviteCodePanel | Core |
+| AvatarThumbnailSpriteProvider | MTGA.Social.AvatarThumbnailSpriteProvider | Core |
+| CustomListPrefab | MTGA.Social.CustomListPrefab | Core |
+| ESocialMessageInteractionType | MTGA.Social.ESocialMessageInteractionType | Core |
+| ISocialUserCustomListItem | MTGA.Social.ISocialUserCustomListItem | Core |
+| ISocialUserListItem | MTGA.Social.ISocialUserListItem | Core |
+| ISocialUserState | MTGA.Social.ISocialUserState | Core |
+| LocalPlayerStatusDisplay | MTGA.Social.LocalPlayerStatusDisplay | Core |
+| SocialClickBacker | MTGA.Social.SocialClickBacker | Core |
+| SocialGatheringMembersList | MTGA.Social.SocialGatheringMembersList | Core |
+| SocialModeValidity | MTGA.Social.SocialModeValidity | Core |
+| SocialReportPlayer | MTGA.Social.SocialReportPlayer | Core |
+| SocialUser | MTGA.Social.SocialUser | Core |
+| SocialUserChatInput | MTGA.Social.SocialUserChatInput | Core |
+| SocialUserChatMessage | MTGA.Social.SocialUserChatMessage | Core |
+| SocialUserChatWindow | MTGA.Social.SocialUserChatWindow | Core |
+| SocialUserFolder | MTGA.Social.SocialUserFolder | Core |
+| SocialUserFolderInfo | MTGA.Social.SocialUserFolderInfo | Core |
+| SocialUserFolderType | MTGA.Social.SocialUserFolderType | Core |
+| SocialUserFriendsList | MTGA.Social.SocialUserFriendsList | Core |
+| SocialUserInfoPanel | MTGA.Social.SocialUserInfoPanel | Core |
+| SocialUserList | MTGA.Social.SocialUserList | Core |
+| SocialUserMessage | MTGA.Social.SocialUserMessage | Core |
+| SocialUserNotification | MTGA.Social.SocialUserNotification | Core |
+| SocialUserNotificationViewController | MTGA.Social.SocialUserNotificationViewController | Core |
+| SocialUserPart_Avatar | MTGA.Social.SocialUserPart_Avatar | Core |
+| SocialUserPart_Text | MTGA.Social.SocialUserPart_Text | Core |
+| SocialUserPart_VisualState | MTGA.Social.SocialUserPart_VisualState | Core |
+| SocialUserState | MTGA.Social.SocialUserState | Core |
+| SocialUserUtils | MTGA.Social.SocialUserUtils | Core |
+| SocialUser_ButtonListItem | MTGA.Social.SocialUser_ButtonListItem | Core |
+| SocialUser_ChallengeData | MTGA.Social.SocialUser_ChallengeData | Core |
+| SocialUser_ChallengeMessage | MTGA.Social.SocialUser_ChallengeMessage | Core |
+| SocialUser_GatheringMember | MTGA.Social.SocialUser_GatheringMember | Core |
+| SocialUser_StaticListItem | MTGA.Social.SocialUser_StaticListItem | Core |
+| eSocialUserInspectInteractionType | MTGA.Social.eSocialUserInspectInteractionType | Core |
+| eSocialUserInteractionType | MTGA.Social.eSocialUserInteractionType | Core |
+| eSocialUserItemType | MTGA.Social.eSocialUserItemType | Core |
+| eSocialUserListUxContext | MTGA.Social.eSocialUserListUxContext | Core |
+| SocialHeader | SocialHeader | Core |
+| SocialV2_CurrentChallengeTile | SocialV2_CurrentChallengeTile | Core |
+| SocialV2_IncomingChallengeRequestTile | SocialV2_IncomingChallengeRequestTile | Core |
+| SocialV2_Notifications | SocialV2_Notifications | Core |
+| SocialV2_SocialBladeChallengeController | SocialV2_SocialBladeChallengeController | Core |
+| SocialV2_SocialBladeChallengeSection | SocialV2_SocialBladeChallengeSection | Core |
+| SocialV2_SocialBladeController | SocialV2_SocialBladeController | Core |
+| EGatheringAction | Wizards.Arena.Gathering.EGatheringAction | Core |
+| FriendContextDropdown | Wizards.Arena.Gathering.FriendContextDropdown | Core |
+| GatheringAboutTab | Wizards.Arena.Gathering.GatheringAboutTab | Core |
+| GatheringBlockTile | Wizards.Arena.Gathering.GatheringBlockTile | Core |
+| GatheringChatTab | Wizards.Arena.Gathering.GatheringChatTab | Core |
+| GatheringCornerIconControl | Wizards.Arena.Gathering.GatheringCornerIconControl | Core |
+| GatheringCreateAboutStep | Wizards.Arena.Gathering.GatheringCreateAboutStep | Core |
+| GatheringCreateController | Wizards.Arena.Gathering.GatheringCreateController | Core |
+| GatheringCreateFocusStep | Wizards.Arena.Gathering.GatheringCreateFocusStep | Core |
+| GatheringCreateIconStep | Wizards.Arena.Gathering.GatheringCreateIconStep | Core |
+| GatheringCreateLanguageStep | Wizards.Arena.Gathering.GatheringCreateLanguageStep | Core |
+| GatheringCreateOrJoin | Wizards.Arena.Gathering.GatheringCreateOrJoin | Core |
+| GatheringCreateStep | Wizards.Arena.Gathering.GatheringCreateStep | Core |
+| GatheringFriendTile | Wizards.Arena.Gathering.GatheringFriendTile | Core |
+| GatheringHomePageTabHeader | Wizards.Arena.Gathering.GatheringHomePageTabHeader | Core |
+| GatheringHomePageTabPopulator | Wizards.Arena.Gathering.GatheringHomePageTabPopulator | Core |
+| GatheringInviteIncomingTile | Wizards.Arena.Gathering.GatheringInviteIncomingTile | Core |
+| GatheringInviteOutgoingTile | Wizards.Arena.Gathering.GatheringInviteOutgoingTile | Core |
+| GatheringListDataSource | Wizards.Arena.Gathering.GatheringListDataSource | Core |
+| GatheringListItem | Wizards.Arena.Gathering.GatheringListItem | Core |
+| GatheringTileIcon | Wizards.Arena.Gathering.GatheringTileIcon | Core |
+| GatheringUserStatusDropdown | Wizards.Arena.Gathering.GatheringUserStatusDropdown | Core |
+| GatheringValidation | Wizards.Arena.Gathering.GatheringValidation | Core |
+| GatheringsContentController | Wizards.Arena.Gathering.GatheringsContentController | Core |
+| IGatheringMainPageSection | Wizards.Arena.Gathering.IGatheringMainPageSection | Core |
+| Message_ClearCurrentGatheringContent | Wizards.Arena.Gathering.Message_ClearCurrentGatheringContent | Core |
+| Message_GatheringActionSelection | Wizards.Arena.Gathering.Message_GatheringActionSelection | Core |
+| Message_SocialBladeGatheringSelection | Wizards.Arena.Gathering.Message_SocialBladeGatheringSelection | Core |
+| SocialBladeTabHeader | Wizards.Arena.Gathering.SocialBladeTabHeader | Core |
+| SocialBladeTabPopulator | Wizards.Arena.Gathering.SocialBladeTabPopulator | Core |
+| SocialGatheringList | Wizards.Arena.Gathering.SocialGatheringList | Core |
+| SocialUserStatus | Wizards.Arena.Gathering.SocialUserStatus | Core |
+| SocialV2FriendInvitePanel | Wizards.Arena.Gathering.SocialV2FriendInvitePanel | Core |
+| ISocialUser | Wizards.Mtga.Social.ISocialUser | Core |
+| UnifiedSocialUser | Wizards.Mtga.Social.UnifiedSocialUser | Core |
+| eSocialUserStatus | Wizards.Mtga.Social.eSocialUserStatus | Core |
+| DiscordManager | _3rdParty.Discord.DiscordManager | Discord |
+| IExternalChatManager | _3rdParty.ExternalChat.IExternalChatManager | Shared |
+| ExternalChatUser | _3rdParty.ExternalChat.ExternalChatUser | Shared |
+| ExternalRelationship | _3rdParty.ExternalChat.ExternalRelationship | Shared |
+| ExternalStatusType | _3rdParty.ExternalChat.ExternalStatusType | Shared |
+| ExternalRelationshipType | _3rdParty.ExternalChat.ExternalRelationshipType | Shared |
+| ExternalChatProfile | _3rdParty.ExternalChat.ExternalChatProfile | Shared |
 
 ## Duel Scene
 
@@ -385,6 +496,7 @@ See `docs/investigations/unsupported-events.md`.
 | TabController | Wizards.GeneralUtilities.TabSystem.TabController | Wizards.GeneralUtilities |
 | TabHeader | Wizards.GeneralUtilities.TabSystem.TabHeader | Wizards.GeneralUtilities |
 | TabEntry | Wizards.GeneralUtilities.TabSystem.TabEntry | Wizards.GeneralUtilities |
+| ITabSection | Wizards.GeneralUtilities.TabSystem.ITabSection | Wizards.GeneralUtilities |
 | AdvancedButton | Wizards.GeneralUtilities.AdvancedButton.AdvancedButton | Wizards.GeneralUtilities |
 | ProfileNavTabHeader | Core.Meta.MainNavigation.Profile.ProfileNavTabHeader | Core |
 

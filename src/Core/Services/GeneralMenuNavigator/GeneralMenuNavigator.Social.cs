@@ -59,6 +59,11 @@ namespace AccessibleArena.Core.Services
         {
             Log.Nav(NavigatorId, $"ToggleFriendsPanel called");
 
+            // SocialBladeV2Status on: the old SocialUI does not exist; open the new blade instead
+            // (SocialBladeNavigator takes over once it is shown).
+            if (SocialV2Access.ToggleBlade())
+                return;
+
             var socialPanel = GameObject.Find("SocialUI_V2_Desktop_16x9(Clone)");
             if (socialPanel == null)
             {

@@ -52,6 +52,7 @@ Large files (over 2000 lines): 4 after splits of GeneralMenuNavigator (6148→34
 
 ## src/Core/Utils/
 
+- **GameServices.cs** (121 lines) — Cached `Pantry.Get<T>()` and `MessageBus.Raise<T>()` by type, plus a cached full-name type resolver. Use for new code instead of hand-rolled Pantry reflection.
 - **KeyHoldRepeater.cs** (90 lines) — Fires repeated actions after initial hold delay; used for arrow-key hold-repeat.
 - **ReflectionUtils.cs** (52 lines) — Shared BindingFlags constants and FindType helper for reflection across the mod.
 
@@ -163,6 +164,14 @@ Large files (over 2000 lines): 4 after splits of GeneralMenuNavigator (6148→34
 - **SettingsMenuNavigator.cs** (1117 lines) — Dedicated navigator for the Settings menu; works in all scenes including duels.
 - **ShortcutRegistry.cs** (63 lines) — IShortcutRegistry implementation storing and dispatching global shortcuts.
 - **SideboardNavigator.cs** (1039 lines) — Navigator for the Bo3 sideboard screen (C=pool, D=deck, zone-based swap).
+- **SocialV2/** (subfolder, namespace stays `AccessibleArena.Core.Services`; the new social blade, Discord chat and Gatherings behind the SocialBladeV2Status toggle, not yet run in game - docs/SOCIAL_V2.md)
+  - **SocialV2Access.cs** (167 lines) — Is the new social system running (GatheringCornerIconControl), open/close the blade via SocialV2_SocialBladeController, list Gatherings, open one via MessageBus.
+  - **SocialUserListReader.cs** (543 lines) — Model-driven reader for SocialUserList (friends blade, Gathering members): folders, rows, player labels, row actions, `_onUserInteraction` calls, info panel buttons.
+  - **SocialChatReader.cs** (221 lines) — Reads SocialUserChatWindow (direct and Gathering lobby chat); `SocialChatWatch` tracks new incoming messages.
+  - **SocialListNavigatorBase.cs** (249 lines) — Shared navigator base: entries aligned with _elements, player rows with lazy info-panel actions, focus-keeping refresh, chat entries and Enter-to-send.
+  - **SocialBladeNavigator.cs** (578 lines) — The blade (priority 61): Main (tabs, status, folders or Gatherings), Folder (players + actions), Status levels; friend invite panel via manual popup mode.
+  - **GatheringNavigator.cs** (701 lines) — Gathering pages (priority 63): home page overview/tab/members, create wizard steps, join-by-code panel.
+  - **SocialChatV2Navigator.cs** (132 lines) — Direct conversation window (priority 64).
 - **SpinnerNavigator.cs** (580 lines) — Detects and navigates SpinnerAnimated counter-distribution widgets in duels.
 - **SteamOverlayBlocker.cs** (157 lines) — Detects Steam overlay and warns user to disable it to prevent Shift+Tab conflicts.
 - **StoreNavigator/** (subfolder; class lives across 7 partial files, namespace stays `AccessibleArena.Core.Services`)

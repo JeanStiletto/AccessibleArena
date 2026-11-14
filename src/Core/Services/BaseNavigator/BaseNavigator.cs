@@ -1591,6 +1591,12 @@ namespace AccessibleArena.Core.Services
         {
             try
             {
+                // SocialV2 (new blade): the friends key opens and closes the blade from any screen;
+                // conversations are started from a friend's Chat action there.
+                if (SocialV2Access.ToggleBlade())
+                    return;
+
+                // Despite its name, this is the OLD social UI (SocialUI); SocialV2 is the blade above.
                 var socialPanel = GameObject.Find("SocialUI_V2_Desktop_16x9(Clone)");
                 if (socialPanel == null)
                 {

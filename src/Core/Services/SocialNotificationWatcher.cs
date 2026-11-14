@@ -90,8 +90,15 @@ namespace AccessibleArena.Core.Services
 
         public void Update()
         {
-            if (_chatManager != null) return;
+            if (_chatManager != null || _v2Controller != null) return;
             if (_lookupFailed) return;
+
+            // SocialV2 (new blade): notifications come from SocialNotificationController instead.
+            if (SocialV2Access.IsActive)
+            {
+                TrySubscribeV2();
+                return;
+            }
 
             // Backoff: only retry the lookup every second to avoid spamming GameObject.Find.
             _retryTimer -= Time.deltaTime;
@@ -153,8 +160,90 @@ namespace AccessibleArena.Core.Services
             }
         }
 
+        #region SocialV2
+
+        // SocialV2: SocialNotificationController.NotifyMessage is a public Action<ISocialMessage>
+        // FIELD (not an event), raised for incoming chat messages (Arena, Discord and Gathering
+        // lobbies) and challenge invites - everything the corner icon shows as a toast. The game
+        // already filters out Do Not Disturb, your own messages and disclosures.
+        private const string V2ControllerTypeName = "Core.Meta.MainNavigation.SocialV2.SocialNotificationController";
+        private object _v2Controller;
+        private FieldInfo _v2NotifyField;
+        private Delegate _v2Handler;
+        private MethodInfo _v2Contents, _v2Author, _v2IsLobby;
+
+        private void TrySubscribeV2()
+        {
+            _retryTimer -= Time.deltaTime;
+            if (_retryTimer > 0f) return;
+            _retryTimer = 1f;
+
+            try
+            {
+                var controller = GameServices.Get(V2ControllerTypeName);
+                if (controller == null) return; // Transient - not created yet
+
+                _v2NotifyField = controller.GetType().GetField("NotifyMessage", PublicInstance);
+                var messageType = GameServices.ResolveType("MTGA.Social.ISocialMessage");
+                if (_v2NotifyField == null || messageType == null) { _lookupFailed = true; return; }
+                _v2Contents = messageType.GetMethod("GetMessageContents");
+                _v2Author = messageType.GetMethod("GetAuthorName");
+                _v2IsLobby = messageType.GetMethod("GetIsLobbyMessage");
+
+                var method = typeof(SocialNotificationWatcher).GetMethod(nameof(OnV2Notification), BindingFlags.NonPublic | BindingFlags.Instance);
+                _v2Handler = Delegate.CreateDelegate(_v2NotifyField.FieldType, this, method);
+                _v2NotifyField.SetValue(controller, Delegate.Combine(_v2NotifyField.GetValue(controller) as Delegate, _v2Handler));
+                _v2Controller = controller;
+                Log.Msg("SocialNotify", "Subscribed to SocialNotificationController.NotifyMessage (SocialV2)");
+            }
+            catch (Exception ex)
+            {
+                Log.Warn("SocialNotify", $"SocialV2 subscribe error: {ex.Message}");
+                _lookupFailed = true;
+            }
+        }
+
+        private void UnsubscribeV2()
+        {
+            if (_v2Controller == null || _v2Handler == null || _v2NotifyField == null) return;
+            try
+            {
+                _v2NotifyField.SetValue(_v2Controller, Delegate.Remove(_v2NotifyField.GetValue(_v2Controller) as Delegate, _v2Handler));
+            }
+            catch { }
+            _v2Controller = null;
+            _v2Handler = null;
+        }
+
+        // Invoked by the game (main thread) with an ISocialMessage.
+        private void OnV2Notification(object message)
+        {
+            if (message == null) return;
+            try
+            {
+                // An open conversation speaks its own new messages.
+                bool lobby = _v2IsLobby?.Invoke(message, null) is bool l && l;
+                var navigators = NavigatorManager.Instance;
+                if (!lobby && navigators?.IsNavigatorActive("SocialChatV2") == true) return;
+                if (lobby && navigators?.IsNavigatorActive("Gathering") == true) return;
+
+                string body = UITextExtractor.CleanText(_v2Contents?.Invoke(message, null) as string);
+                if (string.IsNullOrEmpty(body)) return;
+                string author = UITextExtractor.CleanText(_v2Author?.Invoke(message, null) as string);
+                _announcer.Announce(string.IsNullOrEmpty(author) ? body : Strings.ChatMessageIncoming(author, body),
+                    AnnouncementPriority.High);
+            }
+            catch (Exception ex)
+            {
+                Log.Warn("SocialNotify", $"SocialV2 handler error: {ex.Message}");
+            }
+        }
+
+        #endregion
+
         private void Unsubscribe()
         {
+            UnsubscribeV2();
             if (_chatManager == null || _subscribedHandler == null) return;
             try
             {

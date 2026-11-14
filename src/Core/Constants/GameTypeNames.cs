@@ -107,6 +107,8 @@ namespace AccessibleArena.Core.Constants
         // others derive from it); the read-only "invited" entry was renamed from
         // ChallengeInviteWindowEntityInvited to InviteWindowEntityInvited.
         public const string InviteWindowPopupBase = "InviteWindowPopupBase";
+        public const string GatheringInvitePopup = "GatheringInvitePopup";
+        public const string SocialV2FriendInvitePanel = "SocialV2FriendInvitePanel";
         public const string ChallengeInviteWindowEntityPlayer = "ChallengeInviteWindowEntityPlayer";
         public const string InviteWindowEntityInvited = "InviteWindowEntityInvited";
         public const string FriendsWidget = "FriendsWidget";

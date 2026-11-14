@@ -461,6 +461,28 @@ uint grpId   = GetFieldValue<uint>(instance, "GrpId");   // property — same ca
 
 Rule of thumb: one type per cache → `ReflectionCache<THandles>`; one call site, many types → keyed member lookup.
 
+### GameServices: Pantry and MessageBus
+
+Many game controllers are not on any GameObject; they live in the game's service locator
+`Wizards.Mtga.Pantry`, and newer UI talks through `Wizards.MessagingBus.MessageBus` instead of
+direct calls. Both are generic statics. `Core/Utils/GameServices.cs` wraps them with per-type caching
+and one-time failure logging:
+
+```csharp
+// Pantry.Get<SocialV2_SocialBladeController>()
+var controller = GameServices.Get("SocialV2_SocialBladeController");
+
+// MessageBus.Raise(new Message_SocialBladeGatheringSelection(gathering))
+var messageType = GameServices.ResolveType("Wizards.Arena.Gathering.Message_SocialBladeGatheringSelection");
+GameServices.Raise(Activator.CreateInstance(messageType, gathering));
+```
+
+Raising the message a button raises is often the cleanest way to act on a recycled or virtualized
+list: the row for the item may not exist, but the message does the same thing. Older code builds
+`Pantry.Get` by hand (AchievementsNavigator, CardTileActivator, DeckCosmeticsReader); new code
+should use GameServices. `ResolveType` caches full-name lookups; `ReflectionUtils.FindType` scans
+every assembly on each call.
+
 ### GameTypeNames & SceneNames (Always Use for Game Strings)
 
 Centralized string constants for game type names and scene names. Prevents typos and enables rename-refactoring.

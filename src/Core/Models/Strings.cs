@@ -2104,5 +2104,23 @@ namespace AccessibleArena.Core.Models
         public static string ChatNoConversation => L.Get("ChatNoConversation");
         public static string ChatUnavailable => L.Get("ChatUnavailable");
         public static string ReturnedToDuel => L.Get("ReturnedToDuel");
+
+        // ===========================================
+        // SOCIAL V2 (new social blade, Discord friends, Gatherings)
+        // Hint keys used via WithHint: SocialBladeHint, SocialFolderHint, SocialStatusHint,
+        // SocialChatHint, GatheringTabsHint, GatheringContentHint, GatheringCreateHint, GatheringJoinHint
+        // ===========================================
+        public static string SocialYourStatus(string name, string status) => L.Format("SocialYourStatus_Format", name, status);
+        public static string SocialStatusSet(string status) => L.Format("SocialStatusSet_Format", status);
+        public static string SocialBlocked => L.Get("SocialBlocked");
+        public static string SocialClosed => L.Get("SocialClosed");
+        public static string SocialUseActions => L.Get("SocialUseActions");
+        public static string SocialFolderEmpty => L.Get("SocialFolderEmpty");
+        public static string SocialGatheringChat => L.Get("SocialGatheringChat");
+        public static string SocialNewMessage(string line) => L.Format("SocialNewMessage_Format", line);
+        public static string ScreenGathering(string name) => L.Format("ScreenGathering_Format", name);
+        public static string GatheringClose => L.Get("GatheringClose");
+        public static string GatheringIcon(int number) => L.Format("GatheringIcon_Format", number);
+        public static string GatheringRecentInvitees => L.Get("GatheringRecentInvitees");
     }
 }

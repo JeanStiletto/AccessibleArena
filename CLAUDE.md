@@ -149,6 +149,7 @@ Every `## vX.Y` section in `docs/CHANGELOG.md` has two parts, each introduced by
 - `ManaTextFormatter` - MTGA mana notation parsing (extracted from CardModelProvider)
 - `CardTextProvider` - Ability text, flavor text, localized text lookups
 - `CardStateProvider` - Attachments, combat state, targeting, counters, categorization
+- `GameServices` (`Core/Utils/GameServices.cs`) - cached `Pantry.Get<T>()` / `MessageBus.Raise<T>()` by type name, and a cached `ResolveType`. Use instead of hand-built Pantry reflection.
 - `ReflectionCache<THandles>` (`Core/Utils/ReflectionCache.cs`) + `ReflectionWalk` - strongly-typed reflection-handle caches with uniform init logging and base-type walking. Use for new reflection-heavy services instead of scattered `FieldInfo`/`PropertyInfo`/`MethodInfo` fields. **One stable type per cache** - it binds to the first type it resolves and ignores the type argument afterwards. For call sites that see several types (UX event handlers, anything polymorphic) use `DuelAnnouncer.GetFieldValue`-style per-`(Type, name)` lookup instead; see "Choosing a Reflection Cache" in `docs/BEST_PRACTICES.md`.
 
 ### Browser Debug Tools
@@ -205,6 +206,12 @@ Backspace: Back to the profile overview.
 Opening lands on the tabs ("MTG: Arena Inbox", "Store Messages"; announced selected / new), focused on the selected one. Enter on a tab: switch to it and open its letters ("MTG: Arena Inbox, 2 letters"). Backspace on the tabs: close the mailbox.
 In the letters: Up/Down move, Enter opens a letter, Backspace closes it; Backspace in the letter list returns to the tabs. Without the tab strip (feature toggle off) the mailbox opens on the letters and Backspace there closes it.
 An empty tab reads its notice (no messages, or store messages switched off) before its Store Locator / Enable Store Messages button. List updates in the background are silent.
+
+**Social V2 Blade, Discord, Gatherings (`src/Core/Services/SocialV2/`, not yet live - see docs/SOCIAL_V2.md):**
+Only active when the server's SocialBladeV2Status switch is on; otherwise the old Friends Panel runs. F4 toggles the blade.
+Main level: tabs (Friends, Gatherings), "Your status", then the tab's content: friend folders ("Online - 3", requests, challenges, blocked), or Create a Gathering / Incoming Invites / Enter Gathering Code and your Gatherings. Enter opens a folder, the status picker or a Gathering.
+In a folder: Up/Down players, Left/Right cycle actions (Chat, Accept, Decline, Revoke, then the info panel's buttons: Challenge, Add Friend, Unfriend, Block, Report, Gathering admin actions), Enter runs it; Enter on a request says to choose with Left/Right.
+Direct chat: Up/Down messages, field, Send; Enter on the field types, Enter again sends. Gathering page: overview (name, tabs, Members, Invite, Close), About/Chat tabs, Members with Left/Right actions. Backspace goes one level up everywhere.
 
 Deck cosmetics (avatar, sleeve, pet, emotes) are reachable through the deck-title button — pressing Enter on it opens the deck-details popup, which the mod then makes keyboard-navigable.
 Style on focused card is read out as part of the card info blocks (Arrow Down).

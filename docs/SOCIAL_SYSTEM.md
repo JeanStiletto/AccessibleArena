@@ -2,6 +2,10 @@
 
 Accessible navigation for MTGA's social/friends panel. Provides hierarchical group navigation with per-friend action sub-navigation via screen reader.
 
+This is the **old** social UI (SocialUI), used while the server's `SocialBladeV2Status` switch is off.
+The new blade with Discord friends and Gatherings, which replaces it when that switch is on, is in
+[SOCIAL_V2.md](SOCIAL_V2.md).
+
 **Trigger:** F4 key (toggle) or NavBar social button
 **Close:** Backspace
 

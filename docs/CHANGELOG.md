@@ -13,6 +13,8 @@ All notable changes to Accessible Arena.
 - Switching store tabs no longer briefly drops you into the general menu navigation.
 - Deck and bundle offers in the store read their name, tags and price instead of the rules text of every card inside them.
 - The purchase confirmation names the item you are buying, in your language, instead of a leftover placeholder such as "Welcome Bundle".
+- The new social panel is supported: Arena and Discord friends, your online status, friend requests, challenges and direct chat, opened with F4.
+- Gatherings, the new player groups with their own chat, members and invite codes, are supported for when Wizards switches them on.
 
 <h3>Details</h3>
 
@@ -37,6 +39,17 @@ All notable changes to Accessible Arena.
 **Store - Purchase confirmation:**
 
 - The confirmation dialog hides its title for items without one, such as gem packs, but keeps the prefab's placeholder text, so buying 750 gems was announced as "Confirm purchase: Welcome Bundle". The title is now only read while it is visible, and otherwise the name of the item you started the purchase from is used. "Confirm purchase" is translated into all languages, and the extra option count is dropped, because the first option is announced with its position right after.
+
+**New social panel and Discord:**
+
+- The December 2026 update switched on the second social system that shipped with the November client: a new friends panel with Arena and Discord friends, an online status (Online, Idle, Do Not Disturb, Invisible), Discord rich presence, direct chat, and Discord account linking. It replaces the old friends panel. F4 opens it from any menu. It lists its tabs, your status and the friend folders ("Online - 3", "Online Elsewhere" for Discord friends not in Arena, requests, challenges, blocked). Inside a folder, Left and Right cycle a player's actions: Chat, Accept, Decline or Revoke for requests and challenges, then exactly the buttons the game's own player panel shows (Challenge, Add Game Friend, Add Discord Friend, Unfriend, Block, Unblock, Report). Enter on a pending request asks for an explicit choice, so nothing is accepted or declined by accident. Direct chat reads the conversation oldest first, sends with Enter, and speaks new messages as they arrive; incoming messages, friend requests and challenge invites are announced while no conversation is shown.
+- Support was written in November from the game's code and offline dumps of the panel's layout while the panel was still switched off. The live client then moved all social types from the MTGA.Social namespace to Wizards.Mtga.Social, which the mod now follows; before that the panel, the friend lists and the new notifications stayed silent.
+- The challenge invite popup's "Recent opponents" dropdown is also found on the Gathering invite popup, where it is called "Recent invitees".
+
+**Gatherings (not yet live):**
+
+- Gatherings are player-made groups with an About page, a group chat, a member list with Leader, Admin and Member roles, and invite codes. The Gatherings tab of the new panel lists Create a Gathering, Incoming Gathering Invites, Enter Gathering Code and your Gatherings. A Gathering's page reads its name and online count, its tabs (About as lines, Chat like the direct chat), its members with their actions (Promote to Admin, Demote, Kick for admins), Invite to Gathering and Close. The create wizard reads its step ("Step 1/4"), the step's fields and Previous and Next; the join panel lands on the code field.
+- Wizards still has Gatherings switched off, and the layout of their pages is not in the game files yet, only their code, so the wizard steps and unknown tabs are read generically. Expect adjustments once Gatherings go live.
 
 **README:**
 

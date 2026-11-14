@@ -97,7 +97,7 @@ Also check whether a new screen is live at all: grep the decompiled code for
 `GetToggleValueById("...")` and Player.log for feature messages. Seen with the November 2026 client:
 the whole SocialV2 system (new blade, Discord, Gatherings) shipped behind the `SocialBladeV2Status`
 and `SocialGatheringStatus` server switches, and its Gathering page prefabs were not downloadable
-yet.
+yet (docs/SOCIAL_V2.md).
 
 ### 5. Optional context: player-facing patch notes
 

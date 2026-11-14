@@ -51,6 +51,7 @@ Screen navigators are selected by `NavigatorManager` based on scene / active pan
 - **BrowserNavigator** — Scry, Surveil, London Mulligan, other card-selection workflows
 - **GroupedNavigator** — Hierarchical menu navigation with element grouping
 - Other screen navigators include ProfileNavigator, AchievementsNavigator, MasteryNavigator, StoreNavigator, BoosterOpenNavigator, SideboardNavigator, NPERewardNavigator, DraftNavigator, PreBattleNavigator, and several more.
+- **SocialV2 navigators** (`Services/SocialV2/`) — SocialBladeNavigator, GatheringNavigator, SocialChatV2Navigator for the second social UI the game runs when the server's SocialBladeV2Status switch is on (new blade, Discord friends, Gatherings). They share SocialListNavigatorBase and model-driven readers (SocialUserListReader, SocialChatReader) and are inert while the old SocialUI runs. F4 and SocialNotificationWatcher branch on `SocialV2Access.IsActive`. See docs/SOCIAL_V2.md.
 
 ### Sub-Navigators (managed by a parent, not NavigatorManager)
 

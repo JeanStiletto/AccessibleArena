@@ -723,7 +723,7 @@ namespace AccessibleArena.Core.Services
                 string currentValue = GetDropdownDisplayValue(elem.GameObject);
                 if (!string.IsNullOrEmpty(currentValue))
                 {
-                    string recentPrefix = Strings.ChallengeInviteRecentOpponents;
+                    string recentPrefix = RecentInviteesLabel(_popupGameObject);
                     bool isRecentChallenges = !string.IsNullOrEmpty(label) &&
                         (label.StartsWith(recentPrefix + ":", StringComparison.Ordinal) ||
                          label.StartsWith(recentPrefix + ",", StringComparison.Ordinal));
@@ -789,8 +789,10 @@ namespace AccessibleArena.Core.Services
 
             // Phase 4: Discover buttons
             // Skip for FriendInvitePanel - it has a broken send button; user submits via Enter
-            // in the input field instead (which triggers onSubmit -> HandleSubmitInput correctly)
-            if (!HasComponentInChildren(popup, "FriendInvitePanel"))
+            // in the input field instead (which triggers onSubmit -> HandleSubmitInput correctly).
+            // The SocialV2 panel is the same: its "Send" is an EventTrigger, submit is onSubmit.
+            if (!HasComponentInChildren(popup, "FriendInvitePanel") &&
+                !HasComponentInChildren(popup, T.SocialV2FriendInvitePanel))
             {
                 DiscoverPopupButtons(popup, addedObjects);
 
@@ -974,7 +976,7 @@ namespace AccessibleArena.Core.Services
 
                 string displayValue = GetDropdownDisplayValue(mb.gameObject);
                 string namePrefix = (recentChallengesDropdown != null && mb.gameObject == recentChallengesDropdown)
-                    ? Strings.ChallengeInviteRecentOpponents
+                    ? RecentInviteesLabel(popup)
                     : null;
 
                 string label;
@@ -1685,9 +1687,14 @@ namespace AccessibleArena.Core.Services
         {
             foreach (var mb in popup.GetComponentsInChildren<MonoBehaviour>(true))
             {
-                if (mb != null && mb.GetType().Name == "FriendInvitePanel")
+                if (mb == null) continue;
+                string typeName = mb.GetType().Name;
+                // SocialV2FriendInvitePanel (new blade) closes via CloseInvitePanel().
+                string methodName = typeName == "FriendInvitePanel" ? "Close"
+                    : typeName == T.SocialV2FriendInvitePanel ? "CloseInvitePanel" : null;
+                if (methodName != null)
                 {
-                    var closeMethod = mb.GetType().GetMethod("Close", PublicInstance);
+                    var closeMethod = mb.GetType().GetMethod(methodName, PublicInstance);
                     if (closeMethod != null)
                     {
                         closeMethod.Invoke(mb, null);

@@ -236,6 +236,9 @@ namespace AccessibleArena
                 new SideboardNavigator(_announcer),  // Bo3 sideboard (priority 72)
                 new DuelNavigator(_announcer),
                 new LoadingScreenNavigator(_announcer),  // MatchEnd/Matchmaking transitional screens (priority 65)
+                new SocialChatV2Navigator(_announcer),   // SocialV2 direct conversation (priority 64)
+                new GatheringNavigator(_announcer),      // SocialV2 Gathering pages: home, create, join (priority 63)
+                new SocialBladeNavigator(_announcer),    // SocialV2 blade: friends, Discord, Gatherings list (priority 61)
                 new MailboxNavigator(_announcer),        // Inbox: tabs, letters, open letter (priority 62)
                 new MasteryNavigator(_announcer),            // Mastery/Rewards screen - levels and rewards (priority 60)
                 new AchievementsNavigator(_announcer),    // Achievements screen - groups and individual achievements (priority 57)
