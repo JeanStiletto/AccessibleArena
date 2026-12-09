@@ -80,6 +80,7 @@ namespace AccessibleArena.Core.Services
         private const string ButtonItemTypeName = "Wizards.Mtga.Social.SocialUser_ButtonListItem";
         private const string StaticItemTypeName = "Wizards.Mtga.Social.SocialUser_StaticListItem";
         private const string InfoPanelTypeName = "Wizards.Mtga.Social.SocialUserInfoPanel";
+        private const string ChatControllerTypeName = "Core.Meta.MainNavigation.SocialV2.ChatController";
         private const string ISocialUserTypeName = "Wizards.Mtga.Social.ISocialUser";
         private const string InteractionEnumName = "Wizards.Mtga.Social.eSocialUserInteractionType";
         private const string ChallengeDataTypeName = "Wizards.Mtga.Social.SocialUser_ChallengeData";
@@ -117,6 +118,9 @@ namespace AccessibleArena.Core.Services
 
             // ISocialUser
             public MethodInfo GetDisplayName;
+            public MethodInfo GetUserId;
+            // ChatController (Pantry service): unread-message state per user
+            public MethodInfo HasUnreadFrom;     // GetHasUnreadMessagesFromUser(ulong)
             public MethodInfo GetRichPresence;
             public MethodInfo GetOnlineStatus;
             public MethodInfo ShowOnlineStatus;
@@ -180,6 +184,7 @@ namespace AccessibleArena.Core.Services
                 if (userInterface != null)
                 {
                     h.GetDisplayName = userInterface.GetMethod("GetDisplayName");
+                    h.GetUserId = userInterface.GetMethod("GetUserId");
                     h.GetRichPresence = userInterface.GetMethod("GetRichPresence");
                     h.GetOnlineStatus = userInterface.GetMethod("GetOnlineStatus");
                     h.ShowOnlineStatus = userInterface.GetMethod("ShowOnlineStatus");
@@ -188,6 +193,9 @@ namespace AccessibleArena.Core.Services
                     h.IsPendingOutgoing = userInterface.GetMethod("IsPendingOutgoing");
                     h.IsBlocked = userInterface.GetMethod("IsBlocked");
                 }
+
+                h.HasUnreadFrom = GameServices.ResolveType(ChatControllerTypeName)
+                    ?.GetMethod("GetHasUnreadMessagesFromUser", PublicInstance, null, new[] { typeof(ulong) }, null);
 
                 h.InfoPanelType = GameServices.ResolveType(InfoPanelTypeName);
                 if (h.InfoPanelType != null)
@@ -355,7 +363,25 @@ namespace AccessibleArena.Core.Services
                     parts.Add(presence);
             }
             if (Call<bool>(H.IsBlocked, model)) parts.Add(Strings.SocialBlocked);
+            if (HasUnreadMessages(model)) parts.Add(Strings.SocialUnreadMessages);
             return string.Join(", ", parts.Where(p => !string.IsNullOrEmpty(p)));
+        }
+
+        /// <summary>
+        /// The marker the game puts on a friend's avatar for messages not read yet
+        /// (SocialUser.UpdateUnreadMessagesNotification), from the same source it uses.
+        /// </summary>
+        private static bool HasUnreadMessages(object model)
+        {
+            if (H.HasUnreadFrom == null || H.GetUserId == null) return false;
+            var chat = GameServices.Get(ChatControllerTypeName);
+            if (chat == null) return false;
+            try
+            {
+                var id = H.GetUserId.Invoke(model, null);
+                return id is ulong && H.HasUnreadFrom.Invoke(chat, new[] { id }) is bool unread && unread;
+            }
+            catch { return false; }
         }
 
         /// <summary>Localized presence for an <c>eSocialUserStatus</c> name, using the game's own strings.</summary>

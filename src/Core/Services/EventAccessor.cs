@@ -1941,6 +1941,69 @@ namespace AccessibleArena.Core.Services
         /// <summary>
         /// Clear cached component references. Call on scene changes.
         /// </summary>
+        #region Watched event tags (update check)
+
+        // Event formats the game code already knows but that were not live when last checked.
+        // Their support is still to be built; tools/check-game-update.ps1 reports these log lines
+        // so we notice when Wizards opens one. Pack War (2026.66): open one sealed booster, no deck
+        // building, the Done button joins the match queue (SealedBoosterOpenAnimation._isPackWar).
+        private static readonly string[] WatchedEventTags = { "PackWar" };
+        private static bool _watchedTagsLogged;
+
+        /// <summary>
+        /// Logs once per session which live events carry a watched tag, as
+        /// "[EventWatch] PackWar live: ..." or "[EventWatch] PackWar not live".
+        /// Retries on the next call while the game's event list is still empty.
+        /// </summary>
+        public static void LogWatchedEventTags()
+        {
+            if (_watchedTagsLogged) return;
+            try
+            {
+                var eventManager = GameServices.Get("Wizards.MDN.EventManager");
+                var contexts = eventManager?.GetType().GetProperty("EventContexts", PublicInstance)
+                    ?.GetValue(eventManager) as IEnumerable;
+                if (contexts == null) return;
+
+                var live = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<string>>();
+                int count = 0;
+                foreach (var context in contexts)
+                {
+                    count++;
+                    var playerEvent = context?.GetType().GetField("PlayerEvent", PublicInstance)?.GetValue(context);
+                    var info = playerEvent?.GetType().GetProperty("EventInfo", PublicInstance)?.GetValue(playerEvent);
+                    if (info == null) continue;
+                    var tags = info.GetType().GetProperty("EventTags", PublicInstance)?.GetValue(info) as IEnumerable;
+                    string name = info.GetType().GetProperty("InternalEventName", PublicInstance)?.GetValue(info) as string;
+                    if (tags == null) continue;
+                    foreach (var tag in tags)
+                    {
+                        string tagName = tag?.ToString();
+                        if (Array.IndexOf(WatchedEventTags, tagName) < 0) continue;
+                        if (!live.TryGetValue(tagName, out var names)) live[tagName] = names = new System.Collections.Generic.List<string>();
+                        names.Add(name ?? "?");
+                    }
+                }
+                if (count == 0) return; // event list not loaded yet
+
+                _watchedTagsLogged = true;
+                foreach (var tag in WatchedEventTags)
+                {
+                    if (live.TryGetValue(tag, out var names))
+                        Log.Msg("EventWatch", $"{tag} live: {string.Join(", ", names)}");
+                    else
+                        Log.Msg("EventWatch", $"{tag} not live ({count} events checked)");
+                }
+            }
+            catch (Exception ex)
+            {
+                _watchedTagsLogged = true;
+                Log.Warn("EventWatch", $"Event tag check failed: {ex.Message}");
+            }
+        }
+
+        #endregion
+
         public static void ClearCache()
         {
             _cachedEventPageController = null;

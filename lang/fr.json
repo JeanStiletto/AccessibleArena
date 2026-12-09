@@ -1196,6 +1196,7 @@
   "SocialYourStatus_Format": "Ton statut : {0}, {1}",
   "SocialStatusSet_Format": "Statut : {0}",
   "SocialBlocked": "bloqué",
+  "SocialUnreadMessages": "messages non lus",
   "SocialClosed": "Social fermé",
   "SocialUseActions": "Utilise les flèches gauche et droite pour choisir une action",
   "SocialToastClose": "Fermer",

@@ -480,6 +480,9 @@ namespace AccessibleArena
             EventAccessor.ClearCache();
             UIFocusTracker.ClearScanCaches();
 
+            // Update-check signal: is an event format we have not built support for live yet?
+            if (sceneName == HomePage) EventAccessor.LogWatchedEventTags();
+
             // Deactivate card info navigator on scene change (prevents stale card reading)
             if (_cardInfoNavigator != null && _cardInfoNavigator.IsActive)
             {

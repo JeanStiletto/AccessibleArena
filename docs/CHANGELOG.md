@@ -18,6 +18,7 @@ All notable changes to Accessible Arena.
 - Discord friends and the "Find friends on Discord" button now say "Discord" where the game shows the Discord logo.
 - The social panel lists "Send Friend Request", "Find friends on Discord" and "Create Challenge" right after your status instead of hiding them inside folders.
 - "Create Challenge" is read in your language until the game ships its own translation.
+- Friends who sent you messages you have not read yet are announced with "unread messages".
 - F4 during a match opens the new social panel and its chat, and closing it returns you to the exact spot in the duel.
 - Gatherings, the new player groups with their own chat, members and invite codes, are supported for when Wizards switches them on.
 
@@ -55,6 +56,7 @@ All notable changes to Accessible Arena.
 - In a match the game also uses the new social system, so the old duel chat, which drove the old friends panel, only answered "Chat unavailable". F4 in a duel now opens the new panel; friends, their actions and direct chat work as in the menus, F4 again closes it from anywhere inside, and Backspace steps back. The duel stays where you left it: the panel runs inside the duel navigator instead of replacing it.
 - The game files its own buttons under a folder: "Send Friend Request" and "Find friends on Discord" sit inside "Sent Friend Requests - 0", "Create Challenge" inside "Challenges". A folder announced with 0 entries gave no reason to open it, so the Discord button was effectively hidden. These buttons are now listed on the main level after your status, and the Discord reward is read as part of the Discord button. Folders hold only players, and a folder without players is left out, so an empty "Challenges" folder no longer appears next to the "Create Challenge" button. Text-only lines such as "Magic is better with friends" are left out. Opening the panel lands on the first folder.
 - Buttons inside a folded folder kept the English text of the game's layout file ("Create Challenge" in a German client), because the game only translates a label when it becomes visible. The mod now takes these labels from the game's translation keys.
+- The game marks a friend's avatar when they sent messages you have not read. The friend's line now ends in "unread messages", taken from the same unread state the game uses (ChatController.GetHasUnreadMessagesFromUser); it goes away once you open the conversation.
 - Temporary: the game ships "Create Challenge" (key Social/Friends/UI/Headers/CreateChallenge) untranslated in every language, so sighted players see English too. The mod brings its own translation for this one key, listed as an exception in UITextExtractor.Localization.cs. It is used only while the game still returns the English text, so it steps aside on its own once Wizards translates the key.
 - The panel's folders are the game's own: title with count, order, and which folders exist (empty ones such as "Incoming Friend Requests" are hidden until something arrives). The game can fold a folder shut, which switches off its rows; the mod read a folded folder as empty. Rows are now read whether the folder is folded or not, and entering a folded folder unfolds it in the game as a click on its header would.
 - The game only allows changing your status while Discord chat is connected; otherwise it hides the status button, and the mod reads the status line without offering the choice.
@@ -64,6 +66,10 @@ All notable changes to Accessible Arena.
 
 - Gatherings are player-made groups with an About page, a group chat, a member list with Leader, Admin and Member roles, and invite codes. The Gatherings tab of the new panel lists Create a Gathering, Incoming Gathering Invites, Enter Gathering Code and your Gatherings. A Gathering's page reads its name and online count, its tabs (About as lines, Chat like the direct chat), its members with their actions (Promote to Admin, Demote, Kick for admins), Invite to Gathering and Close. The create wizard reads its step ("Step 1/4"), the step's fields and Previous and Next; the join panel lands on the code field.
 - Wizards still has Gatherings switched off, and the layout of their pages is not in the game files yet, only their code, so the wizard steps and unknown tabs are read generically. Expect adjustments once Gatherings go live.
+
+**Game update 2026.66 - Pack War (not live yet):**
+
+- The update adds a new event format, Pack War: you open a single sealed booster and play it directly, without deck building; the Done button on the opening screen joins the match queue instead of opening the deck builder. Wizards only has test versions of it so far. The mod now notes in its log whether a Pack War event is live, and the update check reports it, so its support can be finished as soon as it opens.
 
 **README:**
 

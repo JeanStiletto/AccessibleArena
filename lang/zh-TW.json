@@ -1196,6 +1196,7 @@
   "SocialYourStatus_Format": "你的狀態：{0}，{1}",
   "SocialStatusSet_Format": "狀態：{0}",
   "SocialBlocked": "已封鎖",
+  "SocialUnreadMessages": "有未讀訊息",
   "SocialClosed": "社群已關閉",
   "SocialUseActions": "用左右方向鍵選擇動作",
   "SocialToastClose": "關閉",

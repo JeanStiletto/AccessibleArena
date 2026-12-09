@@ -1596,10 +1596,10 @@ namespace AccessibleArena.Core.Services
                         info.TypeLine += " - " + string.Join(" ", subtypeList);
                 }
 
-                // Fall back to TypeLine/TypeText string property
+                // Fall back to a TypeLine string property
                 if (string.IsNullOrEmpty(info.TypeLine))
                 {
-                    var typeLineProp = objType.GetProperty("TypeLine") ?? objType.GetProperty("TypeText");
+                    var typeLineProp = objType.GetProperty("TypeLine");
                     if (typeLineProp != null)
                         info.TypeLine = typeLineProp.GetValue(dataObj)?.ToString();
                 }
@@ -2126,10 +2126,10 @@ namespace AccessibleArena.Core.Services
                     }
                 }
 
-                // Fall back to TypeLine/TypeText string property
+                // Fall back to a TypeLine string property
                 if (string.IsNullOrEmpty(info.TypeLine))
                 {
-                    var typeLineProp = cardType.GetProperty("TypeLine") ?? cardType.GetProperty("TypeText");
+                    var typeLineProp = cardType.GetProperty("TypeLine");
                     if (typeLineProp != null)
                     {
                         info.TypeLine = typeLineProp.GetValue(cardData)?.ToString();

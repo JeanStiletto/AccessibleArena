@@ -1196,6 +1196,7 @@
   "SocialYourStatus_Format": "あなたのステータス: {0}、{1}",
   "SocialStatusSet_Format": "ステータス: {0}",
   "SocialBlocked": "ブロック中",
+  "SocialUnreadMessages": "未読メッセージあり",
   "SocialClosed": "ソーシャルを閉じました",
   "SocialUseActions": "左右の矢印キーでアクションを選んでください",
   "SocialToastClose": "閉じる",

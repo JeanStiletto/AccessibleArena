@@ -485,6 +485,23 @@ if (Test-Path $latestLog) {
     Write-Host "0. No MelonLoader log found - launch the game once to get runtime coverage." -ForegroundColor DarkGray
 }
 
+# Event formats known to the game code but not supported by the mod yet. The mod logs
+# "[EventWatch] <Tag> live: ..." / "... not live" once per session when the home page loads
+# (EventAccessor.LogWatchedEventTags). A "live" line means the format needs building now.
+if ($latestLog -and (Test-Path $latestLog)) {
+    $watchHits = @(Select-String -Path $latestLog -Pattern '\[EventWatch\]' |
+        ForEach-Object { ($_.Line -replace '^\[[\d:.]+\]\s*', '' -replace '^\[[^\]]+\]\s*\[EventWatch\]\s*', '').Trim() } |
+        Select-Object -Unique)
+    $liveHits = @($watchHits | Where-Object { $_ -match ' live:' })
+    Write-Host ""
+    if ($watchHits.Count -eq 0) {
+        Write-Host "0b. Watched event formats: no [EventWatch] line - reach the home page once with this build." -ForegroundColor DarkGray
+    } else {
+        Write-Host "0b. Watched event formats (support not built yet): $($liveHits.Count) live" -ForegroundColor $(if ($liveHits.Count) { "Yellow" } else { "Green" })
+        foreach ($hit in $watchHits) { Write-Host "  $hit" }
+    }
+}
+
 if ($FromDecompiled) {
     # Reference = decompiled sources captured before the update. Type-scoped, so this is
     # sharper than the global name check, but only covers types that were decompiled.

@@ -14,5 +14,6 @@ namespace AccessibleArena.Core.Constants
         public const string PreGameScene = "PreGameScene";
         public const string Achievements = "Achievements";
         public const string Login = "Login";
+        public const string HomePage = "HomePage";
     }
 }

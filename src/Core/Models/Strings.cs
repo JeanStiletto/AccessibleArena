@@ -2113,6 +2113,7 @@ namespace AccessibleArena.Core.Models
         public static string SocialYourStatus(string name, string status) => L.Format("SocialYourStatus_Format", name, status);
         public static string SocialStatusSet(string status) => L.Format("SocialStatusSet_Format", status);
         public static string SocialBlocked => L.Get("SocialBlocked");
+        public static string SocialUnreadMessages => L.Get("SocialUnreadMessages");
         public static string SocialClosed => L.Get("SocialClosed");
         public static string SocialUseActions => L.Get("SocialUseActions");
         public static string SocialToastClose => L.Get("SocialToastClose");

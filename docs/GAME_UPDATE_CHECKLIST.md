@@ -48,6 +48,13 @@ Reads the game assemblies with Mono.Cecil (no game launch needed) and reports, i
 - **5. Tracked game types whose signatures changed** — added and removed members per type.
   This is the section that catches a method gaining a parameter, which the name checks miss.
 
+Right after section 0 it prints **0b. Watched event formats**: event types the game code already
+contains but the mod does not support yet. The mod logs one `[EventWatch]` line per session when
+the home page loads (`EventAccessor.LogWatchedEventTags`, list `WatchedEventTags`). "live" means
+Wizards opened it and the support should be built now. Currently watched: **PackWar** (2026.66:
+open one sealed booster, no deck building, Done joins the queue). Remove a tag from the list once
+its support is done.
+
 Exit code is 1 when something needs attention, so it can gate a release script.
 
 ### 3. First run after an update, when the baseline is older than the update

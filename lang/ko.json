@@ -1196,6 +1196,7 @@
   "SocialYourStatus_Format": "내 상태: {0}, {1}",
   "SocialStatusSet_Format": "상태: {0}",
   "SocialBlocked": "차단됨",
+  "SocialUnreadMessages": "읽지 않은 메시지",
   "SocialClosed": "소셜 닫힘",
   "SocialUseActions": "왼쪽, 오른쪽 화살표로 동작을 선택하세요",
   "SocialToastClose": "닫기",
