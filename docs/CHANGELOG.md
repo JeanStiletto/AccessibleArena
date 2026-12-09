@@ -2,6 +2,46 @@
 
 All notable changes to Accessible Arena.
 
+## v1.7
+
+<h3>Overview</h3>
+
+- The mod starts again after the December 2026 game update; without this fix it loaded without speech or keyboard support.
+- Real-money purchases and payment method changes now open in your normal web browser, so every payment method works with a screen reader, PayPal included.
+- The in-game message shown during a browser purchase is read out, and Enter on "Return to Arena" closes it.
+- The store lists every item on a tab again after the game started loading items only as they scroll into view.
+- Switching store tabs no longer briefly drops you into the general menu navigation.
+- Deck and bundle offers in the store read their name, tags and price instead of the rules text of every card inside them.
+- The purchase confirmation names the item you are buying, in your language, instead of a leftover placeholder such as "Welcome Bundle".
+
+<h3>Details</h3>
+
+**Game update 2026.66 - startup:**
+
+- The update removed the game's embedded Chromium browser (ZFBrowser.dll). The mod linked against it for its own payment-page navigation, so service setup threw a TypeLoadException at start and the mod ran without navigators. The embedded-browser layer (WebBrowserAccessibility, its JavaScript helpers and the CAPTCHA/3-D Secure detection) is removed, together with its strings in all languages.
+
+**Store - Payments:**
+
+- Arena now opens Xsolla checkout and the "Change payment method" page in the Windows default browser. Screen readers handle a real browser natively, so the mod no longer needs its own page reader, and the PayPal login CAPTCHA that blocked blind players inside the embedded browser is no longer in the way. Tested with a real purchase: a PayPal account was registered through "Change payment method" and gems were bought with it, with no sighted help.
+- While the browser is open, the game shows an overlay: "An external browser has been opened for your purchase. Once finished, click below to return to the game." with a "Return to Arena" button. The mod reads it like any other store popup. After the purchase the usual reward screen lists what you bought.
+
+**Store - Item list:**
+
+- The store carousel now builds item widgets only near the visible area and drops them again when they scroll away (StoreCarouselVirtualizer), and the old display queue the mod watched to know when a tab had finished loading is gone. Without a fix the store navigator could not start at all. While the store navigator is active, the mod widens the carousel's build window to the whole tab, so every item exists as before, and only reads the list once all of them are built. The game's own window size is restored when you leave the store.
+- The "all items built" check first also ran in the store's per-frame validity check, so every tab switch and the first store visit deactivated the store navigator for a moment and the general menu announced itself ("Shop. Spielen"). The check now only runs before the store navigator activates; tab switches use the existing tab loading wait again.
+
+**Store - Item descriptions:**
+
+- Deck and bundle tiles now contain real card views. The item description collected every visible text in the tile, so a Brawl deck read the name, type line and full rules text of each card shown on it. Text inside a card (BASE_CDC / MetaCardView) is now skipped; the cards stay available in the item's Details view.
+
+**Store - Purchase confirmation:**
+
+- The confirmation dialog hides its title for items without one, such as gem packs, but keeps the prefab's placeholder text, so buying 750 gems was announced as "Confirm purchase: Welcome Bundle". The title is now only read while it is visible, and otherwise the name of the item you started the purchase from is used. "Confirm purchase" is translated into all languages, and the extra option count is dropped, because the first option is announced with its position right after.
+
+**README:**
+
+- The PayPal warnings are replaced by a description of the browser purchase flow, in all 12 languages.
+
 ## v1.6.6
 
 <h3>Overview</h3>

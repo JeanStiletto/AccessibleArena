@@ -1679,7 +1679,6 @@ protected override bool IsPopupExcluded(PanelInfo panel)
 {
     var name = panel.Name ?? "";
     return name.Contains("ObjectivePopup") ||
-           name.Contains("FullscreenZFBrowser") ||
            name.Contains("RewardPopup3DIcon");
 }
 ```

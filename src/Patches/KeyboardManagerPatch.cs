@@ -31,12 +31,6 @@ namespace AccessibleArena.Patches
         private static int _lastSceneCheck = -1;
 
         /// <summary>
-        /// When true, Escape is blocked from reaching the game.
-        /// Set by WebBrowserAccessibility to prevent settings menu from opening.
-        /// </summary>
-        public static bool BlockEscape { get; set; }
-
-        /// <summary>
         /// Check if we're currently in DuelScene (cached per frame).
         /// </summary>
         private static bool IsInDuelScene()
@@ -84,7 +78,7 @@ namespace AccessibleArena.Patches
 
             // Block Escape when WebBrowser is active, input field is focused,
             // a mod menu (Help/Settings) is open, or a popup is being navigated
-            if (key == KeyCode.Escape && (BlockEscape || InputManager.ModMenuActive || InputManager.PopupModeActive))
+            if (key == KeyCode.Escape && (InputManager.ModMenuActive || InputManager.PopupModeActive))
             {
                 return true;
             }

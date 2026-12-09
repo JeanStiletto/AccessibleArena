@@ -111,7 +111,7 @@ namespace AccessibleArena.Core.Services
 
             // Content panels (Store, Collection, BoosterChamber, etc.) don't have back buttons.
             // Navigate to Home instead. Don't use FindGenericBackButton() here as it finds
-            // buttons from unrelated panels (e.g., FullscreenZFBrowserCanvas).
+            // buttons from unrelated panels.
             Log.Nav(NavigatorId, $"No dismiss button in content panel, navigating to Home");
             return NavigateToHome();
         }

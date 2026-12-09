@@ -52,10 +52,6 @@ namespace AccessibleArena.Core.Services
         // so users who don't know the F2 shortcut can still find the mod's settings.
         private GameObject _modSettingsVirtualElement;
 
-        // Web browser accessibility (for privacy policy, GDPR consent, etc.)
-        private readonly WebBrowserAccessibility _webBrowser = new WebBrowserAccessibility();
-        private bool _isWebBrowserActive;
-
         #endregion
 
         public override string NavigatorId => "SettingsMenu";
@@ -127,23 +123,6 @@ namespace AccessibleArena.Core.Services
 
         public override void Update()
         {
-            // Web browser takes full control when active
-            if (_isWebBrowserActive)
-            {
-                _webBrowser.Update();
-                if (!_webBrowser.IsActive)
-                {
-                    Log.Msg("{NavigatorId}", $"Web browser became inactive, returning to settings");
-                    _isWebBrowserActive = false;
-                    TriggerRescan();
-                }
-                else
-                {
-                    _webBrowser.HandleInput();
-                }
-                return;
-            }
-
             // Handle rescan delay for submenu changes or initial element loading
             if (_rescanDelay > 0)
             {
@@ -250,8 +229,6 @@ namespace AccessibleArena.Core.Services
             _isInQuickMenu = true;
             _lastPanelName = _settingsContentPanel?.name;
             EnablePopupDetection();
-            if (PanelStateManager.Instance != null)
-                PanelStateManager.Instance.OnPanelChanged += OnPanelChanged;
         }
 
         protected override void OnDeactivating()
@@ -260,14 +237,6 @@ namespace AccessibleArena.Core.Services
             _isInQuickMenu = true;
             _optionsVirtualElement = null;
             DisablePopupDetection();
-            if (PanelStateManager.Instance != null)
-                PanelStateManager.Instance.OnPanelChanged -= OnPanelChanged;
-
-            if (_isWebBrowserActive)
-            {
-                _webBrowser.Deactivate();
-                _isWebBrowserActive = false;
-            }
 
             _settingsContentPanel = null;
             _settingsMenuObject = null;
@@ -277,42 +246,6 @@ namespace AccessibleArena.Core.Services
         protected override void OnPopupClosed()
         {
             TriggerRescan();
-        }
-
-        /// <summary>
-        /// Exclude web browser panels from base popup handling (they use WebBrowserAccessibility instead).
-        /// </summary>
-        protected override bool IsPopupExcluded(PanelInfo panel)
-        {
-            return IsWebBrowserPanel(panel);
-        }
-
-        /// <summary>
-        /// Handle panel changes - detect web browser panels (privacy policy, GDPR consent, etc.)
-        /// </summary>
-        private void OnPanelChanged(PanelInfo oldPanel, PanelInfo newPanel)
-        {
-            if (!_isActive) return;
-
-            if (newPanel != null && IsWebBrowserPanel(newPanel))
-            {
-                Log.Msg("{NavigatorId}", $"Web browser panel detected: {newPanel.Name}");
-                _isWebBrowserActive = true;
-                _webBrowser.Activate(newPanel.GameObject, _announcer);
-            }
-            else if (_isWebBrowserActive && newPanel == null)
-            {
-                Log.Msg("{NavigatorId}", $"Web browser closed, returning to settings");
-                _webBrowser.Deactivate();
-                _isWebBrowserActive = false;
-                TriggerRescan();
-            }
-        }
-
-        private static bool IsWebBrowserPanel(PanelInfo panel)
-        {
-            if (panel == null || panel.GameObject == null) return false;
-            return panel.GameObject.GetComponentInChildren<ZenFulcrum.EmbeddedBrowser.Browser>(true) != null;
         }
 
         #endregion

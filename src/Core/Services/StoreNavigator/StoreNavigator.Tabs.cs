@@ -196,21 +196,66 @@ namespace AccessibleArena.Core.Services
 
         #region Loading Detection
 
-        private bool IsLoadingComplete()
+        // Since 2026.66 the carousel only builds item widgets near the viewport and releases them
+        // when they scroll away (StoreCarouselVirtualizer). Item discovery, announcements and
+        // activation all need real widgets, so the build window is widened to cover the whole
+        // carousel while the store navigator runs: every item is built (one per frame, like the
+        // old display queue) and none is released. The game's own value is restored on exit.
+        private const float AllItemsBufferPixels = 1e7f;
+        private object _expandedVirtualizer;
+        private float _originalBufferPixels;
+
+        private object GetVirtualizer(MonoBehaviour controller)
         {
-            if (_controller == null || _storeCache.Handles.ItemDisplayQueue == null) return true;
+            if (controller == null || _storeCache.Handles.Virtualizer == null) return null;
+            try { return _storeCache.Handles.Virtualizer.GetValue(controller); }
+            catch { return null; }
+        }
+
+        private void ExpandCarouselBuildWindow(object virtualizer)
+        {
+            var bufferProp = _storeCache.Handles.VirtualizerBufferPixels;
+            if (virtualizer == null || bufferProp == null || ReferenceEquals(virtualizer, _expandedVirtualizer)) return;
+
+            float original = (float)bufferProp.GetValue(virtualizer);
+            bufferProp.SetValue(virtualizer, AllItemsBufferPixels);
+            _expandedVirtualizer = virtualizer;
+            _originalBufferPixels = original;
+            Log.Msg("Store", $"Carousel build window widened to all items (game value {original})");
+        }
+
+        private void RestoreCarouselBuildWindow()
+        {
+            if (_expandedVirtualizer == null) return;
+            try { _storeCache.Handles.VirtualizerBufferPixels?.SetValue(_expandedVirtualizer, _originalBufferPixels); }
+            catch { /* virtualizer already destroyed with its controller */ }
+            _expandedVirtualizer = null;
+        }
+
+        /// <summary>
+        /// True once every carousel entry has a built widget. A frozen virtualizer (purchase
+        /// confirmation open) builds nothing, so it counts as complete rather than blocking.
+        /// </summary>
+        private bool IsLoadingComplete(MonoBehaviour controller)
+        {
+            var virtualizer = GetVirtualizer(controller);
+            if (virtualizer == null) return true;
 
             try
             {
-                var queue = _storeCache.Handles.ItemDisplayQueue.GetValue(_controller);
-                if (queue == null) return true;
+                ExpandCarouselBuildWindow(virtualizer);
 
-                // Queue<T> has a Count property
-                var countProp = queue.GetType().GetProperty("Count");
-                if (countProp == null) return true;
+                var h = _storeCache.Handles;
+                if (h.VirtualizerFrozen != null && (bool)h.VirtualizerFrozen.GetValue(virtualizer)) return true;
 
-                int count = (int)countProp.GetValue(queue);
-                return count == 0;
+                var entries = h.VirtualizerEntries?.GetValue(virtualizer);
+                if (entries == null) return true;
+                int entryCount = entries is System.Collections.ICollection c
+                    ? c.Count
+                    : (int)entries.GetType().GetProperty("Count").GetValue(entries);
+
+                int built = (int)h.VirtualizerLiveWidgetCount.GetValue(virtualizer);
+                return built >= entryCount;
             }
             catch
             {

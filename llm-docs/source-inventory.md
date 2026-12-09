@@ -184,8 +184,6 @@ Large files (over 2000 lines): 4 after splits of GeneralMenuNavigator (6148→34
   - **UITextExtractor.Widgets.cs** (478 lines) — Generic UI widget text extractors: GetButtonText, GetInputFieldLabel, TryGetInputFieldLabel, both GetInputFieldText overloads (TMP + Unity, password-masked), GetToggleText, both GetDropdownText overloads, FormatDropdownText, GetScrollbarText, GetSliderText, GetPopupBodyText.
   - **UITextExtractor.Social.cs** (343 lines) — Friends panel + mailbox: TryGetFriendsWidgetLabel, TryGetMailboxItemTitle, GetMailContentParts, GetMailContentText + nested `public struct MailContentParts`.
 - **UpdateChecker.cs** (354 lines) — Checks GitHub for mod updates on startup; F5 triggers download and relaunch.
-- **WebBrowserAccessibility.cs** (1758 lines) — Full keyboard navigation for embedded Chromium (ZFBrowser) popups. JS payloads extracted to WebBrowserScripts (split 9/12).
-- **WebBrowserScripts.cs** (488 lines) — JavaScript source constants + static script builders (ExtractionScript, ClickScript, AppendTextScript, InstallMutationObserverScript, etc.) extracted from WebBrowserAccessibility. No instance state; pure JS authoring.
 - **ZoneNavigator.cs** (1214 lines) — Navigates duel zones (Hand, Graveyard, Exile, Stack, Command Zone) with zone-owner priority.
 
 ---

@@ -102,6 +102,10 @@ namespace AccessibleArena.Core.Services
                 string text = UITextExtractor.StripRichText(raw).Trim();
                 if (string.IsNullOrEmpty(text) || text.Length < 2) continue;
 
+                // Skip text rendered on cards inside the tile (deck and bundle tiles show real
+                // card views since 2026.66; their names and rules belong to the Details view)
+                if (IsInsideCardView(t.transform, storeItemBase.transform)) continue;
+
                 string objName = t.gameObject.name;
 
                 // Skip the item label (already announced separately)
@@ -129,6 +133,27 @@ namespace AccessibleArena.Core.Services
             }
 
             return parts.Count > 0 ? string.Join(", ", parts) : null;
+        }
+
+        /// <summary>
+        /// True when a transform sits inside a rendered card (BASE_CDC / MetaCardView,
+        /// e.g. a StoreCardView) below the store item root.
+        /// </summary>
+        private static bool IsInsideCardView(Transform t, Transform stop)
+        {
+            for (var cur = t; cur != null && cur != stop; cur = cur.parent)
+            {
+                foreach (var mb in cur.GetComponents<MonoBehaviour>())
+                {
+                    if (mb == null) continue;
+                    for (var type = mb.GetType(); type != null && type != typeof(MonoBehaviour); type = type.BaseType)
+                    {
+                        if (type.Name == "BASE_CDC" || type.Name == "MetaCardView")
+                            return true;
+                    }
+                }
+            }
+            return false;
         }
 
         private List<PurchaseOption> ExtractPurchaseOptions(MonoBehaviour storeItemBase)

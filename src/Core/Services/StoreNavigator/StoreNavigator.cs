@@ -70,10 +70,6 @@ namespace AccessibleArena.Core.Services
         // (e.g. "000000", "$X.XX") — happens during scene init and when offline so prices never load.
         private bool _confirmationModalUnpopulated;
 
-        // Web browser accessibility (payment popup)
-        private readonly WebBrowserAccessibility _webBrowser = new WebBrowserAccessibility();
-        private bool _isWebBrowserActive;
-
         // BattlePass purchase confirmation popup (delayed activation)
         private GameObject _pendingBattlePassPopup;
         private float _battlePassPopupTimer;
@@ -126,7 +122,12 @@ namespace AccessibleArena.Core.Services
             // ContentController_StoreCarousel
             public PropertyInfo IsOpen;
             public PropertyInfo IsReadyToShow;
-            public FieldInfo ItemDisplayQueue;
+            // StoreCarouselVirtualizer (2026.66+): builds item widgets only near the viewport
+            public FieldInfo Virtualizer;
+            public PropertyInfo VirtualizerBufferPixels;
+            public PropertyInfo VirtualizerEntries;
+            public PropertyInfo VirtualizerLiveWidgetCount;
+            public PropertyInfo VirtualizerFrozen;
             public FieldInfo CurrentTab;
             public FieldInfo ConfirmationModal;
             public FieldInfo StoreTabTypeLookup;
@@ -201,7 +202,7 @@ namespace AccessibleArena.Core.Services
                 {
                     IsOpen = t.GetProperty("IsOpen", flags),
                     IsReadyToShow = t.GetProperty("IsReadyToShow", flags),
-                    ItemDisplayQueue = t.GetField("_itemDisplayQueue", flags),
+                    Virtualizer = t.GetField("_virtualizer", flags),
                     CurrentTab = t.GetField("_currentTab", flags),
                     ConfirmationModal = t.GetField("_confirmationModal", flags),
                     StoreTabTypeLookup = t.GetField("_storeTabTypeLookup", flags),
@@ -211,6 +212,15 @@ namespace AccessibleArena.Core.Services
                     OnButtonPaymentSetup = t.GetMethod("OnButton_PaymentSetup", PublicInstance),
                     SetFiltersComponent = t.GetField("_setFilters", flags),
                 };
+
+                if (h.Virtualizer != null)
+                {
+                    var vt = h.Virtualizer.FieldType;
+                    h.VirtualizerBufferPixels = vt.GetProperty("BufferPixels", PublicInstance);
+                    h.VirtualizerEntries = vt.GetProperty("Entries", PublicInstance);
+                    h.VirtualizerLiveWidgetCount = vt.GetProperty("LiveWidgetCount", PublicInstance);
+                    h.VirtualizerFrozen = vt.GetProperty("Frozen", PublicInstance);
+                }
 
                 if (h.SetFiltersComponent != null)
                 {
@@ -315,7 +325,7 @@ namespace AccessibleArena.Core.Services
 
                 return h;
             },
-            validator: h => h.ItemDisplayQueue != null && h.CurrentTab != null,
+            validator: h => h.Virtualizer != null && h.VirtualizerLiveWidgetCount != null && h.CurrentTab != null,
             logTag: "Store",
             logSubject: "ContentController_StoreCarousel");
 
@@ -372,6 +382,11 @@ namespace AccessibleArena.Core.Services
 
             // Check if open and ready
             if (!IsControllerOpenAndReady(controller)) return false;
+
+            // Activate only once every item widget exists, so the first item list is complete.
+            // Not part of IsControllerOpenAndReady: Update re-checks that every frame while
+            // active, and a tab switch (handled by _waitingForTabLoad) must not deactivate us.
+            if (!IsLoadingComplete(controller)) return false;
 
             // Note: confirmation modal is handled as a popup while navigator stays active
 
@@ -433,34 +448,10 @@ namespace AccessibleArena.Core.Services
         }
 
         /// <summary>
-        /// Handle panel changes - detect web browser panels appearing on top of store.
-        /// Generic popups are handled by base popup mode infrastructure.
-        /// </summary>
-        private void OnPanelChanged(PanelInfo oldPanel, PanelInfo newPanel)
-        {
-            if (!_isActive) return;
-
-            if (newPanel != null && IsWebBrowserPanel(newPanel))
-            {
-                Log.Msg("Store", $"Web browser panel detected: {newPanel.Name}");
-                _isWebBrowserActive = true;
-                _webBrowser.Activate(newPanel.GameObject, _announcer);
-            }
-            else if (_isWebBrowserActive && newPanel == null)
-            {
-                Log.Msg("Store", "Web browser closed, returning to store");
-                _webBrowser.Deactivate();
-                _isWebBrowserActive = false;
-                AnnounceCurrentElement();
-            }
-        }
-
-        /// <summary>
-        /// Exclude web browser panels from base popup handling (they use WebBrowserAccessibility instead).
+        /// Exclude the confirmation modal from base popup handling.
         /// </summary>
         protected override bool IsPopupExcluded(PanelInfo panel)
         {
-            if (IsWebBrowserPanel(panel)) return true;
             // Confirmation modal is handled with custom elements, not base popup mode
             if (panel.Name != null && panel.Name.Contains("ConfirmationModal")) return true;
             return false;
@@ -527,13 +518,6 @@ namespace AccessibleArena.Core.Services
                     return true;
             }
             return false;
-        }
-
-        private static bool IsWebBrowserPanel(PanelInfo panel)
-        {
-            if (panel == null || panel.GameObject == null) return false;
-            // Check if the panel contains a ZFBrowser.Browser component
-            return panel.GameObject.GetComponentInChildren<ZenFulcrum.EmbeddedBrowser.Browser>(true) != null;
         }
 
         #endregion
@@ -664,17 +648,13 @@ namespace AccessibleArena.Core.Services
                     _currentIndex = activeTab;
             }
 
-            // Subscribe to panel changes for popup detection + web browser detection
             EnablePopupDetection();
-            if (PanelStateManager.Instance != null)
-                PanelStateManager.Instance.OnPanelChanged += OnPanelChanged;
         }
 
         protected override void OnDeactivating()
         {
             DisablePopupDetection();
-            if (PanelStateManager.Instance != null)
-                PanelStateManager.Instance.OnPanelChanged -= OnPanelChanged;
+            RestoreCarouselBuildWindow();
 
             _tabs.Clear();
             _items.Clear();
@@ -690,12 +670,6 @@ namespace AccessibleArena.Core.Services
             _wasConfirmationModalOpen = false;
             _isConfirmationModalActive = false;
             _confirmationModalMb = null;
-
-            if (_isWebBrowserActive)
-            {
-                _webBrowser.Deactivate();
-                _isWebBrowserActive = false;
-            }
         }
 
         public override void OnSceneChanged(string sceneName)
@@ -845,18 +819,6 @@ namespace AccessibleArena.Core.Services
                 return; // Block input while waiting
             }
 
-            // Web browser updates
-            if (_isWebBrowserActive)
-            {
-                _webBrowser.Update();
-                if (!_webBrowser.IsActive)
-                {
-                    Log.Msg("Store", "Web browser became inactive, returning to store");
-                    _isWebBrowserActive = false;
-                    AnnounceCurrentElement();
-                }
-            }
-
             // Confirmation modal active: handle input directly, skip base popup mode
             // (same pattern as MasteryNavigator — modal is custom, not base popup)
             if (_isConfirmationModalActive)
@@ -872,7 +834,7 @@ namespace AccessibleArena.Core.Services
                 if (_loadCheckTimer <= 0)
                 {
                     _loadCheckTimer = TabLoadCheckInterval;
-                    if (IsLoadingComplete())
+                    if (IsLoadingComplete(_controller))
                     {
                         OnTabLoadComplete();
                     }
@@ -895,16 +857,10 @@ namespace AccessibleArena.Core.Services
 
         /// <summary>
         /// Intercept input before base navigation for custom modes:
-        /// web browser, confirmation modal, details view, and set filter level.
+        /// confirmation modal, details view, and set filter level.
         /// </summary>
         protected override bool HandleEarlyInput()
         {
-            if (_isWebBrowserActive)
-            {
-                _webBrowser.HandleInput();
-                return true;
-            }
-
             if (_isConfirmationModalActive)
             {
                 HandleConfirmationModalInput();

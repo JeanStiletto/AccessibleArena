@@ -39,7 +39,7 @@ Located at `<game>/MTGA_Data/Managed/`:
 - **Wizards.Mtga.Interfaces.dll** — Game interfaces
 - **Wizards.MDN.GreProtobuf.dll** — GRE protocol enums (StopType, Phase, Step, etc.) — runtime reflection only, not referenced by the csproj
 - **SharedClientCore.dll** — Card database types (CardDatabase, CardPrintingData, AbilityPrintingData, ...) — decompiled on demand
-- **ZFBrowser.dll** — Embedded web browser
+- **ZFBrowser.dll** — removed from the game in 2026.66 (store payments now open in the system browser); no longer referenced
 
 ### Screen Reader
 - **Prism** — P/Invoke to native `prism.dll` (C ABI, `__cdecl`, UTF-8) for NVDA, JAWS, Narrator/OneCore, UIA, ZDSR, PC-Talker, BoyPC Reader, Sense Reader, ZoomText and SAPI. Vendored at `third_party/prism/`; the shipped build carries local crash-safety patches (see that README)

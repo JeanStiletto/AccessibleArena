@@ -85,10 +85,8 @@ namespace AccessibleArena.Core.Services
             if (base.IsPopupExcluded(panel)) return true;
             string name = panel.Name;
             // ObjectivePopup: daily quest overlay
-            // FullscreenZFBrowser: embedded browser canvas
             // Rewards: empty Rewards controller active alongside Prize Wall confirmation modal
-            return name.Contains("ObjectivePopup") || name.Contains("FullscreenZFBrowser") ||
-                   name.Contains("Rewards");
+            return name.Contains("ObjectivePopup") || name.Contains("Rewards");
         }
 
         protected override void OnPopupClosed()

@@ -872,7 +872,7 @@ The list begins with a virtual **Status item** (position 0) containing XP info a
 Visual page automatically syncs when navigating past page boundaries. Announces "Page X of Y" on page change.
 
 **Popup Handling:**
-Uses BaseNavigator's built-in popup detection via `EnablePopupDetection()`. Filters benign overlays via `IsPopupExcluded()` override: ObjectivePopup, FullscreenZFBrowser, RewardPopup3DIcon.
+Uses BaseNavigator's built-in popup detection via `EnablePopupDetection()`. Filters benign overlays via `IsPopupExcluded()` override: ObjectivePopup, RewardPopup3DIcon.
 
 **Technical Notes:**
 - Detected via `ProgressionTracksContentController` MonoBehaviour with `IsOpen` property

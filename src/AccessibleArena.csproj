@@ -107,10 +107,6 @@
       <HintPath>$(MtgaManagedPath)/Wizards.Mtga.Interfaces.dll</HintPath>
       <Private>false</Private>
     </Reference>
-    <Reference Include="ZFBrowser">
-      <HintPath>$(MtgaManagedPath)/ZFBrowser.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
   </ItemGroup>
 
   <ItemGroup>

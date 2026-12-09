@@ -167,8 +167,10 @@ namespace AccessibleArena.Core.Services
                 {
                     try
                     {
+                        // The game hides the label for untitled items (gems) but leaves the
+                        // prefab's placeholder text ("Welcome Bundle") in it.
                         var localize = labelField.GetValue(_confirmationModalMb) as MonoBehaviour;
-                        if (localize != null)
+                        if (localize != null && localize.gameObject.activeInHierarchy)
                         {
                             var tmp = localize.GetComponentInChildren<TMPro.TMP_Text>();
                             if (tmp != null && !string.IsNullOrEmpty(tmp.text?.Trim()))
@@ -207,16 +209,15 @@ namespace AccessibleArena.Core.Services
                 }
             }
 
-            // Fallback to generic text extraction
-            if (string.IsNullOrEmpty(labelText))
-                labelText = UITextExtractor.GetText(PopupGameObject ?? _confirmationModalMb?.gameObject);
+            // Fallback: the item the purchase was started from
+            if (string.IsNullOrEmpty(labelText) && _currentIndex >= 0 && _currentIndex < _items.Count)
+                labelText = _items[_currentIndex].Label;
 
-            string announcement = "Confirm purchase";
-            if (!string.IsNullOrEmpty(labelText))
-                announcement += $": {labelText}";
+            string announcement = string.IsNullOrEmpty(labelText)
+                ? Strings.StoreConfirmPurchase
+                : Strings.StoreConfirmPurchaseItem(labelText);
             if (!string.IsNullOrEmpty(descText))
                 announcement += $". {descText}";
-            announcement += $". {_modalElements.Count} options.";
 
             _announcer.AnnounceInterrupt(announcement);
 
