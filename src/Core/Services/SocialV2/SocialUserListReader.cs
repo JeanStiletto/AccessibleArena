@@ -75,15 +75,15 @@ namespace AccessibleArena.Core.Services
     {
         private const string Tag = "SocialV2";
 
-        public const string SocialUserListTypeName = "MTGA.Social.SocialUserList";
-        private const string SocialUserFolderTypeName = "MTGA.Social.SocialUserFolder";
-        private const string SocialUserTypeName = "MTGA.Social.SocialUser";
-        private const string ButtonItemTypeName = "MTGA.Social.SocialUser_ButtonListItem";
-        private const string StaticItemTypeName = "MTGA.Social.SocialUser_StaticListItem";
-        private const string InfoPanelTypeName = "MTGA.Social.SocialUserInfoPanel";
+        public const string SocialUserListTypeName = "Wizards.Mtga.Social.SocialUserList";
+        private const string SocialUserFolderTypeName = "Wizards.Mtga.Social.SocialUserFolder";
+        private const string SocialUserTypeName = "Wizards.Mtga.Social.SocialUser";
+        private const string ButtonItemTypeName = "Wizards.Mtga.Social.SocialUser_ButtonListItem";
+        private const string StaticItemTypeName = "Wizards.Mtga.Social.SocialUser_StaticListItem";
+        private const string InfoPanelTypeName = "Wizards.Mtga.Social.SocialUserInfoPanel";
         private const string ISocialUserTypeName = "Wizards.Mtga.Social.ISocialUser";
-        private const string InteractionEnumName = "MTGA.Social.eSocialUserInteractionType";
-        private const string ChallengeDataTypeName = "MTGA.Social.SocialUser_ChallengeData";
+        private const string InteractionEnumName = "Wizards.Mtga.Social.eSocialUserInteractionType";
+        private const string ChallengeDataTypeName = "Wizards.Mtga.Social.SocialUser_ChallengeData";
 
         /// <summary>Info panel buttons in their prefab order (positive actions, then negative ones).</summary>
         private static readonly string[] PanelButtonFields =
@@ -147,7 +147,7 @@ namespace AccessibleArena.Core.Services
                     InspectInstance = listType.GetField("_inspectInstance", PrivateInstance),
                 };
 
-                var folderInfoType = GameServices.ResolveType("MTGA.Social.SocialUserFolderInfo");
+                var folderInfoType = GameServices.ResolveType("Wizards.Mtga.Social.SocialUserFolderInfo");
                 h.FolderInfoType = folderInfoType?.GetField("folderType", PublicInstance);
 
                 var folderType = GameServices.ResolveType(SocialUserFolderTypeName);

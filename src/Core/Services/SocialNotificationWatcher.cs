@@ -184,7 +184,7 @@ namespace AccessibleArena.Core.Services
                 if (controller == null) return; // Transient - not created yet
 
                 _v2NotifyField = controller.GetType().GetField("NotifyMessage", PublicInstance);
-                var messageType = GameServices.ResolveType("MTGA.Social.ISocialMessage");
+                var messageType = GameServices.ResolveType("Wizards.Mtga.Social.ISocialMessage");
                 if (_v2NotifyField == null || messageType == null) { _lookupFailed = true; return; }
                 _v2Contents = messageType.GetMethod("GetMessageContents");
                 _v2Author = messageType.GetMethod("GetAuthorName");

@@ -63,9 +63,9 @@ namespace AccessibleArena.Core.Services
     public static class SocialChatReader
     {
         private const string Tag = "SocialV2";
-        public const string ChatWindowTypeName = "MTGA.Social.SocialUserChatWindow";
-        private const string ChatInputTypeName = "MTGA.Social.SocialUserChatInput";
-        private const string SocialMessageTypeName = "MTGA.Social.ISocialMessage";
+        public const string ChatWindowTypeName = "Wizards.Mtga.Social.SocialUserChatWindow";
+        private const string ChatInputTypeName = "Wizards.Mtga.Social.SocialUserChatInput";
+        private const string SocialMessageTypeName = "Wizards.Mtga.Social.ISocialMessage";
 
         private sealed class Handles
         {

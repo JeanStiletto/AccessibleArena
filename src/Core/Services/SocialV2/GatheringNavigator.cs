@@ -47,7 +47,7 @@ namespace AccessibleArena.Core.Services
         private const string JoinPanelTypeName = "GatheringInviteCodePanel";
         private const string AboutTabTypeName = "Wizards.Arena.Gathering.GatheringAboutTab";
         private const string ChatTabTypeName = "Wizards.Arena.Gathering.GatheringChatTab";
-        private const string MembersListTypeName = "MTGA.Social.SocialGatheringMembersList";
+        private const string MembersListTypeName = "Wizards.Mtga.Social.SocialGatheringMembersList";
         private const string TileIconTypeName = "Wizards.Arena.Gathering.GatheringTileIcon";
         private const string ClearContentMessageTypeName = "Wizards.Arena.Gathering.Message_ClearCurrentGatheringContent";
         private const string TabControllerTypeName = "Wizards.GeneralUtilities.TabSystem.TabController";

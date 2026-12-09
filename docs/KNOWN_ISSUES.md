@@ -69,11 +69,11 @@ In the SelectGroup browser (e.g. Curator of Destinies / Fact or Fiction pile sel
 
 **Files:** `BrowserNavigator.cs` (ClickConfirmButton, ClickCancelButton, GetBrowserHintKey)
 
-### Social V2, Discord Chat and Gatherings Not Yet Run in Game
+### Social V2 and Discord New, Gatherings Not Yet Live
 
-The November 2026 client ships a new social blade (Discord friends, status, direct chat) and Gatherings, all
-switched off on the server for players. The mod's support was written from decompiled code and prefab dumps
-(2026-11-14) and has never run. Expect fixes the first time `SocialV2 blade is active` appears in the log.
+The new social blade (Discord friends, status, direct chat) is live since the December 2026 update (2026.66).
+The mod's support was written from decompiled code and prefab dumps (2026-11-14) before it went live, so
+expect fixes from the first sessions. Gatherings are still switched off on the server.
 Known gaps: the Gathering page prefabs were not downloadable yet, so its wizard steps and unknown tabs are read
 generically; the friends key in duels is not wired to the new blade; Discord account linking hands over to the
 Discord app or a browser. See [SOCIAL_V2.md](SOCIAL_V2.md), "Verifying when it goes live".

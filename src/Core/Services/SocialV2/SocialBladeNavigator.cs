@@ -44,10 +44,10 @@ namespace AccessibleArena.Core.Services
         private const float PollSeconds = 0.5f;
         private const float TabSwitchDelaySeconds = 0.25f;
 
-        private const string FriendsListTypeName = "MTGA.Social.SocialUserFriendsList";
+        private const string FriendsListTypeName = "Wizards.Mtga.Social.SocialUserFriendsList";
         private const string GatheringListTypeName = "Wizards.Arena.Gathering.SocialGatheringList";
         private const string CreateOrJoinTypeName = "Wizards.Arena.Gathering.GatheringCreateOrJoin";
-        private const string StatusDisplayTypeName = "MTGA.Social.LocalPlayerStatusDisplay";
+        private const string StatusDisplayTypeName = "Wizards.Mtga.Social.LocalPlayerStatusDisplay";
         private const string FriendInvitePanelTypeName = "Wizards.Arena.Gathering.SocialV2FriendInvitePanel";
         private const string TabControllerTypeName = "Wizards.GeneralUtilities.TabSystem.TabController";
         private const string TabEntryTypeName = "Wizards.GeneralUtilities.TabSystem.TabEntry";
@@ -198,9 +198,13 @@ namespace AccessibleArena.Core.Services
             var status = FindStatusDisplay();
             if (status != null)
             {
+                // The game hides the hitbox when status changes are disabled (Init(disableInteractions));
+                // the status is then read-only and Enter just repeats it.
                 var hitbox = H.StatusHitbox?.GetValue(status) as Component;
-                AddEntry(new Entry { Kind = EntryKind.Status, Target = hitbox != null ? hitbox.gameObject : status.gameObject, Key = "status" },
-                    GetStatusLabel(status), UIElementClassifier.ElementRole.Button);
+                bool canChange = hitbox != null && hitbox.gameObject.activeInHierarchy;
+                AddEntry(new Entry { Kind = canChange ? EntryKind.Status : EntryKind.Placeholder,
+                                     Target = canChange ? hitbox.gameObject : status.gameObject, Key = "status" },
+                    GetStatusLabel(status), canChange ? UIElementClassifier.ElementRole.Button : UIElementClassifier.ElementRole.Unknown);
             }
 
             if (_socialUserList != null)
@@ -462,7 +466,7 @@ namespace AccessibleArena.Core.Services
             _level = Level.Main;
             RebuildAt(null);
             // Land on the new tab's content, after the tab strip and the status line.
-            int content = _entries.FindIndex(e => (e as Entry)?.Kind != EntryKind.Tab && (e as Entry)?.Kind != EntryKind.Status);
+            int content = _entries.FindIndex(e => (e as Entry)?.Kind != EntryKind.Tab && (e as Entry)?.Key != "status");
             if (content >= 0) _currentIndex = content;
             _announcer.AnnounceInterrupt($"{SelectedTabName()}. {GetElementAnnouncement(_currentIndex)}");
         }
@@ -534,7 +538,7 @@ namespace AccessibleArena.Core.Services
                 return;
             }
             // Fresh open: the current tab's content rather than the tab strip.
-            int content = _entries.FindIndex(e => (e as Entry)?.Kind != EntryKind.Tab && (e as Entry)?.Kind != EntryKind.Status);
+            int content = _entries.FindIndex(e => (e as Entry)?.Kind != EntryKind.Tab && (e as Entry)?.Key != "status");
             if (content >= 0) _currentIndex = content;
         }
 

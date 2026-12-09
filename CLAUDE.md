@@ -207,7 +207,7 @@ Opening lands on the tabs ("MTG: Arena Inbox", "Store Messages"; announced selec
 In the letters: Up/Down move, Enter opens a letter, Backspace closes it; Backspace in the letter list returns to the tabs. Without the tab strip (feature toggle off) the mailbox opens on the letters and Backspace there closes it.
 An empty tab reads its notice (no messages, or store messages switched off) before its Store Locator / Enable Store Messages button. List updates in the background are silent.
 
-**Social V2 Blade, Discord, Gatherings (`src/Core/Services/SocialV2/`, not yet live - see docs/SOCIAL_V2.md):**
+**Social V2 Blade, Discord, Gatherings (`src/Core/Services/SocialV2/`, live since 2026.66, Gatherings still off - see docs/SOCIAL_V2.md):**
 Only active when the server's SocialBladeV2Status switch is on; otherwise the old Friends Panel runs. F4 toggles the blade.
 Main level: tabs (Friends, Gatherings), "Your status", then the tab's content: friend folders ("Online - 3", requests, challenges, blocked), or Create a Gathering / Incoming Invites / Enter Gathering Code and your Gatherings. Enter opens a folder, the status picker or a Gathering.
 In a folder: Up/Down players, Left/Right cycle actions (Chat, Accept, Decline, Revoke, then the info panel's buttons: Challenge, Add Friend, Unfriend, Block, Report, Gathering admin actions), Enter runs it; Enter on a request says to choose with Left/Right.

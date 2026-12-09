@@ -4,10 +4,13 @@ Accessible navigation for the second social system that shipped with the Novembe
 client: a new friends blade with Discord friends and status, direct chat, and Gatherings
 (player-run groups with their own chat, members and invite codes).
 
-**Status: written blind, not yet run in game.** When this was written (2026-11-14) the whole system
-was switched off on the server for players. Everything here was built from decompiled code and
-offline prefab dumps. Treat every behaviour below as the intended design until it has been
-verified in a live session. See "Verifying when it goes live" at the end.
+**Status: blade and Discord live since the December 2026 client (2026.66); Gatherings still off.**
+The support was written blind on 2026-11-14 from decompiled code and offline prefab dumps, while the
+whole system was switched off on the server. With 2026.66 the server switched on SocialBladeV2Status
+and Discord, and the client moved the V2 types from `MTGA.Social` to `Wizards.Mtga.Social` (the old
+chat types such as ChatManager stayed in `MTGA.Social`). The blade has not been walked through in a
+live session yet, and Gatherings (SocialGatheringStatus) are still off. See "Verifying when it goes
+live" at the end.
 
 The old friends panel (SocialUI, FriendsWidget) is documented in SOCIAL_SYSTEM.md and keeps working
 unchanged while the new system is off.
@@ -181,23 +184,23 @@ Full index in `llm-docs/type-index.md` ("Social V2 Blade, Gatherings, Discord");
   `SocialBladeClose()`.
 - `Wizards.Arena.Gathering.SocialBladeTabPopulator : TabController` - the blade; tabs via
   `Tabs`/`TabEntry.Header` (`SocialBladeTabHeader`, `_selected`, `_notificationPip`).
-- `MTGA.Social.SocialUserFriendsList` - friends tab; `_socialUserList`, all actions in
+- `Wizards.Mtga.Social.SocialUserFriendsList` - friends tab; `_socialUserList`, all actions in
   `OnSocialUserInteract`/`OnSocialUserInspect` (ChatController / PVPChallengeController calls).
-- `MTGA.Social.SocialUserList` - `_folders`, `_folderOrder`, `_inspectInstance`; `HydratePopup`
+- `Wizards.Mtga.Social.SocialUserList` - `_folders`, `_folderOrder`, `_inspectInstance`; `HydratePopup`
   on RightClick; pending requests and challenges have no info panel.
-- `MTGA.Social.SocialUserFolder` - `_userObjects`, `_customObjects`,
+- `Wizards.Mtga.Social.SocialUserFolder` - `_userObjects`, `_customObjects`,
   `_folderNameLocalizeComponent`; every row is built up front, the fold is visual only.
-- `MTGA.Social.SocialUser` - `_socialUserData` (ISocialUser), `_onUserInteraction`,
+- `Wizards.Mtga.Social.SocialUser` - `_socialUserData` (ISocialUser), `_onUserInteraction`,
   `_socialUserButton`.
-- `MTGA.Social.SocialUser_ButtonListItem` / `SocialUser_StaticListItem` - custom rows
+- `Wizards.Mtga.Social.SocialUser_ButtonListItem` / `SocialUser_StaticListItem` - custom rows
   (`eSocialUserItemType`: CreateChallenge, AddFriendByName, MergeAccount, AccountReward, NoFriends).
-- `MTGA.Social.SocialUserInfoPanel` - the action buttons listed above; closes itself on any real
+- `Wizards.Mtga.Social.SocialUserInfoPanel` - the action buttons listed above; closes itself on any real
   mouse click outside it.
 - `Wizards.Mtga.Social.ISocialUser` / `UnifiedSocialUser` - `GetDisplayName()` appends a Discord
   sprite for friends online elsewhere; `GetRichPresence()` falls back to the English enum name.
-- `MTGA.Social.LocalPlayerStatusDisplay` - `_localUserName_text`, `_localUserStatus`,
+- `Wizards.Mtga.Social.LocalPlayerStatusDisplay` - `_localUserName_text`, `_localUserStatus`,
   `StatusHitbox`, `OnlineButton`/`IdleButton`/`DoNotDisturbButton`/`InvisibleButton`.
-- `MTGA.Social.SocialUserChatWindow` - `_modelsById`, `_messageIdToInstances`, `_chatInput`,
+- `Wizards.Mtga.Social.SocialUserChatWindow` - `_modelsById`, `_messageIdToInstances`, `_chatInput`,
   `_closeButton`, `_chatTitle`, `_isLobby`. `SocialUserChatInput.SendClicked` does not check for an
   empty field.
 - `Wizards.Arena.Gathering.GatheringsContentController` - swaps the content area on

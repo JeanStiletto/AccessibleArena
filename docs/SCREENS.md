@@ -710,7 +710,7 @@ Three levels, each its own list, and nothing is announced in the background.
 - GeneralMenuNavigator keeps the `MailboxList` / `MailboxContent` overlays only as a filter, so the
   home screen never leaks into the moment between the inbox opening and MailboxNavigator taking over.
 
-## Social V2 Blade, Discord Chat, Gatherings (not yet live)
+## Social V2 Blade, Discord Chat, Gatherings (Gatherings not yet live)
 
 Replaces the Friends Panel below when the server's `SocialBladeV2Status` switch is on. Written from
 decompiled code, not yet run in game. Full reference: [SOCIAL_V2.md](SOCIAL_V2.md).
