@@ -106,6 +106,35 @@ namespace AccessibleArena.Core.Services
             return null;
         }
 
+        /// <summary>
+        /// Text of the Localize components under <paramref name="gameObject"/> (inactive ones
+        /// included), resolved from their loc keys rather than read from the TMP text. For views
+        /// the game built but never showed: Localize only writes the translation on enable, so
+        /// the TMP text still holds the prefab's English placeholder (a SocialV2 folder row inside
+        /// a collapsed folder read "Create Challenge" in a German client). Null when no key resolves.
+        /// </summary>
+        public static string GetTextFromLocKeys(GameObject gameObject)
+        {
+            if (gameObject == null) return null;
+            if (_localizeType == null)
+                _localizeType = FindType("Wotc.Mtga.Loc.Localize");
+            if (_localizeType == null || !_localizeCache.EnsureInitialized(_localizeType)) return null;
+            var h = _localizeCache.Handles;
+            if (h.LocKey == null) return null;
+
+            var parts = new System.Collections.Generic.List<string>();
+            foreach (var mb in gameObject.GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                if (mb == null || mb.GetType() != _localizeType) continue;
+                var textTarget = h.TextTarget.GetValue(mb);
+                string locKey = textTarget != null ? h.LocKey.GetValue(textTarget) as string : null;
+                if (string.IsNullOrEmpty(locKey)) continue;
+                string text = CleanText(ResolveLocKey(locKey));
+                if (!string.IsNullOrEmpty(text)) parts.Add(text);
+            }
+            return parts.Count > 0 ? string.Join(" ", parts) : null;
+        }
+
         // Cached reflection for Languages.ActiveLocProvider.GetLocalizedText(string, params (string,string)[])
         private sealed class LanguagesHandles
         {
@@ -139,7 +168,28 @@ namespace AccessibleArena.Core.Services
         /// Returns null if the key can't be resolved or resolves to itself.
         /// </summary>
         public static string ResolveLocKey(string locKey)
-            => ResolveLocKey(locKey, Array.Empty<ValueTuple<string, string>>());
+            => ApplyTemporaryLocFix(locKey, ResolveLocKey(locKey, Array.Empty<ValueTuple<string, string>>()));
+
+        // ------------------------------------------------------------------------------------
+        // TEMPORARY EXCEPTIONS - game keys Wizards shipped without translations.
+        // Each entry: game loc key -> (the English text the game returns in every language,
+        // the mod's own translation). The mod's text is used only while the game still returns
+        // that English text, so an entry switches itself off once Wizards translates the key.
+        // Remove an entry when the game's own translation has arrived (check the deDE column of
+        // Downloads/Raw/Raw_ClientLocalization_*.mtga, table Loc).
+        // ------------------------------------------------------------------------------------
+        private static readonly System.Collections.Generic.Dictionary<string, (string English, Func<string> ModText)> TemporaryLocFixes =
+            new System.Collections.Generic.Dictionary<string, (string, Func<string>)>
+        {
+            // 2026.66: SocialV2 blade button, "Create Challenge" in every language.
+            { "Social/Friends/UI/Headers/CreateChallenge", ("Create Challenge", () => Models.Strings.TempFixCreateChallenge) },
+        };
+
+        private static string ApplyTemporaryLocFix(string locKey, string resolved)
+        {
+            if (resolved == null || !TemporaryLocFixes.TryGetValue(locKey, out var fix)) return resolved;
+            return resolved == fix.English ? fix.ModText() : resolved;
+        }
 
         /// <summary>
         /// Resolves a localization key with named parameters (the game's

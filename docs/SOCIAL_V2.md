@@ -45,8 +45,14 @@ How to tell which one ran in a session:
 
 ### Social blade (F4 toggles it from any menu)
 
-- **Main level:** the tabs (Friends, Gatherings), then "Your status: name, Online", then the current
-  tab's content. Opening the blade lands on the content, not the tabs.
+- **Main level:** the tabs (Friends, Gatherings), then "Your status: name, Online", then the game's
+  own buttons ("Send Friend Request", "Find friends on Discord" with the Discord reward appended,
+  "Create Challenge"), then the folders that have players (empty folders are left out; text-only
+  rows such as "Magic is better with friends" are dropped). Button labels come from their loc keys:
+  rows in a collapsed folder never ran Localize and still hold the prefab's English. The game files those buttons under a folder (Send Friend
+  Request and Find friends on Discord under "Sent Friend Requests - 0"), where a zero count hid
+  them; the mod lists them on the main level and the folders hold players only. Opening the blade
+  lands on the first folder.
 - Up/Down move. Enter on a tab switches to it and lands on its first entry.
 - **Friends tab:** one entry per folder with the game's own title and count ("Online - 3", "Online
   Elsewhere - 1" for Discord friends not in Arena, "Offline", "Incoming Friend Requests",
@@ -63,13 +69,25 @@ How to tell which one ran in a session:
     Block/Unblock, Report
   Enter runs the selected action. Enter on the player itself runs the first action (Chat, Open);
   on a request it says to use Left/Right, so nothing is accepted or declined by accident.
-  Folders also hold the game's own button rows: "Send Friend Request", "Create Challenge",
-  "Find friends on Discord". Enter clicks them.
 - **Your status:** Enter opens Online / Idle / Do Not Disturb / Invisible; Enter sets one.
 - **Gatherings tab:** Create a Gathering, Incoming Gathering Invites, Enter Gathering Code, then
   every Gathering you belong to by name. Enter on a Gathering opens its page.
 - Backspace goes up one level; on the main level it closes the blade.
 - Lists refresh by themselves while the blade is open (friends coming online, requests arriving).
+
+### Notification toasts (SocialToastNavigator, priority 83)
+
+- While the blade is closed, the game shows a toast per incoming message, friend request or challenge
+  (`SocialUserNotification`, spawned by `SocialUserNotificationViewController`, removed by its own
+  animation after a few seconds).
+- Friend request and challenge toasts open as a popup: "Popup: sender, message", then Accept and
+  Close. The toast's animators are paused while the popup is open. Accept calls the toast's
+  `OnAcceptButtonClicked` (friend request: `AddGameFriendById` / `AddPlatformFriendById` by sender id;
+  challenge: `AcceptChallengeInvite` + open the challenge blade). Close and Backspace call
+  `OnBubbleButtonClicked`, which only removes the toast (the game's click handler is empty).
+- Chat message toasts are only spoken (SocialNotificationWatcher). Never in a duel.
+- The Discord logo (`SocialUserUtils.DISCORD_ICON`, after names in "Online Elsewhere"; end of the
+  "Find friends on" button) is spoken as "Discord" by `UITextExtractor`.
   Focus stays on the same entry; something is only said if that entry disappeared.
 
 ### Send Friend Request

@@ -209,11 +209,29 @@ namespace AccessibleArena.Core.Services
 
             if (_socialUserList != null)
             {
-                foreach (var folder in SocialUserListReader.ReadFolders(_socialUserList))
+                var folders = SocialUserListReader.ReadFolders(_socialUserList);
+
+                // The game files its own buttons under a folder ("Send Friend Request" and "Find
+                // friends on Discord" sit in "Sent Friend Requests - 0", "Create Challenge" in
+                // "Challenges"), where a folder reading "0" hides them. List the buttons up front;
+                // folders then hold players only, and a folder without players is left out.
+                // Text-only rows are decoration ("Magic is better with friends"), except the
+                // Discord reward line, which is read as part of the Discord button.
+                var rows = folders.SelectMany(f => f.Rows).ToList();
+                string reward = rows.FirstOrDefault(r => r.Kind == SocialRowKind.Static && r.View != null
+                                                         && r.View.gameObject.name.Contains("Reward"))?.Label;
+                foreach (var row in rows.Where(r => r.Kind == SocialRowKind.Button))
+                {
+                    if (reward != null && row.View != null && row.View.gameObject.name.Contains("Merge"))
+                        row.Label = $"{row.Label}, {Strings.SocialDiscordReward(reward)}";
+                    AddRow(new Entry { Kind = EntryKind.Row }, row, allowChat: false);
+                }
+
+                foreach (var folder in folders.Where(f => f.Rows.Any(r => r.Kind == SocialRowKind.User)))
                 {
                     // Keyed by object, not title: titles carry a live count ("Online - 3").
                     AddEntry(new Entry { Kind = EntryKind.Folder, Target = folder.Folder.gameObject, Folder = folder, Key = FolderKey(folder) },
-                        folder.Rows.Count > 0 ? folder.Title : $"{folder.Title}, {Strings.SocialFolderEmpty}");
+                        folder.Title);
                 }
                 return;
             }
@@ -248,7 +266,8 @@ namespace AccessibleArena.Core.Services
                 DiscoverMain();
                 return;
             }
-            foreach (var row in folder.Rows)
+            // Buttons and notes are listed on the main level (DiscoverMain).
+            foreach (var row in folder.Rows.Where(r => r.Kind == SocialRowKind.User))
                 AddRow(new Entry { Kind = EntryKind.Row }, row, allowChat: true);
         }
 
@@ -351,6 +370,7 @@ namespace AccessibleArena.Core.Services
 
                 case EntryKind.Folder:
                     _openFolderKey = entry.Key;
+                    SocialUserListReader.ExpandFolder(entry.Folder?.Folder);
                     EnterLevel(Level.Folder, entry.Folder?.Title);
                     return true;
 
@@ -466,7 +486,7 @@ namespace AccessibleArena.Core.Services
             _level = Level.Main;
             RebuildAt(null);
             // Land on the new tab's content, after the tab strip and the status line.
-            int content = _entries.FindIndex(e => (e as Entry)?.Kind != EntryKind.Tab && (e as Entry)?.Key != "status");
+            int content = FirstContentIndex();
             if (content >= 0) _currentIndex = content;
             _announcer.AnnounceInterrupt($"{SelectedTabName()}. {GetElementAnnouncement(_currentIndex)}");
         }
@@ -538,7 +558,7 @@ namespace AccessibleArena.Core.Services
                 return;
             }
             // Fresh open: the current tab's content rather than the tab strip.
-            int content = _entries.FindIndex(e => (e as Entry)?.Kind != EntryKind.Tab && (e as Entry)?.Key != "status");
+            int content = FirstContentIndex();
             if (content >= 0) _currentIndex = content;
         }
 
@@ -549,6 +569,17 @@ namespace AccessibleArena.Core.Services
             _resumeKey = CurrentEntry?.Key;
             base.OnDeactivating();
             _signature = null;
+        }
+
+        /// <summary>
+        /// Where a fresh open or a tab switch lands: the first folder (the friends themselves),
+        /// else the first entry after the tab strip and the status line.
+        /// </summary>
+        private int FirstContentIndex()
+        {
+            int folder = _entries.FindIndex(e => (e as Entry)?.Kind == EntryKind.Folder);
+            return folder >= 0 ? folder
+                : _entries.FindIndex(e => (e as Entry)?.Kind != EntryKind.Tab && (e as Entry)?.Key != "status");
         }
 
         private string _resumeKey;

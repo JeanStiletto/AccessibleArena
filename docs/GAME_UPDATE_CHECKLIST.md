@@ -99,6 +99,16 @@ the whole SocialV2 system (new blade, Discord, Gatherings) shipped behind the `S
 and `SocialGatheringStatus` server switches, and its Gathering page prefabs were not downloadable
 yet (docs/SOCIAL_V2.md).
 
+### 4c. Retiring the old friends panel
+
+Since 2026.66 the server switch `SocialBladeV2Status` is on and the new social blade runs. The client
+still ships the old panel (SocialUI, FriendsWidget) and falls back to it if Wizards turns the switch
+off, so the mod keeps its old-panel code: GeneralMenuNavigator.Social.cs, ChatNavigator,
+DuelChatNavigator, FriendInfoProvider, UITextExtractor.Social.cs, the SocialUI half of
+SocialNotificationWatcher, and the friend group rules in the element grouping. When an update
+reports `SocialUI` / `FriendsWidget` under "Tracked game types that disappeared", delete all of it in
+one go.
+
 ### 5. Optional context: player-facing patch notes
 
 ```

@@ -238,6 +238,20 @@ namespace AccessibleArena.Core.Services
 
         #endregion
 
+        /// <summary>
+        /// The social panels act on everything through the mod (row interactions, button
+        /// onClick), never through Unity's Submit. The blade also moves the EventSystem
+        /// selection on its own (list refreshes), so a leaked Submit clicks whatever row or
+        /// button was selected last: Enter on "Your status" opened a direct challenge through
+        /// the Challenges folder's create button. Keep the game's Submit blocked while a social
+        /// navigator has focus; BaseNavigator clears the flag on deactivation.
+        /// </summary>
+        protected override void UpdateEventSystemSelection()
+        {
+            base.UpdateEventSystemSelection();
+            InputManager.BlockSubmitForToggle = true;
+        }
+
         protected override void OnDeactivating()
         {
             SocialUserListReader.HideInfoPanel(CurrentSocialUserList);

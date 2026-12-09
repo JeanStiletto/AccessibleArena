@@ -224,7 +224,7 @@ namespace AccessibleArena.Core.Services
                 // An open conversation speaks its own new messages.
                 bool lobby = _v2IsLobby?.Invoke(message, null) is bool l && l;
                 var navigators = NavigatorManager.Instance;
-                if (!lobby && navigators?.IsNavigatorActive("SocialChatV2") == true) return;
+                if (!lobby && SocialChatV2Navigator.AnyOpen) return;
                 if (lobby && navigators?.IsNavigatorActive("Gathering") == true) return;
 
                 string body = UITextExtractor.CleanText(_v2Contents?.Invoke(message, null) as string);

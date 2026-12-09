@@ -75,7 +75,7 @@ The new social blade (Discord friends, status, direct chat) is live since the De
 The mod's support was written from decompiled code and prefab dumps (2026-11-14) before it went live, so
 expect fixes from the first sessions. Gatherings are still switched off on the server.
 Known gaps: the Gathering page prefabs were not downloadable yet, so its wizard steps and unknown tabs are read
-generically; the friends key in duels is not wired to the new blade; Discord account linking hands over to the
+generically; Discord account linking hands over to the
 Discord app or a browser. See [SOCIAL_V2.md](SOCIAL_V2.md), "Verifying when it goes live".
 
 **Files:** `src/Core/Services/SocialV2/`

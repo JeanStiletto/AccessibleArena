@@ -38,6 +38,14 @@ namespace AccessibleArena.Core.Services
         private PriorityAlarm _priorityAlarm;
         private DuelAnnouncer _duelAnnouncer;
         private DuelChatNavigator _duelChatNavigator;
+
+        // SocialV2 (2026.66+): the game loads the new social scene in duels too, and the old
+        // SocialUI that DuelChatNavigator drives does not exist. F4 opens the new blade instead,
+        // and these private copies of the menu navigators run it as a sub-mode: they rank below
+        // this navigator (61/64 < 70), so NavigatorManager never ticks them in a duel, and the
+        // duel state (zones, focus) survives because this navigator is never deactivated.
+        private readonly SocialBladeNavigator _socialBlade;
+        private readonly SocialChatV2Navigator _socialChat;
         private List<GameObject> _deactivatedSocialObjects = new List<GameObject>();
 
         // J key cycle state. The cycle keeps running while focus is on the original
@@ -89,6 +97,8 @@ namespace AccessibleArena.Core.Services
             _combatNavigator = new CombatNavigator(announcer, _duelAnnouncer);
             _battlefieldNavigator = new BattlefieldNavigator(announcer, _zoneNavigator);
             _duelChatNavigator = new DuelChatNavigator(announcer, OnDuelChatClosed);
+            _socialBlade = new SocialBladeNavigator(announcer);
+            _socialChat = new SocialChatV2Navigator(announcer);
 
             // Connect DuelAnnouncer to ZoneNavigator for stack checks and dirty marking
             _duelAnnouncer.SetZoneNavigator(_zoneNavigator);
@@ -215,6 +225,8 @@ namespace AccessibleArena.Core.Services
                 _portraitNavigator.Deactivate();
                 _duelAnnouncer.Deactivate();
                 _duelChatNavigator.OnSceneChanged();
+                _socialChat.OnSceneChanged(sceneName);
+                _socialBlade.OnSceneChanged(sceneName);
                 _priorityController.ClearCache();
                 _deactivatedSocialObjects.Clear();
             }
@@ -455,6 +467,9 @@ namespace AccessibleArena.Core.Services
         /// </summary>
         protected override bool HandleEarlyInput()
         {
+            if (UpdateSocialV2Overlay())
+                return true;
+
             _duelChatNavigator.Update();
             if (_duelChatNavigator.HandleInput())
                 return true;
@@ -516,7 +531,15 @@ namespace AccessibleArena.Core.Services
             // When DuelChatNavigator is already active, HandleEarlyInput consumes it above.
             if (Keybinds.Down(KeybindAction.FriendsChat))
             {
-                OpenDuelChat();
+                if (SocialV2Access.IsActive)
+                {
+                    if (!SocialV2Access.ToggleBlade())
+                        _announcer.AnnounceInterrupt(Strings.ChatUnavailable);
+                }
+                else
+                {
+                    OpenDuelChat();
+                }
                 return true;
             }
 
@@ -825,6 +848,38 @@ namespace AccessibleArena.Core.Services
         #endregion
 
         #region Chat
+
+        /// <summary>
+        /// Runs the SocialV2 blade and its direct chat while they are open over the duel.
+        /// A conversation takes input before the blade it was opened from; F4 closes the blade
+        /// from anywhere inside, Backspace steps back as in the menus. Returns true while either
+        /// owns the input.
+        /// </summary>
+        private bool UpdateSocialV2Overlay()
+        {
+            if (!_socialChat.IsActive && !_socialBlade.IsActive && !SocialV2Access.IsBladeOpen())
+                return false;
+
+            if (Keybinds.Down(KeybindAction.FriendsChat))
+            {
+                SocialV2Access.CloseBlade();
+                if (_socialChat.IsActive) _socialChat.Deactivate();
+                if (_socialBlade.IsActive) _socialBlade.Deactivate();
+                _announcer.AnnounceInterrupt(Strings.SocialClosed);
+                return true;
+            }
+
+            _socialChat.Update();
+            if (_socialChat.IsActive)
+            {
+                // Same hand-over as NavigatorManager: the blade resumes on the row it left.
+                if (_socialBlade.IsActive) _socialBlade.Deactivate();
+                return true;
+            }
+
+            _socialBlade.Update();
+            return _socialBlade.IsActive;
+        }
 
         /// <summary>
         /// Open the chat window via DuelChatNavigator (sub-navigator approach).

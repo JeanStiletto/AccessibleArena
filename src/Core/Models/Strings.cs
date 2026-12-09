@@ -2115,7 +2115,10 @@ namespace AccessibleArena.Core.Models
         public static string SocialBlocked => L.Get("SocialBlocked");
         public static string SocialClosed => L.Get("SocialClosed");
         public static string SocialUseActions => L.Get("SocialUseActions");
-        public static string SocialFolderEmpty => L.Get("SocialFolderEmpty");
+        public static string SocialToastClose => L.Get("SocialToastClose");
+        public static string SocialDiscordReward(string reward) => L.Format("SocialDiscordReward_Format", reward);
+        // TEMPORARY: the game ships this key untranslated (see TemporaryLocFixes in UITextExtractor.Localization.cs).
+        public static string TempFixCreateChallenge => L.Get("TempFix_CreateChallenge");
         public static string SocialGatheringChat => L.Get("SocialGatheringChat");
         public static string SocialNewMessage(string line) => L.Format("SocialNewMessage_Format", line);
         public static string ScreenGathering(string name) => L.Format("ScreenGathering_Format", name);

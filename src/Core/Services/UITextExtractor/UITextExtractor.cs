@@ -34,13 +34,31 @@ namespace AccessibleArena.Core.Services
         private static readonly Regex RichTextTagPattern = new Regex(@"<[^>]+>", RegexOptions.Compiled);
         private static readonly Regex WhitespacePattern = new Regex(@"\s+", RegexOptions.Compiled);
 
+        // Inline icons that carry meaning, spoken as words instead of being dropped with the other
+        // tags: the Discord logo marks Discord friends ("name <discord_symbol_white>") and the
+        // "Find friends on <discord_logo_white>" button; the gems icon prefixes reward amounts.
+        private static readonly Regex MeaningfulSpritePattern =
+            new Regex(@"<sprite=[^>]*name=""(discord[^""]*|gems)""[^>]*>", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+        private static string ReplaceMeaningfulSprites(string text)
+        {
+            if (text.IndexOf("<sprite", System.StringComparison.OrdinalIgnoreCase) < 0) return text;
+            // A logo next to the written word ("<logo> Unlink Discord Account") adds nothing.
+            bool saysDiscord = RichTextTagPattern.Replace(text, "")
+                .IndexOf("Discord", System.StringComparison.OrdinalIgnoreCase) >= 0;
+            return MeaningfulSpritePattern.Replace(text, m =>
+                m.Groups[1].Value.StartsWith("discord", System.StringComparison.OrdinalIgnoreCase)
+                    ? (saysDiscord ? " " : " Discord ")
+                    : $" {Models.Strings.CurrencyGems} ");
+        }
+
         /// <summary>
         /// Strips Unity rich text tags (e.g. &lt;color&gt;, &lt;b&gt;) from text.
         /// </summary>
         public static string StripRichText(string text)
         {
             if (string.IsNullOrEmpty(text)) return text;
-            return RichTextTagPattern.Replace(text, "");
+            return RichTextTagPattern.Replace(ReplaceMeaningfulSprites(text), "");
         }
 
         /// <summary>
@@ -522,8 +540,8 @@ namespace AccessibleArena.Core.Services
             // Remove zero-width space (common in MTGA empty fields)
             text = text.Replace("\u200B", "");
 
-            // Remove rich text tags like <color>, <b>, etc.
-            text = RichTextTagPattern.Replace(text, "");
+            // Remove rich text tags like <color>, <b>, etc. (meaningful icons become words first)
+            text = RichTextTagPattern.Replace(ReplaceMeaningfulSprites(text), "");
 
             // Normalize whitespace
             text = WhitespacePattern.Replace(text, " ");

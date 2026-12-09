@@ -34,6 +34,12 @@ namespace AccessibleArena.Core.Services
         private float _pollTimer;
         private int _messageCount;
 
+        /// <summary>
+        /// True while any instance shows a conversation. DuelNavigator runs its own instance
+        /// outside NavigatorManager, so IsNavigatorActive("SocialChatV2") misses that one.
+        /// </summary>
+        public static bool AnyOpen { get; private set; }
+
         protected override MonoBehaviour CurrentSocialUserList => null;
         protected override MonoBehaviour ActiveChatWindow => _window;
 
@@ -69,6 +75,7 @@ namespace AccessibleArena.Core.Services
         protected override void OnActivated()
         {
             EnablePopupDetection();
+            AnyOpen = true;
             _chatWatch.Reset(_window);
             _pollTimer = PollSeconds;
             // Land on the newest message, or on the message field when there are none.
@@ -121,6 +128,12 @@ namespace AccessibleArena.Core.Services
                 return false;
             }
             return base.ValidateElements();
+        }
+
+        protected override void OnDeactivating()
+        {
+            AnyOpen = false;
+            base.OnDeactivating();
         }
 
         public override void OnSceneChanged(string sceneName)

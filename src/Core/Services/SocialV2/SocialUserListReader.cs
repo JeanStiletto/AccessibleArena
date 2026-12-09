@@ -75,7 +75,6 @@ namespace AccessibleArena.Core.Services
     {
         private const string Tag = "SocialV2";
 
-        public const string SocialUserListTypeName = "Wizards.Mtga.Social.SocialUserList";
         private const string SocialUserFolderTypeName = "Wizards.Mtga.Social.SocialUserFolder";
         private const string SocialUserTypeName = "Wizards.Mtga.Social.SocialUser";
         private const string ButtonItemTypeName = "Wizards.Mtga.Social.SocialUser_ButtonListItem";
@@ -104,6 +103,7 @@ namespace AccessibleArena.Core.Services
 
             // SocialUserFolder
             public FieldInfo UserObjects;        // Dictionary<ulong, ISocialUserListItem>
+            public FieldInfo ExpandButton;       // Button _expandButton (active while the folder is collapsed)
             public FieldInfo CustomObjects;      // Dictionary<int, ISocialUserCustomListItem>
             public FieldInfo FolderName;         // Localize _folderNameLocalizeComponent
 
@@ -155,6 +155,7 @@ namespace AccessibleArena.Core.Services
                 {
                     h.UserObjects = folderType.GetField("_userObjects", PrivateInstance);
                     h.CustomObjects = folderType.GetField("_customObjects", PrivateInstance);
+                    h.ExpandButton = folderType.GetField("_expandButton", PrivateInstance);
                     h.FolderName = folderType.GetField("_folderNameLocalizeComponent", PrivateInstance);
                 }
 
@@ -218,7 +219,8 @@ namespace AccessibleArena.Core.Services
 
         /// <summary>
         /// The list's visible folders in the game's folder order, each with its rows in display order.
-        /// Collapsed folders are included: the game builds every row up front and only folds the view.
+        /// Collapsed folders are included: the game builds every row up front and only folds the view
+        /// (Foldout switches off the mask that holds the rows, so rows are judged by activeSelf).
         /// </summary>
         public static List<SocialFolder> ReadFolders(MonoBehaviour socialUserList)
         {
@@ -275,12 +277,22 @@ namespace AccessibleArena.Core.Services
             if (H.CustomObjects?.GetValue(folder) is IDictionary customs)
                 views.AddRange(customs.Values.OfType<MonoBehaviour>());
 
-            foreach (var view in views.Where(v => v != null && v.gameObject.activeInHierarchy)
+            // activeSelf, not activeInHierarchy: a collapsed folder deactivates the mask above its
+            // rows. Rows the game hides itself (custom items whose condition is off) are SetActive(false).
+            foreach (var view in views.Where(v => v != null && v.gameObject.activeSelf)
                                       .OrderBy(v => v.transform.GetSiblingIndex()))
             {
                 var row = BuildRow(view);
                 if (row != null) rows.Add(row);
             }
+        }
+
+        /// <summary>Unfolds a collapsed folder the way a sighted click on its header does.</summary>
+        public static void ExpandFolder(MonoBehaviour folder)
+        {
+            if (folder == null || H?.ExpandButton == null) return;
+            if (H.ExpandButton.GetValue(folder) is UnityEngine.UI.Button expand && expand.gameObject.activeInHierarchy)
+                expand.onClick.Invoke();
         }
 
         private static SocialRow BuildRow(MonoBehaviour view)
@@ -306,6 +318,9 @@ namespace AccessibleArena.Core.Services
 
             if (H.ButtonItemTypeT != null && H.ButtonItemTypeT.IsAssignableFrom(type))
             {
+                // Translation from the loc key first: a row in a collapsed folder never ran its
+                // Localize, so its TMP text is the prefab's English ("Create Challenge").
+                text = UITextExtractor.GetTextFromLocKeys(view.gameObject) ?? text;
                 var button = H.ButtonItemButton?.GetValue(view) as Component;
                 return new SocialRow
                 {
