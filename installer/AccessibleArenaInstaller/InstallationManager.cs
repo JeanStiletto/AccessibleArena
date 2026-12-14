@@ -113,10 +113,12 @@ namespace AccessibleArenaInstaller
                     throw new InvalidOperationException($"Could not open resource stream: {fullResourceName}");
                 }
 
+                long expected = stream.Length;
                 using (var fileStream = new FileStream(targetPath, FileMode.Create, FileAccess.Write))
                 {
                     stream.CopyTo(fileStream);
                 }
+                VerifyInPlace(targetPath, expected);
             }
 
             Logger.Info($"Successfully extracted {resourceName}");
@@ -242,7 +244,24 @@ namespace AccessibleArenaInstaller
 
             Logger.Info($"Copying mod DLL from {sourcePath} to {targetPath}");
             File.Copy(sourcePath, targetPath, overwrite: true);
+            VerifyInPlace(targetPath, new FileInfo(sourcePath).Length);
             Logger.Info("Mod DLL installed successfully");
+        }
+
+        /// <summary>
+        /// Reads the file back after copying. A copy that reported no error but left nothing
+        /// usable behind (something removing it straight away, a redirected write) would
+        /// otherwise end in "installation complete" and a mod that never speaks.
+        /// </summary>
+        private static void VerifyInPlace(string path, long expectedLength)
+        {
+            var info = new FileInfo(path);
+            if (!info.Exists || info.Length != expectedLength)
+            {
+                throw new IOException(InstallerLocale.Format("Main_VerifyFailed_Format",
+                    Path.GetFileName(path), Path.GetDirectoryName(path)));
+            }
+            Logger.Info($"Verified {path} ({info.Length} bytes)");
         }
 
         /// <summary>

@@ -121,5 +121,18 @@
 
     "Logger_SaveLog_Title": "Save Log File?",
     "Logger_SaveLog_Errors": "There were some warnings or errors during installation.\n\nWould you like to save a log file to your Desktop for troubleshooting?",
-    "Logger_SaveLog_Normal": "Would you like to save a log file to your Desktop?"
+    "Logger_SaveLog_Normal": "Would you like to save a log file to your Desktop?",
+    "Target_Title": "Choose MTGA installation",
+    "Target_Heading": "Several MTGA installations found",
+    "Target_Intro": "Tick every installation the mod should go into. Space ticks or unticks, Tab moves on, Enter continues. Your choice is remembered for the next run.",
+    "Target_ContinueButton": "Continue",
+    "Target_CancelButton": "Cancel",
+    "Target_NoneChosen_Title": "No installation chosen",
+    "Target_NoneChosen_Text": "Tick at least one installation, or choose Cancel to close the installer.",
+    "Target_ModInstalled_Format": "Accessible Arena {0} installed",
+    "Target_ModNotInstalled": "mod not installed",
+    "Target_SpeechMissing": "speech library missing",
+    "Target_Remembered": "chosen last time",
+    "Target_SourceCustom": "Other folder",
+    "Main_VerifyFailed_Format": "Install check failed: {0} is missing from {1} after copying. An antivirus program may have removed it. Add an exception for this folder and run the installer again."
 }

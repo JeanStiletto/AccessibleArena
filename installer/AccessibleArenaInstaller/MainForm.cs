@@ -21,12 +21,25 @@ namespace AccessibleArenaInstaller
         private ProgressBar _progressBar;
         private CheckBox _launchCheckBox;
         private CheckBox _readmeCheckBox;
+        private readonly bool _showFinishOptions;
 
-        public MainForm(string detectedMtgaPath, bool updateOnly = false, string language = null)
+        /// <summary>True once this window installed the mod successfully.</summary>
+        public bool Succeeded { get; private set; }
+
+        /// <summary>The folder actually installed into; the user may have browsed away from the one passed in.</summary>
+        public string InstalledPath => _mtgaPath;
+
+        /// <param name="showFinishOptions">
+        /// False for every window but the last of a multi-folder run, so the game is not
+        /// launched and the readme not opened once per folder.
+        /// </param>
+        public MainForm(string detectedMtgaPath, bool updateOnly = false, string language = null,
+                        bool showFinishOptions = true)
         {
             _mtgaPath = detectedMtgaPath;
             _updateOnly = updateOnly;
             _language = language;
+            _showFinishOptions = showFinishOptions;
             InitializeComponents();
             Logger.Info($"MainForm initialized (updateOnly: {updateOnly}, language: {language ?? "none"})");
         }
@@ -100,7 +113,8 @@ namespace AccessibleArenaInstaller
                 Text = InstallerLocale.Get("Main_LaunchCheckBox"),
                 Location = new Point(20, 220),
                 Size = new Size(250, 25),
-                Checked = false
+                Checked = false,
+                Visible = _showFinishOptions
             };
 
             // Readme checkbox
@@ -109,7 +123,8 @@ namespace AccessibleArenaInstaller
                 Text = InstallerLocale.Get("Main_ReadmeCheckBox"),
                 Location = new Point(20, 245),
                 Size = new Size(350, 25),
-                Checked = true
+                Checked = true,
+                Visible = _showFinishOptions
             };
 
             // Install button
@@ -430,6 +445,7 @@ namespace AccessibleArenaInstaller
                     UpdateStatus(InstallerLocale.Get("Main_StatusRegistering"));
                     string installedModVersion = latestVersion ?? installationManager.GetInstalledModVersion() ?? "1.0.0";
                     RegistryManager.Register(_mtgaPath, installedModVersion, uninstallerPath);
+                    Succeeded = true;
 
                     UpdateProgress(100);
                     UpdateStatus(InstallerLocale.Get(_updateOnly ? "Main_StatusUpdateComplete" : "Main_StatusInstallComplete"));
@@ -465,12 +481,12 @@ namespace AccessibleArenaInstaller
                     // Ask about saving log file (only prompts if there were errors/warnings)
                     Logger.AskAndSave();
 
-                    if (_readmeCheckBox.Checked)
+                    if (_showFinishOptions && _readmeCheckBox.Checked)
                     {
                         OpenReadme();
                     }
 
-                    if (_launchCheckBox.Checked)
+                    if (_showFinishOptions && _launchCheckBox.Checked)
                     {
                         LaunchMtga();
                     }

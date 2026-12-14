@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Threading.Tasks;
@@ -8,7 +9,7 @@ namespace AccessibleArenaInstaller
 {
     public class UninstallForm : Form
     {
-        private readonly string _mtgaPath;
+        private readonly List<string> _mtgaPaths;
         private Label _titleLabel;
         private Label _statusLabel;
         private Label _pathLabel;
@@ -17,9 +18,9 @@ namespace AccessibleArenaInstaller
         private Button _cancelButton;
         private ProgressBar _progressBar;
 
-        public UninstallForm(string mtgaPath)
+        public UninstallForm(List<string> mtgaPaths)
         {
-            _mtgaPath = mtgaPath;
+            _mtgaPaths = mtgaPaths;
             InitializeComponents();
             Logger.Info("UninstallForm initialized");
         }
@@ -55,7 +56,7 @@ namespace AccessibleArenaInstaller
             // Path label
             _pathLabel = new Label
             {
-                Text = InstallerLocale.Format("Uninstall_PathLabel_Format", _mtgaPath),
+                Text = InstallerLocale.Format("Uninstall_PathLabel_Format", string.Join("; ", _mtgaPaths)),
                 Location = new Point(20, 100),
                 Size = new Size(400, 20),
                 ForeColor = SystemColors.GrayText
@@ -151,14 +152,14 @@ namespace AccessibleArenaInstaller
                 UpdateStatus(InstallerLocale.Get("Uninstall_StatusRemoving"));
                 _progressBar.Value = 20;
 
-                await Task.Run(() => Program.PerformUninstall(_mtgaPath));
+                await Task.Run(() => _mtgaPaths.ForEach(p => Program.PerformUninstall(p)));
 
                 _progressBar.Value = 60;
 
                 if (_removeMelonLoaderCheckBox.Checked)
                 {
                     UpdateStatus(InstallerLocale.Get("Uninstall_StatusRemovingMelonLoader"));
-                    await Task.Run(() => Program.UninstallMelonLoader(_mtgaPath));
+                    await Task.Run(() => _mtgaPaths.ForEach(p => Program.UninstallMelonLoader(p)));
                 }
 
                 _progressBar.Value = 100;

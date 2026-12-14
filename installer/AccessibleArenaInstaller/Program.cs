@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Security.Principal;
 using System.Windows.Forms;
@@ -84,12 +86,20 @@ namespace AccessibleArenaInstaller
 
             if (uninstallMode)
             {
-                // Uninstall mode
+                // Uninstall mode: every folder the mod was installed into, not just the one in
+                // the uninstall command, so a player with two MTGA installs is left clean.
                 Logger.Info("Running in uninstall mode");
 
-                string mtgaPath = pathArg ?? RegistryManager.GetRegisteredInstallLocation() ?? DetectMtgaPath();
+                var uninstallPaths = new List<string>();
+                AddUninstallPath(uninstallPaths, pathArg);
+                foreach (var remembered in RegistryManager.GetRememberedLocations())
+                    AddUninstallPath(uninstallPaths, remembered);
+                if (uninstallPaths.Count == 0)
+                    AddUninstallPath(uninstallPaths, RegistryManager.GetRegisteredInstallLocation());
+                if (uninstallPaths.Count == 0)
+                    AddUninstallPath(uninstallPaths, DetectMtgaPath());
 
-                if (string.IsNullOrEmpty(mtgaPath) || !IsValidMtgaPath(mtgaPath))
+                if (uninstallPaths.Count == 0)
                 {
                     if (!quietMode)
                     {
@@ -106,23 +116,31 @@ namespace AccessibleArenaInstaller
                 if (quietMode)
                 {
                     // Silent uninstall
-                    PerformUninstall(mtgaPath, askAboutMelonLoader: false);
+                    foreach (var path in uninstallPaths)
+                        PerformUninstall(path, askAboutMelonLoader: false);
                 }
                 else
                 {
                     // Show uninstall UI
-                    Application.Run(new UninstallForm(mtgaPath));
+                    Application.Run(new UninstallForm(uninstallPaths));
                 }
             }
             else
             {
-                // Install mode - check for updates first
-                string mtgaPath = pathArg ?? DetectMtgaPath() ?? DefaultMtgaPath;
-                string modPath = Path.Combine(mtgaPath, "Mods", Config.ModDllName);
+                // Install mode: decide WHICH MTGA folders first, then check their versions.
+                List<string> targets = ChooseTargets(pathArg);
+                if (targets == null)
+                {
+                    Logger.Info("Installation cancelled at the folder choice");
+                    return;
+                }
 
-                bool modExists = File.Exists(modPath);
+                // Every chosen folder's own mod DLL, not one registry value that may belong to a
+                // different install. Any folder without the mod means a full install.
+                var versions = targets.Select(MtgaLocator.ReadModVersion).ToList();
+                bool modExists = versions.All(v => v != null);
+                string installedVersion = modExists ? versions.OrderBy(NormalizeVersion).First() : null;
                 bool updateAvailable = false;
-                string installedVersion = null;
                 string latestVersion = null;
 
                 // Always fetch latest version from GitHub (shown on welcome form)
@@ -141,29 +159,8 @@ namespace AccessibleArenaInstaller
 
                 if (modExists)
                 {
-                    Logger.Info("Mod found in default location, checking for updates...");
-
-                    // Get installed version - prefer registry (stores GitHub tag), fall back to DLL assembly version
-                    installedVersion = RegistryManager.GetRegisteredVersion();
-                    if (installedVersion != null)
-                    {
-                        Logger.Info($"Installed version (from registry): {installedVersion}");
-                    }
-                    else
-                    {
-                        try
-                        {
-                            var assemblyName = AssemblyName.GetAssemblyName(modPath);
-                            installedVersion = assemblyName.Version.ToString();
-                            Logger.Info($"Installed version (from DLL): {installedVersion}");
-                        }
-                        catch (Exception ex)
-                        {
-                            Logger.Warning($"Could not read installed mod version: {ex.Message}");
-                        }
-                    }
-
-                    if (installedVersion != null && latestVersion != null)
+                    Logger.Info($"Installed version (lowest across chosen folders): {installedVersion}");
+                    if (latestVersion != null)
                     {
                         updateAvailable = IsNewerVersion(latestVersion, installedVersion);
                         Logger.Info($"Update available: {updateAvailable}");
@@ -175,7 +172,7 @@ namespace AccessibleArenaInstaller
                 {
                     // Show update dialog with three options
                     Logger.Info("Showing update dialog");
-                    var updateForm = new UpdateAvailableForm(installedVersion, latestVersion);
+                    var updateForm = new UpdateAvailableForm(DisplayVersion(installedVersion), latestVersion);
                     Application.Run(updateForm);
 
                     switch (updateForm.UserChoice)
@@ -183,7 +180,7 @@ namespace AccessibleArenaInstaller
                         case UpdateChoice.UpdateOnly:
                             // Go directly to MainForm for update (no language change)
                             Logger.Info("User chose to update mod only");
-                            Application.Run(new MainForm(mtgaPath, updateOnly: true));
+                            RunInstall(targets, updateOnly: true, language: null);
                             break;
 
                         case UpdateChoice.FullInstall:
@@ -192,10 +189,7 @@ namespace AccessibleArenaInstaller
                             var welcomeForm = new WelcomeForm { LatestModVersion = latestVersion };
                             Application.Run(welcomeForm);
                             if (welcomeForm.ProceedWithInstall)
-                            {
-                                mtgaPath = pathArg ?? DetectMtgaPath();
-                                Application.Run(new MainForm(mtgaPath, language: welcomeForm.SelectedLanguage));
-                            }
+                                RunInstall(targets, updateOnly: false, language: welcomeForm.SelectedLanguage);
                             break;
 
                         case UpdateChoice.Close:
@@ -207,15 +201,10 @@ namespace AccessibleArenaInstaller
                 else if (modExists)
                 {
                     // Mod installed and up to date (or newer than release)
-                    Logger.Info($"Mod is up to date (installed: {installedVersion ?? "unknown"})");
-
-                    string displayVersion = installedVersion ?? "?";
-                    // Strip trailing .0 for display (e.g. "0.6.5.0" -> "0.6.5")
-                    while (displayVersion.EndsWith(".0") && displayVersion.IndexOf('.') != displayVersion.LastIndexOf('.'))
-                        displayVersion = displayVersion.Substring(0, displayVersion.Length - 2);
+                    Logger.Info($"Mod is up to date (installed: {installedVersion})");
 
                     var result = MessageBox.Show(
-                        InstallerLocale.Format("Program_UpToDate_Format", displayVersion),
+                        InstallerLocale.Format("Program_UpToDate_Format", DisplayVersion(installedVersion)),
                         InstallerLocale.Get("Program_UpToDate_Title"),
                         MessageBoxButtons.YesNo,
                         MessageBoxIcon.Information);
@@ -231,14 +220,11 @@ namespace AccessibleArenaInstaller
                     var welcomeForm = new WelcomeForm { LatestModVersion = latestVersion };
                     Application.Run(welcomeForm);
                     if (welcomeForm.ProceedWithInstall)
-                    {
-                        mtgaPath = pathArg ?? DetectMtgaPath();
-                        Application.Run(new MainForm(mtgaPath, language: welcomeForm.SelectedLanguage));
-                    }
+                        RunInstall(targets, updateOnly: false, language: welcomeForm.SelectedLanguage);
                 }
                 else
                 {
-                    // No mod installed - show welcome form
+                    // No mod installed (in at least one chosen folder) - show welcome form
                     var welcomeForm = new WelcomeForm { LatestModVersion = latestVersion };
                     Application.Run(welcomeForm);
 
@@ -248,13 +234,68 @@ namespace AccessibleArenaInstaller
                         return;
                     }
 
-                    // Proceed with installation
-                    mtgaPath = pathArg ?? DetectMtgaPath();
-                    Logger.Info($"Detected MTGA path: {mtgaPath ?? "Not found"}");
-
-                    Application.Run(new MainForm(mtgaPath, language: welcomeForm.SelectedLanguage));
+                    RunInstall(targets, updateOnly: false, language: welcomeForm.SelectedLanguage);
                 }
             }
+        }
+
+        /// <summary>
+        /// The MTGA folders to install into, or null when the user cancelled. A path argument
+        /// wins outright. One installation found: that one, no question. Several: the user
+        /// picks, starting from the remembered choice. None: the default path, which MainForm
+        /// reports as not found so the user can browse.
+        /// </summary>
+        private static List<string> ChooseTargets(string pathArg)
+        {
+            if (!string.IsNullOrEmpty(pathArg))
+            {
+                Logger.Info($"MTGA folder from the command line: {pathArg}");
+                return new List<string> { pathArg };
+            }
+
+            var installs = MtgaLocator.FindAll();
+            if (installs.Count == 0)
+                return new List<string> { DefaultMtgaPath };
+            if (installs.Count == 1)
+                return new List<string> { installs[0].Path };
+
+            var form = new InstallTargetForm(installs);
+            Application.Run(form);
+            return form.Confirmed ? form.SelectedPaths : null;
+        }
+
+        /// <summary>
+        /// Runs the install window once per chosen folder, then remembers the folders that
+        /// were installed into, so the next run starts from this choice.
+        /// </summary>
+        private static void RunInstall(List<string> targets, bool updateOnly, string language)
+        {
+            var installed = new List<string>();
+            for (int i = 0; i < targets.Count; i++)
+            {
+                bool isLast = i == targets.Count - 1;
+                var form = new MainForm(targets[i], updateOnly, language, showFinishOptions: isLast);
+                Application.Run(form);
+                if (form.Succeeded)
+                    installed.Add(form.InstalledPath);
+            }
+
+            RegistryManager.RememberLocations(installed);
+        }
+
+        private static void AddUninstallPath(List<string> paths, string path)
+        {
+            if (IsValidMtgaPath(path) && !paths.Exists(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase)))
+                paths.Add(path);
+        }
+
+        /// <summary>"1.7.0.0" -> "1.7", for what the user hears. Null stays "?".</summary>
+        internal static string DisplayVersion(string version)
+        {
+            string display = version ?? "?";
+            while (display.EndsWith(".0") && display.IndexOf('.') != display.LastIndexOf('.'))
+                display = display.Substring(0, display.Length - 2);
+            return display;
         }
 
         /// <summary>
@@ -509,40 +550,12 @@ namespace AccessibleArenaInstaller
         }
 
         /// <summary>
-        /// Attempts to detect the MTGA installation path.
-        /// Returns null if not found.
+        /// The first MTGA installation found, or null. Only a last resort for uninstall;
+        /// installing goes through <see cref="ChooseTargets"/>, which sees all of them.
         /// </summary>
         public static string DetectMtgaPath()
         {
-            // First check registry for previously registered install
-            string registeredPath = RegistryManager.GetRegisteredInstallLocation();
-            if (IsValidMtgaPath(registeredPath))
-            {
-                return registeredPath;
-            }
-
-            // Check default location
-            if (IsValidMtgaPath(DefaultMtgaPath))
-            {
-                return DefaultMtgaPath;
-            }
-
-            // Check alternate location (some users might have it elsewhere)
-            string programFilesX86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
-            string alternatePath = Path.Combine(programFilesX86, "Wizards of the Coast", "MTGA");
-            if (IsValidMtgaPath(alternatePath))
-            {
-                return alternatePath;
-            }
-
-            // Check Steam install location
-            string steamPath = Path.Combine(programFilesX86, "Steam", "steamapps", "common", "MTGA");
-            if (IsValidMtgaPath(steamPath))
-            {
-                return steamPath;
-            }
-
-            return null;
+            return MtgaLocator.FindAll().FirstOrDefault()?.Path;
         }
 
         /// <summary>

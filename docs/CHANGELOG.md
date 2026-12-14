@@ -7,6 +7,10 @@ All notable changes to Accessible Arena.
 <h3>Overview</h3>
 
 - When the speech library is missing from the game folder, the mod now downloads it again and restarts the game, so speech comes back without running the installer.
+- With more than one MTGA installation (for example WotC and Steam), the installer asks which ones to install into and remembers the choice for next time.
+- The installer checks that the mod and the speech library really arrived in the game folder and reports an error instead of "Installation complete" when they did not.
+- The installer downloads from GitHub's normal release links first and retries failed downloads, so GitHub's API limit no longer stops it.
+- Uninstalling removes the mod from every folder it was installed into.
 
 <h3>Details</h3>
 
@@ -15,6 +19,21 @@ All notable changes to Accessible Arena.
 - A player on a Steam install updated to v1.7 and found the game "not launching". It did launch, but `prism.dll` was gone from the game folder, so the mod ran silent and nothing could tell them. F5 did not help either: it only checks prism.dll as part of a real update, and v1.7 was already current. The installer was the only way back.
 - Now, when speech fails at start-up and prism.dll is not in the game folder, the mod fetches the prism.dll of the installed version's own release (the latest release if that one has none) and copies it into place. A Steam library is normally writable; a WotC install under Program Files that refuses the copy gets one elevated retry, which shows a UAC prompt that the screen reader reads. This runs even with "Check for updates" off, since it is a repair, not an update. It does not run under Wine/Proton or when prism.dll is present and speech failed for another reason.
 - After the copy the game closes and starts again by itself about 8 seconds later, the same way an F5 update does. Speech cannot be brought up in the same session: the game's runtime remembers the first failed load of prism.dll, and a second attempt with the file present still failed (tested in game). On the second start speech comes up normally.
+
+**Installer - several MTGA installations:**
+
+- The installer took the first folder that contained MTGA.exe, and the WotC default folder came first. A player who had moved to Steam but still had the old WotC folder got every install and update put into the WotC folder, with no error, while the game they played from Steam never received prism.dll. This is the likely cause of the silent-mod report above.
+- It now finds every installation: folders it installed into before, both WotC default folders, Steam (MTGA's own Steam entry in both registry views, plus every Steam library listed in libraryfolders.vdf, so other drives count) and Epic's install manifests. Only folders that contain MTGA.exe count.
+- With one installation found it is used as before. With two or more a new page asks where to install, one checkbox per installation. Each checkbox reads the store, the folder and its state: which mod version is installed there, whether the speech library is missing, and whether it was chosen last time. Space ticks, Enter continues, Escape cancels. Several can be ticked; the installer then runs once per folder, and the launch and readme options appear only after the last one.
+- The choice is remembered (registry value `InstallLocations`) after a run that installed into at least one folder, and the same boxes are ticked next time. Without a remembered choice, every installation that already has the mod is ticked. The old single "last installed" entry is now only a detection hint, never a choice. A remembered folder that no longer exists is ignored.
+- The update check reads the mod version of each chosen folder, and the lowest one decides whether an update is offered.
+- A command-line folder still wins over detection and the choice page.
+
+**Installer - install check and downloads:**
+
+- After copying, the installer reads the mod DLL and prism.dll back from the game folder and compares their sizes. If one is missing or wrong (an antivirus removing it is the usual reason), the installer reports an error naming the folder instead of "Installation complete".
+- The latest version is read from GitHub's "latest release" redirect and the mod DLL comes from the direct download link, each with three attempts. The GitHub API, which allows only 60 unauthenticated requests an hour per address, is now only the fallback. This is the same fix the KOTOR installer needed.
+- Uninstalling removes the mod from the folder in the uninstall command and from every remembered folder, not only from one.
 
 ## v1.7
 

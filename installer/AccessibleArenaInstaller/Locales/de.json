@@ -121,5 +121,18 @@
 
     "Logger_SaveLog_Title": "Protokolldatei speichern?",
     "Logger_SaveLog_Errors": "Es gab einige Warnungen oder Fehler w\u00e4hrend der Installation.\n\nM\u00f6chten Sie eine Protokolldatei auf Ihrem Desktop zur Fehlerbehebung speichern?",
-    "Logger_SaveLog_Normal": "M\u00f6chten Sie eine Protokolldatei auf Ihrem Desktop speichern?"
+    "Logger_SaveLog_Normal": "M\u00f6chten Sie eine Protokolldatei auf Ihrem Desktop speichern?",
+    "Target_Title": "MTGA-Installation wählen",
+    "Target_Heading": "Mehrere MTGA-Installationen gefunden",
+    "Target_Intro": "Hake jede Installation an, in die die Mod soll. Leertaste hakt an oder ab, Tab geht weiter, Enter fährt fort. Deine Auswahl wird für den nächsten Durchlauf gespeichert.",
+    "Target_ContinueButton": "Weiter",
+    "Target_CancelButton": "Abbrechen",
+    "Target_NoneChosen_Title": "Keine Installation gewählt",
+    "Target_NoneChosen_Text": "Hake mindestens eine Installation an oder wähle Abbrechen, um den Installer zu schließen.",
+    "Target_ModInstalled_Format": "Accessible Arena {0} installiert",
+    "Target_ModNotInstalled": "Mod nicht installiert",
+    "Target_SpeechMissing": "Sprachbibliothek fehlt",
+    "Target_Remembered": "zuletzt gewählt",
+    "Target_SourceCustom": "Anderer Ordner",
+    "Main_VerifyFailed_Format": "Installationsprüfung fehlgeschlagen: {0} fehlt nach dem Kopieren in {1}. Möglicherweise hat ein Antivirenprogramm die Datei entfernt. Lege für diesen Ordner eine Ausnahme an und starte den Installer erneut."
 }

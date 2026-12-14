@@ -121,5 +121,18 @@
 
     "Logger_SaveLog_Title": "Zapisa\u0107 plik dziennika?",
     "Logger_SaveLog_Errors": "Podczas instalacji wyst\u0105pi\u0142y ostrze\u017cenia lub b\u0142\u0119dy.\n\nCzy chcesz zapisa\u0107 plik dziennika na Pulpicie w celu rozwi\u0105zywania problem\u00f3w?",
-    "Logger_SaveLog_Normal": "Czy chcesz zapisa\u0107 plik dziennika na Pulpicie?"
+    "Logger_SaveLog_Normal": "Czy chcesz zapisa\u0107 plik dziennika na Pulpicie?",
+    "Target_Title": "Wybierz instalację MTGA",
+    "Target_Heading": "Znaleziono kilka instalacji MTGA",
+    "Target_Intro": "Zaznacz każdą instalację, do której ma trafić mod. Spacja zaznacza lub odznacza, Tab przechodzi dalej, Enter kontynuuje. Wybór zostanie zapamiętany na następny raz.",
+    "Target_ContinueButton": "Dalej",
+    "Target_CancelButton": "Anuluj",
+    "Target_NoneChosen_Title": "Nie wybrano instalacji",
+    "Target_NoneChosen_Text": "Zaznacz co najmniej jedną instalację albo wybierz Anuluj, aby zamknąć instalator.",
+    "Target_ModInstalled_Format": "Accessible Arena {0} zainstalowany",
+    "Target_ModNotInstalled": "mod nie jest zainstalowany",
+    "Target_SpeechMissing": "brak biblioteki mowy",
+    "Target_Remembered": "wybrana ostatnio",
+    "Target_SourceCustom": "Inny folder",
+    "Main_VerifyFailed_Format": "Sprawdzenie instalacji nie powiodło się: po skopiowaniu brakuje {0} w {1}. Możliwe, że usunął go program antywirusowy. Dodaj wyjątek dla tego folderu i uruchom instalator ponownie."
 }

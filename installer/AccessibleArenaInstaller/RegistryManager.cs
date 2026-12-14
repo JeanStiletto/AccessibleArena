@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using Microsoft.Win32;
@@ -160,6 +161,66 @@ namespace AccessibleArenaInstaller
             catch
             {
                 return null;
+            }
+        }
+
+        /// <summary>
+        /// The MTGA folders the user chose to install into on the last successful run
+        /// (<c>InstallLocations</c>, multi-string). Only folders that still hold MTGA.exe.
+        /// Deliberately NOT the single <c>InstallLocation</c>: every past install wrote that,
+        /// so it records "last installed", not a choice, and treating it as one would pin a
+        /// player to an old WotC folder after they moved to Steam.
+        /// </summary>
+        public static List<string> GetRememberedLocations()
+        {
+            var result = new List<string>();
+            try
+            {
+                using (var key = Registry.LocalMachine.OpenSubKey($@"{UninstallKeyPath}\{AppKeyName}"))
+                {
+                    if (key?.GetValue("InstallLocations") is string[] paths)
+                    {
+                        foreach (var path in paths)
+                        {
+                            if (Program.IsValidMtgaPath(path))
+                                result.Add(path);
+                            else if (!string.IsNullOrEmpty(path))
+                                Logger.Info($"Remembered MTGA folder is gone, ignoring it: {path}");
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.Warning($"Could not read remembered MTGA folders: {ex.Message}");
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// Records the folders that just received the mod, replacing the previous choice.
+        /// Called after a run in which at least one install succeeded, never on cancel.
+        /// </summary>
+        public static void RememberLocations(IList<string> paths)
+        {
+            if (paths == null || paths.Count == 0)
+                return;
+
+            try
+            {
+                using (var key = Registry.LocalMachine.CreateSubKey($@"{UninstallKeyPath}\{AppKeyName}"))
+                {
+                    if (key == null)
+                        return;
+                    var values = new string[paths.Count];
+                    paths.CopyTo(values, 0);
+                    key.SetValue("InstallLocations", values, RegistryValueKind.MultiString);
+                    Logger.Info($"Remembered MTGA folders: {string.Join("; ", values)}");
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.Warning($"Could not remember MTGA folders: {ex.Message}");
             }
         }
 

@@ -138,6 +138,30 @@ namespace AccessibleArenaInstaller
         /// <returns>Version string (e.g., "1.0.0") or null if not found</returns>
         public async Task<string> GetLatestModVersionAsync(string repoUrl)
         {
+            // github.com's /releases/latest redirect to /releases/tag/<tag> needs no API call,
+            // so it cannot hit the API rate limit that shared (CGNAT/VPN) addresses run into.
+            try
+            {
+                string tag = await WithRetriesAsync("latest release tag", async () =>
+                {
+                    var head = new HttpRequestMessage(HttpMethod.Head, repoUrl + "/releases/latest");
+                    using (var response = await _httpClient.SendAsync(head, HttpCompletionOption.ResponseHeadersRead))
+                    {
+                        response.EnsureSuccessStatusCode();
+                        var m = Regex.Match(response.RequestMessage.RequestUri.ToString(), @"/tag/v?([^/?#]+)");
+                        if (!m.Success)
+                            throw new Exception($"no tag in {response.RequestMessage.RequestUri}");
+                        return m.Groups[1].Value;
+                    }
+                });
+                Logger.Info($"Latest mod version: {tag}");
+                return tag;
+            }
+            catch (Exception ex)
+            {
+                Logger.Warning($"Tag redirect failed ({ex.Message}); asking the GitHub API");
+            }
+
             try
             {
                 string apiUrl = repoUrl.Replace("github.com", "api.github.com/repos") + "/releases/latest";
@@ -184,6 +208,27 @@ namespace AccessibleArenaInstaller
         /// <returns>Path to downloaded file</returns>
         public async Task<string> DownloadModDllAsync(string repoUrl, string assetName, Action<int> progress = null)
         {
+            string tempFile = Path.Combine(Path.GetTempPath(), assetName);
+
+            // Direct link first: github.com serves /releases/latest/download/<asset> without
+            // the API. Retried, because github.com has had outages of intermittent empty replies
+            // while the API stayed up (seen in the KOTOR installer); only then the API route.
+            string directUrl = $"{repoUrl}/releases/latest/download/{assetName}";
+            try
+            {
+                Logger.Info($"Downloading mod from: {directUrl}");
+                await WithRetriesAsync(assetName, async () =>
+                {
+                    await DownloadFileAsync(directUrl, tempFile, progress);
+                    return true;
+                });
+                return tempFile;
+            }
+            catch (Exception ex)
+            {
+                Logger.Warning($"Direct download failed ({ex.Message}); falling back to the GitHub API");
+            }
+
             try
             {
                 // Get latest release info via GitHub API
@@ -211,7 +256,6 @@ namespace AccessibleArenaInstaller
                 string downloadUrl = match.Groups[1].Value;
                 Logger.Info($"Downloading mod from: {downloadUrl}");
 
-                string tempFile = Path.Combine(Path.GetTempPath(), assetName);
                 await DownloadFileAsync(downloadUrl, tempFile, progress);
 
                 return tempFile;
@@ -220,6 +264,24 @@ namespace AccessibleArenaInstaller
             {
                 Logger.Error("Failed to download mod DLL", ex);
                 throw;
+            }
+        }
+
+        /// <summary>Three attempts, 1 s then 3 s apart; the last failure is rethrown.</summary>
+        private static async Task<T> WithRetriesAsync<T>(string what, Func<Task<T>> action)
+        {
+            int[] delaysMs = { 1000, 3000 };
+            for (int attempt = 1; ; attempt++)
+            {
+                try
+                {
+                    return await action();
+                }
+                catch (Exception ex) when (attempt <= delaysMs.Length)
+                {
+                    Logger.Warning($"{what}: attempt {attempt} failed ({ex.Message}), retrying");
+                    await Task.Delay(delaysMs[attempt - 1]);
+                }
             }
         }
 

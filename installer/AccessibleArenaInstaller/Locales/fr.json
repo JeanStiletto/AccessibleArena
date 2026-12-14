@@ -121,5 +121,18 @@
 
     "Logger_SaveLog_Title": "Enregistrer le journal ?",
     "Logger_SaveLog_Errors": "Il y a eu des avertissements ou des erreurs pendant l'installation.\n\nVoulez-vous enregistrer un fichier journal sur votre Bureau pour le d\u00e9pannage ?",
-    "Logger_SaveLog_Normal": "Voulez-vous enregistrer un fichier journal sur votre Bureau ?"
+    "Logger_SaveLog_Normal": "Voulez-vous enregistrer un fichier journal sur votre Bureau ?",
+    "Target_Title": "Choisir l'installation de MTGA",
+    "Target_Heading": "Plusieurs installations de MTGA trouvées",
+    "Target_Intro": "Cochez chaque installation où le mod doit être installé. Espace coche ou décoche, Tab passe au suivant, Entrée continue. Votre choix est mémorisé pour la prochaine fois.",
+    "Target_ContinueButton": "Continuer",
+    "Target_CancelButton": "Annuler",
+    "Target_NoneChosen_Title": "Aucune installation choisie",
+    "Target_NoneChosen_Text": "Cochez au moins une installation, ou choisissez Annuler pour fermer l'installateur.",
+    "Target_ModInstalled_Format": "Accessible Arena {0} installé",
+    "Target_ModNotInstalled": "mod non installé",
+    "Target_SpeechMissing": "bibliothèque vocale manquante",
+    "Target_Remembered": "choisie la dernière fois",
+    "Target_SourceCustom": "Autre dossier",
+    "Main_VerifyFailed_Format": "Échec de la vérification : {0} est absent de {1} après la copie. Un antivirus l'a peut-être supprimé. Ajoutez une exception pour ce dossier et relancez l'installateur."
 }

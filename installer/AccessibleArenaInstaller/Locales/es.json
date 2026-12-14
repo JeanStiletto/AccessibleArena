@@ -121,5 +121,18 @@
 
     "Logger_SaveLog_Title": "\u00bfGuardar archivo de registro?",
     "Logger_SaveLog_Errors": "Hubo algunas advertencias o errores durante la instalaci\u00f3n.\n\n\u00bfDesea guardar un archivo de registro en su Escritorio para la soluci\u00f3n de problemas?",
-    "Logger_SaveLog_Normal": "\u00bfDesea guardar un archivo de registro en su Escritorio?"
+    "Logger_SaveLog_Normal": "\u00bfDesea guardar un archivo de registro en su Escritorio?",
+    "Target_Title": "Elegir instalación de MTGA",
+    "Target_Heading": "Se encontraron varias instalaciones de MTGA",
+    "Target_Intro": "Marca cada instalación en la que debe instalarse el mod. Espacio marca o desmarca, Tab avanza, Enter continúa. Tu elección se recordará para la próxima vez.",
+    "Target_ContinueButton": "Continuar",
+    "Target_CancelButton": "Cancelar",
+    "Target_NoneChosen_Title": "No se eligió ninguna instalación",
+    "Target_NoneChosen_Text": "Marca al menos una instalación o elige Cancelar para cerrar el instalador.",
+    "Target_ModInstalled_Format": "Accessible Arena {0} instalado",
+    "Target_ModNotInstalled": "mod no instalado",
+    "Target_SpeechMissing": "falta la biblioteca de voz",
+    "Target_Remembered": "elegida la última vez",
+    "Target_SourceCustom": "Otra carpeta",
+    "Main_VerifyFailed_Format": "Falló la comprobación: {0} falta en {1} después de copiarlo. Puede que un antivirus lo haya eliminado. Añade una excepción para esta carpeta y vuelve a ejecutar el instalador."
 }

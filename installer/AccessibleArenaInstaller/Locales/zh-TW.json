@@ -121,5 +121,18 @@
 
     "Logger_SaveLog_Title": "\u662f\u5426\u5132\u5b58\u8a18\u9304\u6a94\uff1f",
     "Logger_SaveLog_Errors": "\u5b89\u88dd\u904e\u7a0b\u4e2d\u6709\u4e00\u4e9b\u8b66\u544a\u6216\u932f\u8aa4\u3002\n\n\u662f\u5426\u8981\u5c07\u8a18\u9304\u6a94\u5132\u5b58\u5230\u60a8\u7684\u684c\u9762\u4ee5\u4fbf\u7591\u96e3\u6392\u89e3\uff1f",
-    "Logger_SaveLog_Normal": "\u662f\u5426\u8981\u5c07\u8a18\u9304\u6a94\u5132\u5b58\u5230\u60a8\u7684\u684c\u9762\uff1f"
+    "Logger_SaveLog_Normal": "\u662f\u5426\u8981\u5c07\u8a18\u9304\u6a94\u5132\u5b58\u5230\u60a8\u7684\u684c\u9762\uff1f",
+    "Target_Title": "選擇 MTGA 安裝",
+    "Target_Heading": "找到多個 MTGA 安裝",
+    "Target_Intro": "勾選要安裝模組的每個安裝。空白鍵勾選或取消勾選，Tab 鍵前進，Enter 鍵繼續。你的選擇會被記住，供下次使用。",
+    "Target_ContinueButton": "繼續",
+    "Target_CancelButton": "取消",
+    "Target_NoneChosen_Title": "未選擇安裝",
+    "Target_NoneChosen_Text": "請至少勾選一個安裝，或選擇取消以關閉安裝程式。",
+    "Target_ModInstalled_Format": "已安裝 Accessible Arena {0}",
+    "Target_ModNotInstalled": "未安裝模組",
+    "Target_SpeechMissing": "缺少語音函式庫",
+    "Target_Remembered": "上次選擇",
+    "Target_SourceCustom": "其他資料夾",
+    "Main_VerifyFailed_Format": "安裝檢查失敗：複製後 {1} 中缺少 {0}。可能被防毒軟體刪除。請為此資料夾新增例外，然後重新執行安裝程式。"
 }

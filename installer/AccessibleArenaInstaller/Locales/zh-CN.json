@@ -121,5 +121,18 @@
 
     "Logger_SaveLog_Title": "\u4fdd\u5b58\u65e5\u5fd7\u6587\u4ef6\uff1f",
     "Logger_SaveLog_Errors": "\u5b89\u88c5\u8fc7\u7a0b\u4e2d\u51fa\u73b0\u4e86\u4e00\u4e9b\u8b66\u544a\u6216\u9519\u8bef\u3002\n\n\u662f\u5426\u5c06\u65e5\u5fd7\u6587\u4ef6\u4fdd\u5b58\u5230\u684c\u9762\u4ee5\u4fbf\u6392\u67e5\u95ee\u9898\uff1f",
-    "Logger_SaveLog_Normal": "\u662f\u5426\u5c06\u65e5\u5fd7\u6587\u4ef6\u4fdd\u5b58\u5230\u684c\u9762\uff1f"
+    "Logger_SaveLog_Normal": "\u662f\u5426\u5c06\u65e5\u5fd7\u6587\u4ef6\u4fdd\u5b58\u5230\u684c\u9762\uff1f",
+    "Target_Title": "选择 MTGA 安装",
+    "Target_Heading": "找到多个 MTGA 安装",
+    "Target_Intro": "勾选要安装模组的每个安装。空格键勾选或取消勾选，Tab 键前进，Enter 键继续。你的选择会被记住，供下次使用。",
+    "Target_ContinueButton": "继续",
+    "Target_CancelButton": "取消",
+    "Target_NoneChosen_Title": "未选择安装",
+    "Target_NoneChosen_Text": "请至少勾选一个安装，或选择取消以关闭安装程序。",
+    "Target_ModInstalled_Format": "已安装 Accessible Arena {0}",
+    "Target_ModNotInstalled": "未安装模组",
+    "Target_SpeechMissing": "缺少语音库",
+    "Target_Remembered": "上次选择",
+    "Target_SourceCustom": "其他文件夹",
+    "Main_VerifyFailed_Format": "安装检查失败：复制后 {1} 中缺少 {0}。可能被杀毒软件删除。请为此文件夹添加例外，然后重新运行安装程序。"
 }
