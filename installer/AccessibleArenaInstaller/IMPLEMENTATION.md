@@ -305,13 +305,13 @@ Files that use this pattern: `WelcomeForm.cs`, `MainForm.cs`, `UninstallForm.cs`
 cd installer\AccessibleArenaInstaller
 dotnet build
 ```
-Output: `bin\Debug\net472\AccessibleArenaInstaller.exe`
+Output: `bin\Debug\net48\AccessibleArenaInstaller.exe`
 
 **Release build (for distribution):**
 ```powershell
 dotnet build -c Release
 ```
-Output: `bin\Release\net472\AccessibleArenaInstaller.exe`
+Output: `bin\Release\net48\AccessibleArenaInstaller.exe`
 
 ## Testing Checklist
 

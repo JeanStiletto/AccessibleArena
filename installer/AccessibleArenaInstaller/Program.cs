@@ -6,6 +6,7 @@ using System.Linq;
 using System.Reflection;
 using System.Security.Principal;
 using System.Windows.Forms;
+using InstallerKit;
 
 namespace AccessibleArenaInstaller
 {
@@ -83,6 +84,11 @@ namespace AccessibleArenaInstaller
                     pathArg = args[i];
                 }
             }
+
+            // The installer's own update comes before every other screen: it ends in a
+            // restart, and asking later would discard choices already made.
+            if (RunSelfUpdate(args, nonInteractive: uninstallMode || quietMode))
+                return;
 
             if (uninstallMode)
             {
@@ -268,6 +274,53 @@ namespace AccessibleArenaInstaller
         /// Runs the install window once per chosen folder, then remembers the folders that
         /// were installed into, so the next run starts from this choice.
         /// </summary>
+        /// <summary>
+        /// Shared InstallerKit self-update. Returns true when the updated installer was
+        /// started and this process must end.
+        /// </summary>
+        private static bool RunSelfUpdate(string[] args, bool nonInteractive)
+        {
+            SelfUpdater.Configure(new SelfUpdateSettings
+            {
+                RepoUrl = Config.ModRepositoryUrl,
+                InstallerAssetName = Config.InstallerExeName,
+                StagedPrefix = "AccessibleArenaInstaller-",
+                UserAgent = "AccessibleArenaInstaller/" + SelfUpdater.RunningVersion,
+                Text = InstallerLocale.Get,
+                LogInfo = Logger.Info,
+                LogWarning = Logger.Warning,
+                LogError = (message, ex) => { if (ex == null) Logger.Error(message); else Logger.Error(message, ex); },
+            });
+
+            Logger.Info($"Installer version: {SelfUpdater.RunningVersion}");
+            SelfUpdater.CleanUp(args);
+
+            if (SelfUpdater.PostUpdateNotice != null && !nonInteractive)
+            {
+                MessageBox.Show(
+                    SelfUpdater.PostUpdateNotice,
+                    InstallerLocale.Get("SelfUpdate_DoneTitle"),
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+            }
+
+            if (!SelfUpdater.ShouldCheck(args, nonInteractive))
+                return false;
+
+            var offer = SelfUpdater.Check(args);
+            if (offer == null)
+                return false;
+
+            using (var prompt = new SelfUpdatePromptForm(offer))
+            {
+                Application.Run(prompt);
+                if (prompt.Choice != SelfUpdateChoice.Restart)
+                    return false;
+                SelfUpdater.ReplaceAndLaunch(prompt.StagedExe, args);
+                return true;
+            }
+        }
+
         private static void RunInstall(List<string> targets, bool updateOnly, string language)
         {
             var installed = new List<string>();

@@ -2,12 +2,14 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net472</TargetFramework>
+    <TargetFramework>net48</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>AccessibleArenaInstaller</AssemblyName>
     <RootNamespace>AccessibleArenaInstaller</RootNamespace>
-    <Version>1.0.0</Version>
+    <!-- 0.0.0 marks an unstamped dev build: the self-update never offers itself from one.
+         release.ps1 stamps the release number with -p:Version=. -->
+    <Version>0.0.0</Version>
     <Company>Accessible Arena</Company>
     <Product>Accessible Arena Installer</Product>
     <Description>Installer for Accessible Arena - enables blind players to play Magic: The Gathering Arena</Description>

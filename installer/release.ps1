@@ -91,7 +91,9 @@ if ($LASTEXITCODE -ne 0) {
 
 Write-Host "`nBuilding installer (Release)..." -ForegroundColor Cyan
 $installerCsproj = Join-Path $root 'installer\AccessibleArenaInstaller\AccessibleArenaInstaller.csproj'
-dotnet build $installerCsproj -c Release
+# Stamped with the release number: the installer's self-update compares it with
+# installer-version.txt, and an unstamped build (0.0.0) never offers itself an update.
+dotnet build $installerCsproj -c Release "-p:Version=$version"
 if ($LASTEXITCODE -ne 0) {
     Write-Host "ERROR: Installer build failed" -ForegroundColor Red; exit 1
 }
@@ -99,7 +101,7 @@ if ($LASTEXITCODE -ne 0) {
 # ── 5. Verify artifacts ─────────────────────────────────────────────────────
 
 $modDll = Join-Path $root 'src\bin\Release\net472\AccessibleArena.dll'
-$installerExe = Join-Path $root 'installer\AccessibleArenaInstaller\bin\Release\net472\AccessibleArenaInstaller.exe'
+$installerExe = Join-Path $root 'installer\AccessibleArenaInstaller\bin\Release\net48\AccessibleArenaInstaller.exe'
 
 # Published as a release asset so the in-game updater (F5) can fetch it. The installer embeds
 # its own copy, but a mod-DLL-only update has no other way to place the speech runtime.
@@ -179,6 +181,16 @@ $notesText += @"
 Verify in PowerShell with ``Get-FileHash <filename> -Algorithm SHA256`` or in Command Prompt with ``certutil -hashfile <filename> SHA256``.
 "@
 
+# installer-version.txt drives the installer's self-update (InstallerKit\SelfUpdater.cs):
+# version, sha256 and size of the EXE published next to it. Without the hash the installer
+# refuses to update itself, so this file and the EXE must come from the same build.
+$installerSize = (Get-Item $installerExe).Length
+$versionFile = Join-Path $root 'installer-version.txt'
+[System.IO.File]::WriteAllText($versionFile,
+    "version=$version`nsha256=$installerHash`nsize=$installerSize`n",
+    (New-Object System.Text.UTF8Encoding($false)))
+Write-Host "installer-version.txt: version=$version size=$installerSize" -ForegroundColor Green
+
 $notesFile = Join-Path $root 'release_notes.txt'
 # Written without a BOM: Out-File -Encoding utf8 emits one on 5.1, and gh passes it straight
 # through into the release body, where it shows up as a stray character before the first word.
@@ -212,7 +224,8 @@ gh release create $tag `
     --notes-file $notesFile `
     $modDll `
     $installerExe `
-    $prismDll
+    $prismDll `
+    $versionFile
 
 if ($LASTEXITCODE -ne 0) {
     Write-Host "ERROR: Failed to create GitHub release" -ForegroundColor Red; exit 1
@@ -220,5 +233,6 @@ if ($LASTEXITCODE -ne 0) {
 
 # Cleanup
 Remove-Item $notesFile -ErrorAction SilentlyContinue
+Remove-Item $versionFile -ErrorAction SilentlyContinue
 
 Write-Host "`nRelease $tag published successfully!" -ForegroundColor Green

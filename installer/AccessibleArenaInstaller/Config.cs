@@ -39,5 +39,11 @@ namespace AccessibleArenaInstaller
         /// original download is deleted.
         /// </summary>
         public const string UninstallerExeName = "AccessibleArena_Uninstaller.exe";
+
+        /// <summary>
+        /// Release asset name of the installer, which its self-update downloads (next to
+        /// installer-version.txt, both written by installer/release.ps1).
+        /// </summary>
+        public const string InstallerExeName = "AccessibleArenaInstaller.exe";
     }
 }

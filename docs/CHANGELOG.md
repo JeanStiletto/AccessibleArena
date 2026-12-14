@@ -11,6 +11,7 @@ All notable changes to Accessible Arena.
 - The installer checks that the mod and the speech library really arrived in the game folder and reports an error instead of "Installation complete" when they did not.
 - The installer downloads from GitHub's normal release links first and retries failed downloads, so GitHub's API limit no longer stops it.
 - Uninstalling removes the mod from every folder it was installed into.
+- The installer now updates itself: when a newer installer is published, it offers the update before anything else, downloads it and restarts.
 
 <h3>Details</h3>
 
@@ -34,6 +35,15 @@ All notable changes to Accessible Arena.
 - After copying, the installer reads the mod DLL and prism.dll back from the game folder and compares their sizes. If one is missing or wrong (an antivirus removing it is the usual reason), the installer reports an error naming the folder instead of "Installation complete".
 - The latest version is read from GitHub's "latest release" redirect and the mod DLL comes from the direct download link, each with three attempts. The GitHub API, which allows only 60 unauthenticated requests an hour per address, is now only the fallback. This is the same fix the KOTOR installer needed.
 - Uninstalling removes the mod from the folder in the uninstall command and from every remembered folder, not only from one.
+
+**Installer - self-update:**
+
+- The mod DLL was always fetched fresh, but everything else came out of the installer file itself: the speech library, the folder detection, the install steps. Players keep that file and run it again months later, so fixes like the folder choice above would never reach them.
+- On start the installer now reads a small `installer-version.txt` from the latest release (version, SHA-256 and size of the installer, written by `installer/release.ps1`). When a newer installer is published, a screen offers the update before any other screen. Updating is the default button; continuing with the current version stays possible. The download's progress is spoken in ten-percent steps.
+- The download is only run when its SHA-256 matches the published one and its own version is newer. The running installer file is then replaced in place (renamed aside, the new file moved into its name), so the file the player starts next time is the new one, and the installer restarts. A message box says it updated itself. If the file cannot be replaced, the new version still runs and says that the started file is still the old one.
+- Nothing about it can stop an install: offline, GitHub down, a wrong checksum or "no" all continue with the current installer. Uninstalling and quiet runs never check.
+- The installer is now stamped with the release version and needs .NET Framework 4.8 (part of Windows 10 and 11), for the spoken status messages. The code sits in `installer/AccessibleArenaInstaller/InstallerKit`, written to be shared with other installers later.
+- This works from the v1.7.1 installer on. Anyone with an older installer downloads the new one once.
 
 ## v1.7
 
