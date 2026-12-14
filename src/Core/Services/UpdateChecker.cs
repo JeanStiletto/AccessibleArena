@@ -10,6 +10,7 @@ using MelonLoader;
 using UnityEngine;
 using AccessibleArena.Core.Interfaces;
 using AccessibleArena.Core.Models;
+using AccessibleArena.Core.Speech;
 using AccessibleArena.Core.Utils;
 
 namespace AccessibleArena.Core.Services
@@ -20,7 +21,8 @@ namespace AccessibleArena.Core.Services
     /// </summary>
     public static class UpdateChecker
     {
-        private const string GitHubApiUrl = "https://api.github.com/repos/JeanStiletto/AccessibleArena/releases/latest";
+        private const string GitHubReleasesUrl = "https://api.github.com/repos/JeanStiletto/AccessibleArena/releases";
+        private const string GitHubApiUrl = GitHubReleasesUrl + "/latest";
         private const string ModDllAssetName = "AccessibleArena.dll";
 
         // Speech runtime, published as a release asset since v1.4.6. An update that replaced only
@@ -49,6 +51,11 @@ namespace AccessibleArena.Core.Services
 
         // Cached release JSON for extracting asset URL during download
         private static volatile string _releaseJson;
+
+        // Speech self-repair: set by the background copy, consumed on the main thread, which
+        // quits the game for the restart.
+        private static volatile bool _speechRepairStarted;
+        private static volatile bool _prismRestored;
 
         public static bool IsUpdateAvailable => _updateAvailable;
         public static string LatestVersion => _latestVersion;
@@ -125,6 +132,23 @@ namespace AccessibleArena.Core.Services
         /// </summary>
         public static void Update(IAnnouncementService announcer)
         {
+            // Mono caches the failed prism.dll binding for the rest of the process, so the
+            // restored file only takes effect after a restart (verified in game: a second
+            // Prism init with the file present still threw DllNotFoundException).
+            if (_prismRestored)
+            {
+                _prismRestored = false;
+                try
+                {
+                    Log.Msg("UpdateChecker", "Restarting the game so the restored speech library loads");
+                    RelaunchGame(FindLauncher(GetGameRoot()));
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("UpdateChecker", $"Restart after speech repair failed: {ex.Message}");
+                }
+            }
+
             // One-time announcement when version check completes
             if (_checkComplete && _updateAvailable && !_announced)
             {
@@ -262,19 +286,141 @@ namespace AccessibleArena.Core.Services
             return downloaded;
         }
 
+        /// <summary>
+        /// Puts back a missing prism.dll. Without it the mod is silent, so the player hears
+        /// nothing at all, including F5's "no update available" — and F5 only touches prism.dll
+        /// as part of a real update, so an install that is current but lost the file (a Steam
+        /// file check, antivirus, a hand-copied mod DLL) had no way back except the installer.
+        /// Call once at start-up when speech failed. Runs regardless of the update-check
+        /// setting: this is a repair, not an update. Takes the prism.dll of the installed
+        /// version's own release, falling back to the latest, then restarts the game (see
+        /// <see cref="Update"/>) because the failed binding cannot be retried in-process.
+        /// </summary>
+        public static void RepairSpeechInBackground(string currentVersion)
+        {
+#if LINUX_LOCAL_BUILD
+            return;
+#else
+            if (_speechRepairStarted || WineInterop.IsWine)
+                return;
+
+            string target = ScreenReaderOutput.PrismPath;
+            if (File.Exists(target))
+                return; // The file is there but speech failed for another reason; a copy won't help.
+
+            _speechRepairStarted = true;
+            Log.Msg("UpdateChecker", $"{PrismDllAssetName} missing at {target}; fetching it from the release");
+
+            Task.Run(() =>
+            {
+                try
+                {
+                    string json = FetchGitHubJson(GitHubReleasesUrl + "/tags/v" + currentVersion.TrimStart('v', 'V'))
+                                  ?? FetchReleaseJson();
+                    string url = FindAssetUrl(json, PrismDllAssetName);
+                    if (url == null)
+                    {
+                        Log.Warn("UpdateChecker", $"Release carries no {PrismDllAssetName}; cannot repair speech");
+                        return;
+                    }
+
+                    string downloaded = DownloadAsset(url, PrismDllAssetName);
+                    if (CopyIntoGameFolder(downloaded, target))
+                    {
+                        Log.Msg("UpdateChecker", $"{PrismDllAssetName} restored to {target}");
+                        _prismRestored = true;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Log.Warn("UpdateChecker", $"Speech repair failed: {ex.Message}");
+                }
+            });
+#endif
+        }
+
+        /// <summary>
+        /// Copies a file into the game folder. A Steam library is normally writable for the user;
+        /// a WotC install under Program Files is not, so an access error retries the copy elevated.
+        /// That raises a UAC prompt, which the screen reader reads on the secure desktop even
+        /// while the mod itself is still silent. True when the file is in place afterwards.
+        /// </summary>
+        private static bool CopyIntoGameFolder(string source, string target)
+        {
+            try
+            {
+                File.Copy(source, target, true);
+                return true;
+            }
+            catch (Exception ex) when (ex is UnauthorizedAccessException || ex is IOException)
+            {
+                Log.Msg("UpdateChecker", $"Direct copy refused ({ex.Message}); retrying elevated");
+            }
+
+            try
+            {
+                var psi = new ProcessStartInfo
+                {
+                    FileName = "cmd.exe",
+                    Arguments = $"/c copy /y \"{source}\" \"{target}\"",
+                    Verb = "runas",
+                    UseShellExecute = true,
+                    WindowStyle = ProcessWindowStyle.Hidden
+                };
+                using (var process = Process.Start(psi))
+                {
+                    if (process == null || !process.WaitForExit(120000))
+                    {
+                        Log.Warn("UpdateChecker", "Elevated copy did not finish");
+                        return false;
+                    }
+                }
+            }
+            catch (System.ComponentModel.Win32Exception ex)
+            {
+                // 1223: the user declined the UAC prompt.
+                Log.Warn("UpdateChecker", $"Elevated copy not run ({ex.NativeErrorCode}: {ex.Message})");
+                return false;
+            }
+
+            bool placed = File.Exists(target);
+            if (!placed)
+                Log.Warn("UpdateChecker", $"Elevated copy ran but {target} is still missing");
+            return placed;
+        }
+
         private static string FetchReleaseJson()
         {
             string json = _releaseJson;
             if (!string.IsNullOrEmpty(json))
                 return json;
 
+            return GetGitHubJson(GitHubApiUrl);
+        }
+
+        /// <summary>Like <see cref="GetGitHubJson"/>, but null instead of throwing (e.g. a tag with no release).</summary>
+        private static string FetchGitHubJson(string url)
+        {
+            try
+            {
+                return GetGitHubJson(url);
+            }
+            catch (Exception ex)
+            {
+                Log.Msg("UpdateChecker", $"GitHub request {url} failed: {ex.InnerException?.Message ?? ex.Message}");
+                return null;
+            }
+        }
+
+        private static string GetGitHubJson(string url)
+        {
             using (var client = new HttpClient())
             {
                 client.Timeout = TimeSpan.FromMilliseconds(DownloadTimeoutMs);
                 client.DefaultRequestHeaders.Add("User-Agent", "AccessibleArena-Mod");
                 client.DefaultRequestHeaders.Add("Accept", "application/vnd.github.v3+json");
 
-                var task = client.GetStringAsync(GitHubApiUrl);
+                var task = client.GetStringAsync(url);
                 task.Wait();
                 return task.Result;
             }
@@ -421,26 +567,33 @@ namespace AccessibleArena.Core.Services
                 };
                 Process.Start(copyPsi);
 
-                // Launch game relaunch as non-elevated (inherits our non-elevated token)
-                // Delay 8 seconds to give the copy batch time to finish
-                var relaunchPsi = new ProcessStartInfo
-                {
-                    FileName = "cmd.exe",
-                    Arguments = $"/c timeout /t 8 /nobreak >nul & start \"\" \"{launcherPath}\"",
-                    UseShellExecute = false,
-                    CreateNoWindow = true
-                };
-                Process.Start(relaunchPsi);
-
-                Log.Msg("UpdateChecker", $"Relaunch scheduled, quitting game...");
-
-                // Quit the game so the batch can replace the DLL
-                Application.Quit();
+                // Quit the game so the batch can replace the DLL; the 8 second delay gives the
+                // copy batch time to finish before the game comes back.
+                RelaunchGame(launcherPath);
             }
             catch (Exception ex)
             {
                 Log.Error("UpdateChecker", $"Failed to launch update: {ex.Message}");
             }
+        }
+
+        /// <summary>
+        /// Schedules the launcher to start again in 8 seconds and quits the game. The relaunch
+        /// runs non-elevated (it inherits our token), so the game does not come back as admin.
+        /// </summary>
+        private static void RelaunchGame(string launcherPath)
+        {
+            var relaunchPsi = new ProcessStartInfo
+            {
+                FileName = "cmd.exe",
+                Arguments = $"/c timeout /t 8 /nobreak >nul & start \"\" \"{launcherPath}\"",
+                UseShellExecute = false,
+                CreateNoWindow = true
+            };
+            Process.Start(relaunchPsi);
+
+            Log.Msg("UpdateChecker", "Relaunch scheduled, quitting game...");
+            Application.Quit();
         }
 
         private static string FindLauncher(string gameRoot)

@@ -2,6 +2,20 @@
 
 All notable changes to Accessible Arena.
 
+## v1.7.1
+
+<h3>Overview</h3>
+
+- When the speech library is missing from the game folder, the mod now downloads it again and restarts the game, so speech comes back without running the installer.
+
+<h3>Details</h3>
+
+**Speech - self-repair:**
+
+- A player on a Steam install updated to v1.7 and found the game "not launching". It did launch, but `prism.dll` was gone from the game folder, so the mod ran silent and nothing could tell them. F5 did not help either: it only checks prism.dll as part of a real update, and v1.7 was already current. The installer was the only way back.
+- Now, when speech fails at start-up and prism.dll is not in the game folder, the mod fetches the prism.dll of the installed version's own release (the latest release if that one has none) and copies it into place. A Steam library is normally writable; a WotC install under Program Files that refuses the copy gets one elevated retry, which shows a UAC prompt that the screen reader reads. This runs even with "Check for updates" off, since it is a repair, not an update. It does not run under Wine/Proton or when prism.dll is present and speech failed for another reason.
+- After the copy the game closes and starts again by itself about 8 seconds later, the same way an F5 update does. Speech cannot be brought up in the same session: the game's runtime remembers the first failed load of prism.dll, and a second attempt with the file present still failed (tested in game). On the second start speech comes up normally.
+
 ## v1.7
 
 <h3>Overview</h3>

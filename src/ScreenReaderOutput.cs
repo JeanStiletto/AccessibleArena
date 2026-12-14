@@ -83,6 +83,10 @@ namespace AccessibleArena
         private static bool _canOutput = true;
         private static bool _canBraille = true;
 
+        /// <summary>Where the mod expects prism.dll: the game root, next to MTGA.exe.</summary>
+        public static string PrismPath =>
+            Path.Combine(AppDomain.CurrentDomain.BaseDirectory ?? string.Empty, PrismInterop.Dll);
+
         /// <summary>True once a speech backend is up. False means the mod runs silent.</summary>
         public static bool IsAvailable => _available;
 
@@ -322,7 +326,7 @@ namespace AccessibleArena
         {
             try
             {
-                string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory ?? string.Empty, PrismInterop.Dll);
+                string path = PrismPath;
                 if (!File.Exists(path))
                 {
                     Log.Msg(LogTag, $"{path} not present; falling back to the default library search path");

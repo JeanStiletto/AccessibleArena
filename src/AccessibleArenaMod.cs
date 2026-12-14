@@ -62,6 +62,7 @@ namespace AccessibleArena
             if (!ScreenReaderOutput.Initialize(_settings.SpeechBackend, _settings.UrgentSpeechVolume))
             {
                 LoggerInstance.Warning("No speech backend available - mod will run in silent mode");
+                UpdateChecker.RepairSpeechInBackground(Info.Version);
             }
             else
             {
