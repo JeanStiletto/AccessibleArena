@@ -15,6 +15,13 @@ All notable changes to Accessible Arena.
 - Variable power/toughness is now read as printed, for example "*/*".
 - Planeswalker abilities that cost X loyalty now read their cost.
 - Selecting one of several attachments on a creature no longer says "selected" before you made the choice, and the attachment window starts on the card you pressed Enter on.
+- Optional selections such as "Discard a creature card?" now say that Backspace declines.
+- A hand card the game does not accept for a selection is no longer announced as "selected"; the mod says that it could not be selected.
+- Playing a card is no longer announced as failed when the server takes a moment to answer.
+- When Tab reads out a button such as "Resolve", Enter now presses it, the same as Space.
+- Enter no longer plays a card you have not heard after the focused card has left your hand; it reads that card out first.
+- Backspace now cancels the mode selection of modal spells such as Mystic Confluence.
+- Confirming a discard or another selection with Space no longer triggers the warning about unspent mana.
 
 <h3>Details</h3>
 
@@ -48,6 +55,29 @@ All notable changes to Accessible Arena.
 
 - When a card has more than one attachment, the game does not target the one you click. It opens a window with all of them, and the choice is made there. The mod announced the clicked card as "selected" although nothing was chosen, and put the focus on the first attachment. A second Enter then targeted the wrong card, for example another equipment on the same creature.
 - The false "selected" is gone, the window starts on the card you pressed Enter on, and a pick in the window is announced with the card's name.
+
+**Duel - optional selections and refused cards:**
+
+- Some effects first ask for an optional pick, for example "Discard a creature card?" before the normal two-card discard. The prompt read like an ordinary discard and did not mention the game's Decline button. It now ends with "Backspace: Decline", using the game's own button text.
+- When Enter on a hand card left the count unchanged, the mod said "selected" even if the game had ignored the card, for example a planeswalker when a creature card was asked for. The mod now asks the active prompt whether it accepts the card. It only says "could not select" when the prompt refused the card, the count did not change and the card is not marked as selected. The click itself is sent as before.
+
+**Duel - "could not play":**
+
+- After a play the mod waited half a second for the card to leave its zone and otherwise announced that it could not be played. The game moves a card at once only for normal land plays and normal casts. Other plays, such as the land side of a double-faced card, stay in place until the server answers, so a slow answer was announced as a failure.
+- The mod now reads what the game did with the click: sent to the server, opened a choice, or refused. No waiting time is involved, and a refused card is announced right away.
+
+**Duel - Enter and the hand focus:**
+
+- With nothing to select, Tab reads out the main button, but Enter still acted on the last hand position. After casting a card, that position belonged to the next card in hand, so Enter could cast a spell that was never read out. Enter now presses the button Tab read out, including the warning before passing with mana available. If the button has changed in the meantime, the new text is read instead. The button keeps the focus until you move to a card, so a second Enter does not reach your hand.
+- The focus in hand and the other card zones is now tied to the card, as it already was on the battlefield. If the card moves, the focus follows. If it has left the zone, the first Enter reads the card at that position, the next one plays it. The arrow keys work as before.
+
+**Duel - modal spells:**
+
+- In the mode selection Backspace said "Cancel" but clicked the button of the normal duel screen behind the window, which did nothing. The only way out was to pick all modes. It now uses the window's own cancel button, and Space its own Done button.
+
+**Duel - warning about unspent mana:**
+
+- The selection closes while Space is still held down, and the mod then took the same key press for a pass. A key press that submits a selection now counts only for that selection. The warning before a real pass is unchanged.
 
 ## v1.7.1
 
