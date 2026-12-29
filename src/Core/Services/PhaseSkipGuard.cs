@@ -36,6 +36,7 @@ namespace AccessibleArena.Core.Services
         private static bool _confirmed;       // Pass was confirmed — suppress until phase changes
         private static string _confirmedPhase;
         private static bool _modalActiveDuringPress; // True if a modal was active at any point during the current Space hold
+        private static bool _selectionDuringPress;   // Same for a selection prompt (discard, choose cards)
         private static PriorityController _priorityController;
         private static Func<bool> _isModalNavigatorActive;
 
@@ -75,6 +76,11 @@ namespace AccessibleArena.Core.Services
             // Track modal-active-during-press: if a modal was up at any point
             // while Space is held, the whole press belongs to that modal. Guards
             // against the browser-closes-mid-press race (see ShouldBlock).
+            if (!spaceDown)
+                _selectionDuringPress = false;
+            else if (!_selectionDuringPress && _isSelectionPromptActive?.Invoke() == true)
+                _selectionDuringPress = true;
+
             if (!spaceDown)
                 _modalActiveDuringPress = false;
             else if (_isModalNavigatorActive?.Invoke() == true)
@@ -155,6 +161,14 @@ namespace AccessibleArena.Core.Services
 
             if (context == null) return false;
             var ctx = context.Value;
+
+            // This press submitted a selection, which closed while Space was still down. It is
+            // used up: keep it from the game, but there is no pass to warn about.
+            if (_selectionDuringPress && ctx.Key.StartsWith("Main:"))
+            {
+                _blockThisFrame = true;
+                return true;
+            }
 
             if (_warningShown)
             {
