@@ -467,17 +467,25 @@ namespace AccessibleArena.Core.Services
                 }
             }
 
-            // Multi-zone browser: zone selector handles Up/Down and blocks other input
+            // Multi-zone browser: Up/Down switch the zone, Left/Right and Tab go to its cards
             if (_isMultiZone && _onZoneSelector && _zoneButtons.Count > 0)
             {
-                if (KeyInput.GetKeyDown(KeyCode.UpArrow) || KeyInput.GetKeyDown(KeyCode.LeftArrow))
+                if (KeyInput.GetKeyDown(KeyCode.UpArrow))
                 {
                     CycleMultiZone(next: false);
                     return true;
                 }
-                if (KeyInput.GetKeyDown(KeyCode.DownArrow) || KeyInput.GetKeyDown(KeyCode.RightArrow))
+                if (KeyInput.GetKeyDown(KeyCode.DownArrow))
                 {
                     CycleMultiZone(next: true);
+                    return true;
+                }
+                if (KeyInput.GetKeyDown(KeyCode.LeftArrow) || KeyInput.GetKeyDown(KeyCode.RightArrow))
+                {
+                    if (_browserCards.Count > 0)
+                        MoveFromZoneSelectorToCard(last: KeyInput.GetKeyDown(KeyCode.LeftArrow));
+                    else
+                        _announcer.Announce(Strings.NoCards, AnnouncementPriority.Normal);
                     return true;
                 }
                 // Tab from zone selector → first card (or first button if no cards)
@@ -489,10 +497,7 @@ namespace AccessibleArena.Core.Services
                         _onZoneSelector = false;
                         if (_browserCards.Count > 0)
                         {
-                            int firstIdx = FindFirstSelectableCard();
-                            _currentCardIndex = firstIdx; // -1 if none selectable; guard in AnnounceCurrentCard handles it
-                            _currentButtonIndex = -1;
-                            AnnounceCurrentCard();
+                            MoveFromZoneSelectorToCard(last: false);
                         }
                         else if (_browserButtons.Count > 0)
                         {
@@ -512,9 +517,7 @@ namespace AccessibleArena.Core.Services
                         }
                         else if (_browserCards.Count > 0)
                         {
-                            int lastIdx = FindLastSelectableCard();
-                            _currentCardIndex = lastIdx; // -1 if none selectable; guard in AnnounceCurrentCard handles it
-                            AnnounceCurrentCard();
+                            MoveFromZoneSelectorToCard(last: true);
                         }
                     }
                     return true;
@@ -740,6 +743,13 @@ namespace AccessibleArena.Core.Services
                         }
                         return true;
                     }
+                }
+
+                // Multi-zone: Left/Right always move to a card, so a button Tab stopped on loses focus
+                if (_isMultiZone && _browserCards.Count > 0
+                    && (KeyInput.GetKeyDown(KeyCode.LeftArrow) || KeyInput.GetKeyDown(KeyCode.RightArrow)))
+                {
+                    _currentButtonIndex = -1;
                 }
 
                 if (KeyInput.GetKeyDown(KeyCode.LeftArrow))

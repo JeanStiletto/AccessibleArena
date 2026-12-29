@@ -608,7 +608,7 @@ Refactored into 3 files following the CardDetector/DuelNavigator/ZoneNavigator p
 - Opening Hand/Mulligan - View starting hand, keep or mulligan
 - AssignDamage - Distribute attacker's combat damage among blockers (see below)
 - ViewDismiss - Card preview popup (auto-dismissed, see below)
-- SelectCardsMultiZone - Cards from multiple zones with zone selector (Up/Down cycles zones, Tab moves to cards)
+- SelectCardsMultiZone - Cards from multiple zones with zone selector (Up/Down cycles zones, Left/Right or Tab moves to cards; starts on the zone the game opened)
 - Generic browsers - YesNo, Dungeon, SelectCards, OptionalAction, etc. (Tab + Enter)
 
 **ViewDismiss Auto-Dismiss:**

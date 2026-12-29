@@ -60,6 +60,17 @@ namespace AccessibleArena.Core.Services
         }
 
         /// <summary>
+        /// Moves from the zone selector to the first or last selectable card of the open zone.
+        /// </summary>
+        private void MoveFromZoneSelectorToCard(bool last)
+        {
+            _onZoneSelector = false;
+            _currentButtonIndex = -1;
+            _currentCardIndex = last ? FindLastSelectableCard() : FindFirstSelectableCard();
+            AnnounceCurrentCard(); // silent if no card is selectable
+        }
+
+        /// <summary>
         /// Gets the localized zone name for a card in a SelectCardsMultiZone browser.
         /// Returns ", Your graveyard" or ", Opponent's graveyard" etc.
         /// </summary>

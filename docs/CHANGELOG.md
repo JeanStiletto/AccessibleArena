@@ -24,6 +24,8 @@ All notable changes to Accessible Arena.
 - Confirming a discard or another selection with Space no longer triggers the warning about unspent mana.
 - When you choose cards from several zones, the mod now starts on the zone the game has open instead of always naming the first one.
 - The card count of the zone is now read in your language.
+- In that window only Up/Down switch the zone; Left/Right go straight to the zone's cards.
+- In the same window, Shift+Tab now continues from the card you moved to with Left/Right, not from the button you were on before.
 
 <h3>Details</h3>
 
@@ -85,6 +87,8 @@ All notable changes to Accessible Arena.
 
 - Some effects let you choose cards from more than one zone, for example from both graveyards, with one button per zone. The game often opens the window on the opponent's graveyard, but the mod always named the first zone, usually your own. The cards read after that belonged to the other zone, and your own graveyard could only be reached by switching away and back. The mod now reads from the game which zone is open.
 - The number of cards was always read in English ("2 cards"). It now uses your language and comes before the position: "Zone: Your graveyard, 2 cards, 1 of 2".
+- Left/Right on the zone line switched the zone like Up/Down, while on a card they moved between cards. They now always mean cards: from the zone line, Right goes to the first card of the zone and Left to the last.
+- After moving from a button back to a card with Left/Right, the mod still remembered the button, so Shift+Tab continued from there. It now continues from the card.
 
 ## v1.7.1
 
