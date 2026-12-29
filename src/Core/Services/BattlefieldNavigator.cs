@@ -289,6 +289,13 @@ namespace AccessibleArena.Core.Services
 
             bool inBattlefield = _zoneNavigator.CurrentZone == ZoneType.Battlefield;
 
+            // Moving within the battlefield takes the focus back from a button Tab stopped on
+            if (inBattlefield
+                && (KeyInput.GetKeyDown(KeyCode.LeftArrow) || KeyInput.GetKeyDown(KeyCode.RightArrow)
+                    || KeyInput.GetKeyDown(KeyCode.UpArrow) || KeyInput.GetKeyDown(KeyCode.DownArrow)
+                    || KeyInput.GetKeyDown(KeyCode.Home) || KeyInput.GetKeyDown(KeyCode.End)))
+                _zoneNavigator.ReclaimZoneOwnership();
+
             // Row switching with Shift+Up/Down (only when already in battlefield)
             if (inBattlefield && shift && KeyInput.GetKeyDown(KeyCode.UpArrow))
             {

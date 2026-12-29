@@ -45,6 +45,12 @@ namespace AccessibleArena.Core.Services
         private ZoneType _currentZone = ZoneType.Hand;
         private ZoneOwner _zoneOwner = ZoneOwner.None;
         private int _cardIndexInZone = 0;
+
+        // Focus is tied to the announced card, not to its position (same idea as
+        // BattlefieldNavigator's anchor)
+        private uint _anchorId;
+        private ZoneType _anchorZone;
+        private bool _anchorLeftZone; // the announced card is gone, the index points at one not read out yet
         private bool _isActive;
         private bool _dirty;
         private bool _browserReturnHintPending;
@@ -218,10 +224,12 @@ namespace AccessibleArena.Core.Services
         /// Prevents HotHighlightNavigator from activating a stale card on Enter
         /// after the user navigated away from the Tab-highlighted card.
         /// </summary>
-        private void ReclaimZoneOwnership()
+        public void ReclaimZoneOwnership()
         {
             if (_zoneOwner == ZoneOwner.HighlightNavigator)
-                _zoneOwner = ZoneOwner.ZoneNavigator;
+                _zoneOwner = _currentZone == ZoneType.Battlefield
+                    ? ZoneOwner.BattlefieldNavigator
+                    : ZoneOwner.ZoneNavigator;
         }
 
         private CombatNavigator _combatNavigator;
@@ -276,6 +284,8 @@ namespace AccessibleArena.Core.Services
             _isActive = false;
             _zones.Clear();
             _cardIndexInZone = 0;
+            _anchorId = 0;
+            _anchorLeftZone = false;
             _zoneOwner = ZoneOwner.None;
         }
 
@@ -402,6 +412,7 @@ namespace AccessibleArena.Core.Services
             {
                 if (KeyInput.GetKeyDown(KeyCode.UpArrow) || KeyInput.GetKeyDown(KeyCode.DownArrow))
                 {
+                    ReclaimZoneOwnership();
                     RefreshIfDirty();
                     // For zones with cards, CardInfoNavigator handles Up/Down for card details
                     // For empty zones, just announce empty and consume the input
@@ -462,7 +473,10 @@ namespace AccessibleArena.Core.Services
                 RefreshIfDirty();
                 if (HasCardsInCurrentZone())
                 {
-                    ActivateCurrentCard();
+                    if (_anchorLeftZone && _anchorZone == _currentZone)
+                        AnnounceCurrentCard();
+                    else
+                        ActivateCurrentCard();
                     return true;
                 }
             }
@@ -714,11 +728,42 @@ namespace AccessibleArena.Core.Services
                 Log.Msg("ZoneNavigator", $"Refreshed {_currentZone}: {oldCount} -> {newCount} cards");
             }
 
+            RestoreAnchor(zoneInfo);
+
             // Clamp index to valid range
             if (newCount == 0)
                 _cardIndexInZone = 0;
             else if (_cardIndexInZone >= newCount)
                 _cardIndexInZone = newCount - 1;
+        }
+
+        /// <summary>Ties the focus to the card being read out in the current zone.</summary>
+        private void SetAnchor(GameObject card)
+        {
+            _anchorId = CardStateProvider.GetCardInstanceId(card);
+            _anchorZone = _currentZone;
+            _anchorLeftZone = false;
+        }
+
+        /// <summary>
+        /// Re-points the index at the announced card after the zone was rebuilt. If that card has
+        /// left the zone the index stays roughly where it was, which is good for the arrow keys;
+        /// Enter reads the card there out first instead of playing it unheard.
+        /// </summary>
+        private void RestoreAnchor(ZoneInfo zoneInfo)
+        {
+            if (_anchorId == 0 || _anchorZone != _currentZone) return;
+
+            int index = zoneInfo.Cards.FindIndex(c => c != null && CardStateProvider.GetCardInstanceId(c) == _anchorId);
+            if (index >= 0)
+            {
+                _cardIndexInZone = index;
+                return;
+            }
+
+            Log.Msg("ZoneNavigator", $"Focused card left {_currentZone}");
+            _anchorId = 0;
+            _anchorLeftZone = true;
         }
 
         /// <summary>
@@ -973,6 +1018,7 @@ namespace AccessibleArena.Core.Services
             if (_cardIndexInZone >= zoneInfo.Cards.Count) return;
 
             var card = zoneInfo.Cards[_cardIndexInZone];
+            SetAnchor(card);
             string cardName = CardDetector.GetCardName(card);
             int position = _cardIndexInZone + 1;
             int total = zoneInfo.Cards.Count;
@@ -1172,6 +1218,7 @@ namespace AccessibleArena.Core.Services
 
             var zoneInfo = _zones[libraryZone];
             var card = zoneInfo.Cards[0];
+            SetAnchor(card);
             string cardName = CardDetector.GetCardName(card);
             string pos = Strings.PositionOf(1, zoneInfo.Cards.Count, force: true);
             _announcer.Announce($"{countText}. {cardName}" + (pos != "" ? $", {pos}" : ""), AnnouncementPriority.High);
@@ -1246,6 +1293,7 @@ namespace AccessibleArena.Core.Services
             _cardIndexInZone = 0;
 
             var card = zoneInfo.Cards[0];
+            SetAnchor(card);
             string cardName = CardDetector.GetCardName(card);
             string pos = Strings.PositionOf(1, zoneInfo.Cards.Count, force: true);
             _announcer.Announce(

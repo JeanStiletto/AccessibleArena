@@ -46,6 +46,11 @@ namespace AccessibleArena.Core.Services
         private Func<bool> _playerInfoZoneCheck;
 
         private List<HighlightedItem> _items = new List<HighlightedItem>();
+
+        // Text of the primary button Tab last stopped on ("" when there was none), null when Tab
+        // stopped elsewhere. Only the current choice while this navigator still owns the zone
+        // (ZoneNavigator.CurrentZoneOwner).
+        private string _heardPrimaryButton;
         private int _currentIndex = -1;
         private int _opponentIndex = -1;
         private bool _isActive;
@@ -183,6 +188,7 @@ namespace AccessibleArena.Core.Services
         public void Deactivate()
         {
             _isActive = false;
+            _heardPrimaryButton = null;
             _wasInSelectionMode = false;
             _lastSpokenInstruction = null;
             _snapshotValid = false;
@@ -227,6 +233,7 @@ namespace AccessibleArena.Core.Services
                 (KeyInput.GetKey(KeyCode.LeftControl) || KeyInput.GetKey(KeyCode.RightControl)))
             {
                 bool shift = KeyInput.GetKey(KeyCode.LeftShift) || KeyInput.GetKey(KeyCode.RightShift);
+                _heardPrimaryButton = null;
                 RefreshOrRebuildHighlights();
 
                 var opponentItems = new List<int>();
@@ -263,20 +270,17 @@ namespace AccessibleArena.Core.Services
             {
                 bool shift = KeyInput.GetKey(KeyCode.LeftShift) || KeyInput.GetKey(KeyCode.RightShift);
 
+                _heardPrimaryButton = null;
                 RefreshOrRebuildHighlights();
 
                 if (_items.Count == 0)
                 {
                     // Check if there's a primary button to show game state (Pass, Resolve, Next, etc.)
-                    string primaryButtonText = GetPrimaryButtonText();
-                    if (!string.IsNullOrEmpty(primaryButtonText))
-                    {
-                        _announcer.Announce(primaryButtonText, AnnouncementPriority.High);
-                    }
-                    else
-                    {
-                        _announcer.Announce(Strings.NoPlayableCards, AnnouncementPriority.High);
-                    }
+                    // The button is the focus now: take ownership like the other Tab stops, but
+                    // stay in the zone, so the arrow keys go on where the player was
+                    AnnouncePrimaryButton();
+                    _zoneNavigator.SetCurrentZone(_zoneNavigator.CurrentZone, "HotHighlightNavigator");
+                    AccessibleArenaMod.Instance?.CardNavigator?.Deactivate();
                     return true;
                 }
 
@@ -306,6 +310,17 @@ namespace AccessibleArena.Core.Services
                 // user was parked on before pressing V, silently targeting the wrong thing.
                 if (_playerInfoZoneCheck != null && _playerInfoZoneCheck())
                     return false;
+
+                // Tab stopped on the primary button: Enter presses it, like any other Tab stop.
+                // If the game changed the button meanwhile, read the new one instead. The button
+                // keeps the focus afterwards, so a second Enter never reaches the hand.
+                if (_heardPrimaryButton != null && _zoneNavigator.CurrentZoneOwner == ZoneOwner.HighlightNavigator)
+                {
+                    string buttonText = GetPrimaryButtonText();
+                    if (string.IsNullOrEmpty(buttonText) || buttonText != _heardPrimaryButton || !PressPrimaryButton())
+                        AnnouncePrimaryButton();
+                    return true;
+                }
 
                 // Ctrl+Enter is the stack-selection shortcut owned by BattlefieldNavigator.
                 // Don't intercept it here, even if the primary button has a count (e.g. "3 Angreifer"
@@ -368,24 +383,8 @@ namespace AccessibleArena.Core.Services
             {
                 if (_items.Count == 0 || IsSelectionModeActive())
                 {
-                    // Ask the guard directly: SimulatePointerClick bypasses the
-                    // KeyboardManager/EventSystem hooks, and the GetKeyDown-level hook
-                    // this path once relied on was removed in the v1.6 input port.
-                    if (PhaseSkipGuard.ShouldBlock())
+                    if (PressPrimaryButton())
                         return true;
-
-                    var primaryButton = FindPrimaryButton();
-                    if (primaryButton != null)
-                    {
-                        string buttonText = GetPrimaryButtonText();
-                        Log.Msg("HotHighlightNavigator", $"Space pressed - clicking primary button: {buttonText}");
-                        UIActivator.SimulatePointerClick(primaryButton);
-                        _announcer.Announce(buttonText, AnnouncementPriority.Normal);
-                        // Invalidate snapshot so next selection phase gets a full rebuild
-                        // (e.g. discard → untap lands are completely different contexts)
-                        _snapshotValid = false;
-                        return true;
-                    }
                 }
             }
 
@@ -429,6 +428,42 @@ namespace AccessibleArena.Core.Services
             }
 
             return false;
+        }
+
+        /// <summary>
+        /// Reads out the primary prompt button (Pass, Resolve, Next, ...), or that there is nothing
+        /// to do, and remembers it as the current Tab stop.
+        /// </summary>
+        private void AnnouncePrimaryButton()
+        {
+            _heardPrimaryButton = GetPrimaryButtonText() ?? "";
+            _announcer.Announce(_heardPrimaryButton.Length > 0 ? _heardPrimaryButton : Strings.NoPlayableCards,
+                AnnouncementPriority.High);
+        }
+
+        /// <summary>
+        /// Clicks the primary prompt button (Space, or Enter after Tab read it out). Returns false
+        /// when there is none.
+        /// </summary>
+        private bool PressPrimaryButton()
+        {
+            // Ask the guard directly: SimulatePointerClick bypasses the
+            // KeyboardManager/EventSystem hooks, and the GetKeyDown-level hook
+            // this path once relied on was removed in the v1.6 input port.
+            if (PhaseSkipGuard.ShouldBlock())
+                return true;
+
+            var primaryButton = FindPrimaryButton();
+            if (primaryButton == null) return false;
+
+            string buttonText = GetPrimaryButtonText();
+            Log.Msg("HotHighlightNavigator", $"Clicking primary button: {buttonText}");
+            UIActivator.SimulatePointerClick(primaryButton);
+            _announcer.Announce(buttonText, AnnouncementPriority.Normal);
+            // Invalidate snapshot so next selection phase gets a full rebuild
+            // (e.g. discard → untap lands are completely different contexts)
+            _snapshotValid = false;
+            return true;
         }
 
         /// <summary>
