@@ -12,16 +12,24 @@ namespace AccessibleArena.Core.Services
     /// Answers "did that card actually get played?" from the game's own state instead of
     /// assuming the simulated clicks worked.
     ///
-    /// Two questions, both read straight off the engine:
+    /// <see cref="GetOutcome"/> follows the click through the game, without any time limit:
     ///
-    /// 1. <see cref="GetHolderType"/> — which card holder the game currently has the card in.
-    ///    This is the same value the game's own click handling switches on
-    ///    (<c>DuelScene_CDC.CurrentCardHolder.CardHolderType</c>). A card that was cast has
-    ///    left Hand for Stack (or Battlefield, for a land), so a changed holder is proof the
-    ///    play went through.
+    /// 1. <c>GameInteractionSystem</c> keeps the click in <c>_currentInteraction</c> until its
+    ///    next update has handled it. Until then there is no answer yet.
+    /// 2. An accepted play is submitted while the click is handled, and submitting clears the
+    ///    workflow (<c>WorkflowController.OnRequestSubmit</c>), so <c>CurrentInteraction</c> is
+    ///    no longer the one the click was made in. This holds for every kind of play.
+    /// 3. A handled click that left the workflow in place and opened nothing was refused.
     ///
-    /// 2. <see cref="IsAwaitingPlayerInput"/> — whether the game opened something that is now
-    ///    waiting on the player. A play can legitimately succeed without the card moving yet:
+    /// Do not use the card leaving its zone as the signal: the game moves it ahead of the server
+    /// only for Play, Cast, CastLeft and CastRight (<c>PredictiveMovementHandler</c>). All other
+    /// plays, such as the land side of a double-faced card, stay put until the server answers.
+    ///
+    /// <see cref="GetHolderType"/> tells which card holder the game has the card in, the value its
+    /// click handling switches on; it decides which click the game accepts.
+    ///
+    /// <see cref="IsAwaitingPlayerInput"/> tells whether the game opened something that is now
+    ///    waiting on the player. A play can legitimately go on without being submitted yet:
     ///    <list type="bullet">
     ///      <item>a targeting / X-cost / action-source variant opened on the current workflow</item>
     ///      <item>a mana color picker opened (<c>UIManager.ManaColorSelector.IsOpen</c>)</item>
@@ -41,17 +49,26 @@ namespace AccessibleArena.Core.Services
             public PropertyInfo BrowserManager;
             public PropertyInfo UIManager;
             public PropertyInfo CurrentInteraction;
+            public PropertyInfo InteractionSystem;
+            public FieldInfo PendingClick; // GameInteractionSystem._currentInteraction
         }
 
         private static readonly ReflectionCache<GameManagerHandles> _gameManagerCache =
             new ReflectionCache<GameManagerHandles>(
-                builder: t => new GameManagerHandles
+                builder: t =>
                 {
-                    BrowserManager = t.GetProperty("BrowserManager", PublicInstance),
-                    UIManager = t.GetProperty("UIManager", PublicInstance),
-                    CurrentInteraction = t.GetProperty("CurrentInteraction", PublicInstance),
+                    var h = new GameManagerHandles
+                    {
+                        BrowserManager = t.GetProperty("BrowserManager", PublicInstance),
+                        UIManager = t.GetProperty("UIManager", PublicInstance),
+                        CurrentInteraction = t.GetProperty("CurrentInteraction", PublicInstance),
+                        InteractionSystem = t.GetProperty("InteractionSystem", PublicInstance),
+                    };
+                    h.PendingClick = h.InteractionSystem?.PropertyType.GetField("_currentInteraction", PrivateInstance);
+                    return h;
                 },
-                validator: h => h.BrowserManager != null && h.UIManager != null && h.CurrentInteraction != null,
+                validator: h => h.BrowserManager != null && h.UIManager != null && h.CurrentInteraction != null
+                    && h.PendingClick != null,
                 logTag: "CardPlayVerifier",
                 logSubject: "GameManager");
 
@@ -155,6 +172,62 @@ namespace AccessibleArena.Core.Services
                 case CardHolderTypes.CardBrowserDefault: return "Browser";
                 case CardHolderTypes.CardBrowserViewDismiss: return "BrowserViewDismiss";
                 default: return holderType.Value.ToString();
+            }
+        }
+
+        #endregion
+
+        #region Play Outcome
+
+        public enum PlayOutcome
+        {
+            /// <summary>The game has not handled the click yet.</summary>
+            Pending,
+            /// <summary>The play was sent to the server.</summary>
+            Submitted,
+            /// <summary>The game opened a choice that belongs to the play.</summary>
+            AwaitingInput,
+            /// <summary>The game handled the click and did nothing with it.</summary>
+            Refused,
+            /// <summary>The game state could not be read (duel ended, reflection failure).</summary>
+            Unknown
+        }
+
+        /// <summary>The workflow a click is about to be made in; pass it to <see cref="GetOutcome"/>.</summary>
+        public static object GetCurrentInteraction()
+        {
+            var gm = GetGameManager();
+            if (gm == null) return null;
+            try { return _gameManagerCache.Handles.CurrentInteraction.GetValue(gm); }
+            catch { return null; }
+        }
+
+        /// <summary>What became of a play click made while <paramref name="interactionBefore"/> was active.</summary>
+        public static PlayOutcome GetOutcome(object interactionBefore)
+        {
+            var gm = GetGameManager();
+            if (gm == null) return PlayOutcome.Unknown;
+
+            try
+            {
+                var handles = _gameManagerCache.Handles;
+                var interactionSystem = handles.InteractionSystem.GetValue(gm);
+                if (interactionSystem == null) return PlayOutcome.Unknown;
+
+                if (handles.PendingClick.GetValue(interactionSystem) != null) return PlayOutcome.Pending;
+
+                // Without a workflow beforehand there was nothing to submit; one that shows up
+                // meanwhile is the next priority, not the result of the click
+                if (interactionBefore != null
+                    && !ReferenceEquals(handles.CurrentInteraction.GetValue(gm), interactionBefore))
+                    return PlayOutcome.Submitted;
+
+                return IsAwaitingPlayerInput() ? PlayOutcome.AwaitingInput : PlayOutcome.Refused;
+            }
+            catch (Exception ex)
+            {
+                Log.Warn("CardPlayVerifier", $"GetOutcome failed: {ex.Message}");
+                return PlayOutcome.Unknown;
             }
         }
 

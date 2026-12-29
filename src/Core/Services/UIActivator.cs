@@ -30,13 +30,6 @@ namespace AccessibleArena.Core.Services
     {
         #region Constants
 
-        // How long to wait for the game to act on a card play before declaring it a no-op.
-        // The game handles the click synchronously in the next GameManager.Update: the card
-        // moves holder, or the variant / colour picker / browser opens, all within a frame or
-        // two. Measured across a full match: every successful play confirmed in 25-60 ms, so
-        // this is roughly an 8x margin and still keeps the failure announcement prompt.
-        private const float CardPlayVerifyTimeout = 0.5f;
-
         // Type names for reflection
         private const string CustomButtonTypeName = "CustomButton";
         private const string TooltipTriggerTypeName = "TooltipTrigger";
@@ -46,7 +39,6 @@ namespace AccessibleArena.Core.Services
 
         // Card play in flight - collapses repeated Enter presses on the same card
         private static GameObject _pendingPlayCard;
-        private static float _pendingPlayUntil;
 
         // Targeting mode detection cache (avoids expensive FindObjectsOfType every call)
         private const float TargetingCacheTimeout = 0.1f;
@@ -675,16 +667,15 @@ namespace AccessibleArena.Core.Services
             // verified, used to start a play per press: seven presses on an uncastable card
             // meant seven identical "could not play" announcements. Ignore repeats for the
             // same card until the attempt in flight has reported. No callback here, so the
-            // caller stays silent. The guard expires on its own and is per card, so moving
+            // caller stays silent. The guard ends with the attempt and is per card, so moving
             // on to a different card is never blocked.
-            if (_pendingPlayCard == card && Time.time < _pendingPlayUntil)
+            if (_pendingPlayCard == card)
             {
                 Log.Activation("UIActivator", $"Play already in flight for {card.name} - ignoring repeat");
                 return;
             }
 
             _pendingPlayCard = card;
-            _pendingPlayUntil = Time.time + CardPlayVerifyTimeout;
 
             Log.Activation("UIActivator", $"=== PLAYING CARD: {card.name} ===");
             MelonCoroutines.Start(PlayCardCoroutine(card, callback));
@@ -692,8 +683,7 @@ namespace AccessibleArena.Core.Services
 
         private static IEnumerator PlayCardCoroutine(GameObject card, System.Action<bool, string> callback)
         {
-            // Where the game has the card right now. Decides which click the game will accept,
-            // and doubles as the reference point for verifying that the play went through.
+            // Where the game has the card right now. Decides which click the game will accept.
             int? holderBefore = CardPlayVerifier.GetHolderType(card);
 
             // Selection workflows (discard, "choose a card") accept only a single Primary click —
@@ -703,6 +693,7 @@ namespace AccessibleArena.Core.Services
             if (IsTargetingModeActive())
             {
                 Log.Activation("UIActivator", "Submit button showing - selection mode, not playing card");
+                _pendingPlayCard = null;
                 callback?.Invoke(false, "Selection mode active");
                 yield break;
             }
@@ -717,62 +708,38 @@ namespace AccessibleArena.Core.Services
             Log.Activation("UIActivator",
                 $"Clicking {CardPlayVerifier.DescribeHolder(holderBefore)} card as {(needsDoubleClick ? "DoublePrimary" : "Primary")}");
 
+            object interactionBefore = CardPlayVerifier.GetCurrentInteraction();
             var click = needsDoubleClick ? SimulateDoubleClick(card) : SimulatePointerClick(card);
             if (!click.Success)
             {
                 Log.Activation("UIActivator", "Click failed");
+                _pendingPlayCard = null;
                 callback?.Invoke(false, "Click failed");
                 yield break;
             }
 
-            yield return VerifyPlayOutcome(card, holderBefore, callback);
+            yield return VerifyPlayOutcome(holderBefore, interactionBefore, callback);
         }
 
         /// <summary>
-        /// Waits for the game to act on the click sequence and reports what actually happened.
-        ///
-        /// Success means one of two observable things: the card left the holder it was in
-        /// (it is on the stack or the battlefield now), or the game opened something that is
-        /// waiting for the player (targeting, mana color picker, confirmation or modal chooser).
-        /// Anything else is a no-op — the clicks were delivered but the game did nothing with
-        /// them — and the caller announces that instead of silently claiming success.
+        /// Follows the click through the game and reports what it did with it. There is no time
+        /// limit: the game itself says when it has handled the click and whether the play was
+        /// submitted, opened a choice, or was refused (see <see cref="CardPlayVerifier"/>).
         /// </summary>
-        private static IEnumerator VerifyPlayOutcome(GameObject card, int? holderBefore, System.Action<bool, string> callback)
+        private static IEnumerator VerifyPlayOutcome(int? holderBefore, object interactionBefore, System.Action<bool, string> callback)
         {
-            float deadline = Time.time + CardPlayVerifyTimeout;
-
-            while (Time.time < deadline)
-            {
-                // A recycled or deactivated CDC means the card view is gone from where it was.
-                if (card == null || !card.activeInHierarchy)
-                {
-                    Log.Activation("UIActivator", "=== CARD PLAY COMPLETE (card view released) ===");
-                    callback?.Invoke(true, "Card played");
-                    yield break;
-                }
-
-                int? holderNow = CardPlayVerifier.GetHolderType(card);
-                if (holderNow != holderBefore)
-                {
-                    Log.Activation("UIActivator",
-                        $"=== CARD PLAY COMPLETE ({CardPlayVerifier.DescribeHolder(holderBefore)} -> {CardPlayVerifier.DescribeHolder(holderNow)}) ===");
-                    callback?.Invoke(true, "Card played");
-                    yield break;
-                }
-
-                if (CardPlayVerifier.IsAwaitingPlayerInput())
-                {
-                    Log.Activation("UIActivator", "=== CARD PLAY COMPLETE (game is awaiting input) ===");
-                    callback?.Invoke(true, "Awaiting input");
-                    yield break;
-                }
-
+            CardPlayVerifier.PlayOutcome outcome;
+            while ((outcome = CardPlayVerifier.GetOutcome(interactionBefore)) == CardPlayVerifier.PlayOutcome.Pending)
                 yield return null;
-            }
 
-            Log.Activation("UIActivator",
-                $"=== CARD PLAY HAD NO EFFECT (still in {CardPlayVerifier.DescribeHolder(holderBefore)} after {CardPlayVerifyTimeout:0.0}s) ===");
-            callback?.Invoke(false, "No effect");
+            Log.Activation("UIActivator", $"=== CARD PLAY from {CardPlayVerifier.DescribeHolder(holderBefore)}: {outcome} ===");
+            _pendingPlayCard = null;
+
+            // Unknown: no claim either way
+            if (outcome == CardPlayVerifier.PlayOutcome.Unknown) yield break;
+
+            bool refused = outcome == CardPlayVerifier.PlayOutcome.Refused;
+            callback?.Invoke(!refused, refused ? "Refused by the game" : outcome.ToString());
         }
 
         #endregion
