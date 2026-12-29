@@ -1188,8 +1188,7 @@ namespace AccessibleArena.Core.Services
             if (string.IsNullOrEmpty(rawRarity)) return null;
             // CardRarity enum: None, Land, Common, Uncommon, Rare, MythicRare
             if (rawRarity == "None" || rawRarity == "0") return null;
-            if (rawRarity == "MythicRare") return "Mythic Rare";
-            return rawRarity;
+            return Strings.GameRarity(rawRarity);
         }
 
         internal static string GetStringBackedIntValue(object stringBackedInt)

@@ -391,7 +391,7 @@ namespace AccessibleArena.Core.Services
                     any = true;
                 }
 
-                string title       = StripRichText(SafeGetString(_achievementsCache.Handles.Title, item) ?? "Unknown");
+                string title       = StripRichText(SafeGetString(_achievementsCache.Handles.Title, item) ?? Strings.Unknown);
                 string description = SafeGetString(_achievementsCache.Handles.Description, item) ?? "";
                 int current        = SafeGetInt(_achievementsCache.Handles.CurrentCount, item);
                 int max            = SafeGetInt(_achievementsCache.Handles.MaxCount, item);
@@ -449,7 +449,7 @@ namespace AccessibleArena.Core.Services
                 var clientSet = _achievementsCache.Handles.ClientSet.GetValue(mb);
                 if (clientSet == null) continue; // Skip Summary tab
 
-                string title = StripRichText(SafeGetString(_achievementsCache.Handles.SetTitle, clientSet) ?? "Unknown Set");
+                string title = StripRichText(SafeGetString(_achievementsCache.Handles.SetTitle, clientSet) ?? Strings.Unknown);
 
                 _overviewEntries.Add(new OverviewEntry
                 {
@@ -483,7 +483,7 @@ namespace AccessibleArena.Core.Services
                 var groupData = _achievementsCache.Handles.AchievementGroup?.GetValue(groupDisplay);
                 if (groupData == null) continue;
 
-                string groupTitle = StripRichText(SafeGetString(_achievementsCache.Handles.GroupTitle, groupData) ?? "Unknown Group");
+                string groupTitle = StripRichText(SafeGetString(_achievementsCache.Handles.GroupTitle, groupData) ?? Strings.Unknown);
                 string groupDesc = StripRichText(SafeGetString(_achievementsCache.Handles.GroupDescription, groupData) ?? "");
                 int completed = SafeGetInt(_achievementsCache.Handles.GroupCompletedCount, groupData);
                 int total = SafeGetInt(_achievementsCache.Handles.GroupTotalCount, groupData);
@@ -515,7 +515,7 @@ namespace AccessibleArena.Core.Services
                 var achievementData = _achievementsCache.Handles.AchievementData.GetValue(card);
                 if (achievementData == null) continue;
 
-                string title = StripRichText(SafeGetString(_achievementsCache.Handles.Title, achievementData) ?? "Unknown");
+                string title = StripRichText(SafeGetString(_achievementsCache.Handles.Title, achievementData) ?? Strings.Unknown);
                 string description = SafeGetString(_achievementsCache.Handles.Description, achievementData) ?? "";
                 int current = SafeGetInt(_achievementsCache.Handles.CurrentCount, achievementData);
                 int max = SafeGetInt(_achievementsCache.Handles.MaxCount, achievementData);

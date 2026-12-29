@@ -1553,7 +1553,7 @@ namespace AccessibleArena.Core.Services
             }
             else
             {
-                cardName = info.Name ?? "Unknown card";
+                cardName = info.Name ?? Strings.NPE_UnknownCard;
             }
 
             // Get selection state from zone navigator for zone-based browsers
@@ -2182,7 +2182,7 @@ namespace AccessibleArena.Core.Services
             }
 
             var card = _browserCards[_currentCardIndex];
-            var cardName = CardDetector.GetCardName(card) ?? "card";
+            var cardName = CardDetector.GetCardName(card) ?? Strings.NPE_UnknownCard;
 
             Log.Msg("BrowserNavigator", $"Activating card: {cardName}");
 

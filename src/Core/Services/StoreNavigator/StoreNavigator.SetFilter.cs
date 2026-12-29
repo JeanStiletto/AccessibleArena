@@ -56,7 +56,7 @@ namespace AccessibleArena.Core.Services
 
         private string GetSetFilterName(int index)
         {
-            if (index < 0 || index >= _setFilterModels.Count) return "Unknown";
+            if (index < 0 || index >= _setFilterModels.Count) return Strings.Unknown;
 
             try
             {
@@ -69,7 +69,7 @@ namespace AccessibleArena.Core.Services
             }
             catch { /* Reflection may fail on different game versions */ }
 
-            return "Unknown";
+            return Strings.Unknown;
         }
 
         #endregion

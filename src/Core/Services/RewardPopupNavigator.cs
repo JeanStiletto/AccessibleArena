@@ -1107,14 +1107,13 @@ namespace AccessibleArena.Core.Services
         // Reward class name -> (game localization key, English fallback). Reading the
         // noun out of the game's own localization keeps our wording identical to what a
         // sighted player sees, in every language the client ships, instead of speaking
-        // English "Cards"/"Gold" into a localized UI. A null key means the client has no
-        // generic string for that reward type — those stay on the English fallback.
+        // English "Cards"/"Gold" into a localized UI. Reward types the client has no
+        // generic string for are in ModRewardNoun.
         private static readonly Dictionary<string, (string LocKey, string English)> RewardTypeLabels =
             new Dictionary<string, (string, string)>
             {
                 { "GoldReward",            ("EPP/RewardTrack/RewardGold",             "Gold") },
                 { "GemReward",             ("MainNav/Rewards/GemCard/GemCardTitle",   "Gems") },
-                { "XPReward",              (null,                                     "XP") },
                 { "PackReward",            ("MainNav/NavBar/NavBar_Packs_Text",       "Booster Packs") },
                 { "CardReward",            ("Draft/Cards",                            "Cards") },
                 { "CardRewardWithBonus",   ("Draft/Cards",                            "Cards") },
@@ -1125,14 +1124,6 @@ namespace AccessibleArena.Core.Services
                 { "TitleReward",           ("MainNav/Profile/Titles",                 "Titles") },
                 { "OrbReward",             ("EPP/RewardTrack/RewardOrbs",             "Mastery Orbs") },
                 { "BpOrbReward",           ("EPP/RewardTrack/RewardOrbs_BP",          "Set Mastery Orbs") },
-                { "DeckBoxReward",         (null,                                     "Deck Box") },
-                { "VoucherReward",         (null,                                     "Voucher") },
-                { "EventTokenReward",      (null,                                     "Event Token") },
-                { "EventTicketReward",     (null,                                     "Event Ticket") },
-                { "MythicQualifierReward", (null,                                     "Mythic Qualifier") },
-                { "PrizeWallTokenReward",  (null,                                     "Prize Wall Token") },
-                { "CompleteSetReward",     (null,                                     "Complete Set") },
-                { "PetReward",             (null,                                     "Pet") },
             };
 
         /// <summary>
@@ -1141,9 +1132,26 @@ namespace AccessibleArena.Core.Services
         private static string MapRewardTypeToLabel(string typeName)
         {
             if (!RewardTypeLabels.TryGetValue(typeName, out var entry))
-                return typeName.Replace("Reward", "");
+                return ModRewardNoun(typeName) ?? typeName.Replace("Reward", "");
 
             return LocalizedNoun(entry.LocKey, entry.English);
+        }
+
+        private static string ModRewardNoun(string typeName)
+        {
+            switch (typeName)
+            {
+                case "XPReward": return Strings.GameXP;
+                case "PetReward": return Strings.GamePet;
+                case "DeckBoxReward": return Strings.RewardDeckBox;
+                case "VoucherReward": return Strings.RewardVoucher;
+                case "EventTokenReward": return Strings.RewardEventToken;
+                case "EventTicketReward": return Strings.RewardEventTicket;
+                case "MythicQualifierReward": return Strings.RewardMythicQualifier;
+                case "PrizeWallTokenReward": return Strings.RewardPrizeWallToken;
+                case "CompleteSetReward": return Strings.RewardCompleteSet;
+                default: return null;
+            }
         }
 
         /// <summary>
@@ -1275,17 +1283,17 @@ namespace AccessibleArena.Core.Services
         {
             string text = UITextExtractor.GetButtonText(button, null);
             if (!string.IsNullOrEmpty(text) && text.Length < 30)
-                return $"{text}, button";
+                return ButtonLabel(text);
 
             string name = button.name;
             if (name.Contains("ClaimButton") || name.Contains("Mehr"))
-                return "More, button";
+                return ButtonLabel(Strings.GameMore);
             if (name.Contains("Close") || name.Contains("Dismiss"))
-                return "Close, button";
+                return ButtonLabel(Strings.SocialToastClose);
             if (name.Contains("Continue") || name.Contains("Done"))
-                return "Continue, button";
+                return ButtonLabel(Strings.GameContinue);
 
-            return "Button";
+            return Strings.RoleButton;
         }
 
         /// <summary>

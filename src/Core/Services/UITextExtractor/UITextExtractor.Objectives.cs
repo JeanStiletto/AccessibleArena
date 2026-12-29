@@ -187,7 +187,7 @@ namespace AccessibleArena.Core.Services
                 if (objectiveType == "BattlePass - Level")
                     typeLabel = LocaleManager.Instance?.Get("ObjectiveBattlePassLevel") ?? "Battle Pass Level";
                 else if (objectiveType == "SparkRankTier1")
-                    typeLabel = "Spark Rank";
+                    typeLabel = Models.Strings.GameSparkRank;
                 else if (objectiveType == "Daily")
                     typeLabel = LocaleManager.Instance?.Get("ObjectiveDaily") ?? "Daily";
                 else if (objectiveType == "Weekly")

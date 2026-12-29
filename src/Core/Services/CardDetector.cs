@@ -465,7 +465,7 @@ namespace AccessibleArena.Core.Services
         public static string GetCardName(GameObject cardObj)
         {
             var info = ExtractCardInfo(cardObj);
-            return info.Name ?? "Unknown card";
+            return info.Name ?? Models.Strings.NPE_UnknownCard;
         }
 
         /// <summary>

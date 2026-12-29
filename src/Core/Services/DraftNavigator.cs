@@ -816,7 +816,7 @@ namespace AccessibleArena.Core.Services
                 var cardInfo = CardDetector.ExtractCardInfo(cardObj);
 
                 string displayName = !string.IsNullOrEmpty(cardName) ? cardName :
-                                     (cardInfo.IsValid ? cardInfo.Name : "Unknown card");
+                                     (cardInfo.IsValid ? cardInfo.Name : Strings.NPE_UnknownCard);
 
                 string label = displayName;
                 if (cardInfo.IsValid && !string.IsNullOrEmpty(cardInfo.TypeLine))

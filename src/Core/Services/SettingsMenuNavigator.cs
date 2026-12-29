@@ -1132,9 +1132,9 @@ namespace AccessibleArena.Core.Services
                 string panelName = _settingsContentPanel != null ? _settingsContentPanel.name : "null";
                 string menuObjName = _settingsMenuObject != null ? _settingsMenuObject.name : "null";
                 Log.Warn(NavigatorId, $"No navigable items. contentPanel={panelName} menuObj={menuObjName} quickMenu={_isInQuickMenu} popup={IsInPopupMode} scene={UnityEngine.SceneManagement.SceneManager.GetActiveScene().name}");
-                return $"{menuName}. No navigable items found.";
+                return $"{menuName}. {Models.Strings.NoItemsFound}";
             }
-            return $"{menuName}. {Models.Strings.NavigateHint}. {_elements.Count} items.";
+            return $"{menuName}. {Models.Strings.NavigateHint}. {Models.Strings.ItemCount(_elements.Count)}.";
         }
 
         #endregion

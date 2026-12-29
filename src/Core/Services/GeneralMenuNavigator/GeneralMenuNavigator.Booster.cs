@@ -58,11 +58,11 @@ namespace AccessibleArena.Core.Services
             var currentPack = _boosterPackHitboxes[_boosterCarouselIndex];
             string packName = UITextExtractor.GetText(currentPack);
             if (string.IsNullOrEmpty(packName))
-                packName = "Pack";
+                packName = Strings.GamePack;
 
             // Build the carousel label with position info
             string pos = Strings.PositionOf(_boosterCarouselIndex + 1, _boosterPackHitboxes.Count);
-            string label = $"{packName}" + (pos != "" ? $", {pos}" : "") + ", use left and right arrows";
+            string label = $"{packName}" + (pos != "" ? $", {pos}" : "") + $", {Strings.HintUseLeftRightArrows}";
 
             // Add as navigable element with carousel info
             var carouselInfo = new CarouselInfo
@@ -120,7 +120,7 @@ namespace AccessibleArena.Core.Services
             // Get pack name and announce
             string packName = UITextExtractor.GetText(targetPack);
             if (string.IsNullOrEmpty(packName))
-                packName = "Pack";
+                packName = Strings.GamePack;
 
             string pos = Strings.PositionOf(_boosterCarouselIndex + 1, _boosterPackHitboxes.Count);
             string announcement = packName + (pos != "" ? $", {pos}" : "");
@@ -147,10 +147,10 @@ namespace AccessibleArena.Core.Services
             var currentPack = _boosterPackHitboxes[_boosterCarouselIndex];
             string packName = UITextExtractor.GetText(currentPack);
             if (string.IsNullOrEmpty(packName))
-                packName = "Pack";
+                packName = Strings.GamePack;
 
             string pos = Strings.PositionOf(_boosterCarouselIndex + 1, _boosterPackHitboxes.Count);
-            string label = $"{packName}" + (pos != "" ? $", {pos}" : "") + ", use left and right arrows";
+            string label = $"{packName}" + (pos != "" ? $", {pos}" : "") + $", {Strings.HintUseLeftRightArrows}";
 
             // Find and update the carousel element in our list
             for (int i = 0; i < _elements.Count; i++)

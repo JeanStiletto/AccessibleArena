@@ -25,6 +25,7 @@ namespace AccessibleArena.Core.Services
             new Dictionary<string, System.Func<string>>
         {
             { "Invite Button", () => Models.Strings.ScreenInviteFriend },
+            { "Advanced Filters Icon", () => Models.Strings.GameAdvancedFilters },
             { "KickPlayer_SecondaryButton", () => Models.Strings.ChallengeKickOpponent },
             { "BlockPlayer_SecondaryButton", () => Models.Strings.ChallengeBlockOpponent },
             { "AddFriend_SecondaryButton", () => Models.Strings.ChallengeAddFriend },
@@ -585,7 +586,7 @@ namespace AccessibleArena.Core.Services
         private static string CleanObjectName(string name)
         {
             if (string.IsNullOrWhiteSpace(name))
-                return "unknown";
+                return Models.Strings.Unknown;
 
             // Remove common Unity prefixes/suffixes
             name = name.Replace("(Clone)", "");

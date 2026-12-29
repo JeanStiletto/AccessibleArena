@@ -59,7 +59,7 @@ namespace AccessibleArena.Core.Services
                 else
                 {
                     // At boundary
-                    string edgeMsg = next ? "Last page" : "First page";
+                    string edgeMsg = next ? Models.Strings.PageLast : Models.Strings.PageFirst;
                     _announcer.Announce(edgeMsg, Models.AnnouncementPriority.Normal);
                     return true;
                 }
@@ -255,7 +255,7 @@ namespace AccessibleArena.Core.Services
         /// </summary>
         private bool ActivateCollectionPageButtonFallback(bool next)
         {
-            string targetLabel = next ? "Next" : "Previous";
+            string targetLabel = (next ? Models.Strings.GameNext : Models.Strings.GamePrevious).ToLower();
 
             foreach (var element in _elements)
             {
@@ -265,10 +265,10 @@ namespace AccessibleArena.Core.Services
                 string objName = element.GameObject.name.ToLower();
 
                 bool isTarget = next
-                    ? (label.Contains("next") || objName.Contains("next"))
-                    : (label.Contains("previous") || label.Contains("prev") || objName.Contains("previous") || objName.Contains("prev"));
+                    ? (label.Contains(targetLabel) || objName.Contains("next"))
+                    : (label.Contains(targetLabel) || objName.Contains("previous") || objName.Contains("prev"));
 
-                if (isTarget && (label.Contains("navigation") || objName.Contains("navigation") || objName.Contains("arrow") || objName.Contains("page")))
+                if (isTarget && (label.Contains(Models.Strings.RoleNavigation.ToLower()) || objName.Contains("navigation") || objName.Contains("arrow") || objName.Contains("page")))
                 {
                     var result = UIActivator.Activate(element.GameObject);
                     if (result.Success)
@@ -383,7 +383,7 @@ namespace AccessibleArena.Core.Services
                     if (toggle != null)
                     {
                         // Toggle state will be inverted after activation
-                        string state = toggle.isOn ? "off" : "on"; // Inverted because it hasn't changed yet
+                        string state = toggle.isOn ? Models.Strings.SettingOff : Models.Strings.SettingOn; // Inverted because it hasn't changed yet
                         _announcer.Announce(Models.Strings.FilterLabel(label, state), Models.AnnouncementPriority.High);
                     }
                     else

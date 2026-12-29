@@ -16,7 +16,7 @@ namespace AccessibleArena.Core.Services
         /// <returns>A readable label extracted from the field</returns>
         public static string GetInputFieldLabel(GameObject inputField)
         {
-            if (inputField == null) return "text field";
+            if (inputField == null) return Models.Strings.TextField;
 
             // Prefer a localized label found via a Localize/TMP_Text sibling inside the
             // wrapping "*_inputField" container. Covers registration-panel inputs whose own
@@ -63,7 +63,7 @@ namespace AccessibleArena.Core.Services
 
             // Fallback: clean up the name
             string cleaned = name.Replace("Input Field", "").Replace("InputField", "").Trim();
-            return string.IsNullOrEmpty(cleaned) ? "text field" : cleaned;
+            return string.IsNullOrEmpty(cleaned) ? Models.Strings.TextField : cleaned;
         }
 
         /// <summary>
@@ -224,9 +224,8 @@ namespace AccessibleArena.Core.Services
                 // For password fields, don't read the actual text
                 if (inputField.inputType == TMP_InputField.InputType.Password)
                 {
-                    if (!string.IsNullOrEmpty(fieldLabel))
-                        return $"{fieldLabel}, has text";
-                    return "password field, has text";
+                    return Models.Strings.InputFieldPasswordWithCount(
+                        string.IsNullOrEmpty(fieldLabel) ? Models.Strings.GamePassword : fieldLabel, userText.Length);
                 }
 
                 // Show label and content
@@ -278,7 +277,7 @@ namespace AccessibleArena.Core.Services
             if (!string.IsNullOrWhiteSpace(text))
             {
                 if (inputField.inputType == InputField.InputType.Password)
-                    return "password field, contains text";
+                    return Models.Strings.InputFieldPasswordWithCount(Models.Strings.GamePassword, text.Length);
 
                 return $"{CleanText(text)}, {Models.Strings.TextField}";
             }
@@ -407,7 +406,7 @@ namespace AccessibleArena.Core.Services
             if (value >= 0 && value < optionCount && optionText != null)
             {
                 string pos = Strings.PositionOf(value + 1, optionCount);
-                return $"{CleanText(optionText)}, dropdown" + (pos != "" ? $", {pos}" : "");
+                return $"{CleanText(optionText)}, {Models.Strings.RoleDropdown}" + (pos != "" ? $", {pos}" : "");
             }
 
             string label = null;
@@ -417,7 +416,7 @@ namespace AccessibleArena.Core.Services
             if (string.IsNullOrWhiteSpace(label) || label.ToLower().Contains("select") || label.ToLower().Contains("choose"))
                 label = CleanObjectName(objectName);
 
-            return $"{label}, dropdown, no selection";
+            return $"{label}, {Models.Strings.RoleDropdown}, {Models.Strings.NoSelection}";
         }
 
         private static string GetScrollbarText(Scrollbar scrollbar)
@@ -425,22 +424,7 @@ namespace AccessibleArena.Core.Services
             // Scrollbar value is 0-1, convert to percentage
             int percent = Mathf.RoundToInt(scrollbar.value * 100);
 
-            // Determine direction
-            string direction = scrollbar.direction == Scrollbar.Direction.TopToBottom ||
-                              scrollbar.direction == Scrollbar.Direction.BottomToTop
-                ? "vertical" : "horizontal";
-
-            // For vertical scrollbars, 0 = top, 1 = bottom (or vice versa)
-            // Announce position relative to content
-            string position;
-            if (percent <= 5)
-                position = "at top";
-            else if (percent >= 95)
-                position = "at bottom";
-            else
-                position = $"{percent} percent";
-
-            return $"scrollbar, {direction}, {position}";
+            return $"{Models.Strings.RoleScrollbar}, {Models.Strings.Percent(percent)}";
         }
 
         private static string GetSliderText(Slider slider)
@@ -466,9 +450,9 @@ namespace AccessibleArena.Core.Services
             }
 
             if (!string.IsNullOrWhiteSpace(labelText))
-                return $"{labelText}, slider, {percent} percent";
+                return $"{labelText}, {Models.Strings.RoleSlider}, {Models.Strings.Percent(percent)}";
 
-            return $"slider, {percent} percent";
+            return $"{Models.Strings.RoleSlider}, {Models.Strings.Percent(percent)}";
         }
     }
 }

@@ -695,11 +695,7 @@ namespace AccessibleArena.Core.Services
                 }
             }
 
-            string announcement = !string.IsNullOrEmpty(title)
-                ? $"Popup: {title}. {_elements.Count} items."
-                : $"Popup. {_elements.Count} items.";
-
-            _announcer?.AnnounceInterrupt(announcement);
+            _announcer?.AnnounceInterrupt(Strings.PopupEntry(title, _elements.Count));
 
             // Auto-announce focused item
             if (_currentIndex >= 0 && _currentIndex < _elements.Count)

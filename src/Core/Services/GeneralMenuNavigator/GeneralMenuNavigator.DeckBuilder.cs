@@ -352,7 +352,7 @@ namespace AccessibleArena.Core.Services
                     Log.Msg("{NavigatorId}", $"Rename: entering edit mode on {inputField.gameObject.name}, current name: '{currentName}'");
                     _isInRenameMode = true;
                     EnterInputFieldEditModeDirectly(inputField.gameObject,
-                        $"Renaming {currentName}. Type new name, Enter to confirm, Escape to cancel.");
+                        Models.Strings.DeckRenaming(currentName));
                     return true;
                 }
             }
@@ -362,7 +362,7 @@ namespace AccessibleArena.Core.Services
                 bool? isFavorited = TryGetDeckFavoriteState();
                 UIActivator.Activate(action.TargetButton);
                 string announcement = isFavorited.HasValue
-                    ? (isFavorited.Value ? "Removed from favorites." : "Added to favorites.")
+                    ? (isFavorited.Value ? Models.Strings.DeckFavoriteRemoved : Models.Strings.DeckFavoriteAdded)
                     : Models.Strings.ActivatedBare;
                 _announcer.Announce(announcement, AnnouncementPriority.Normal);
                 return true;
@@ -371,7 +371,7 @@ namespace AccessibleArena.Core.Services
             if (id == "Clone" && action.TargetButton != null)
             {
                 UIActivator.Activate(action.TargetButton);
-                _announcer.Announce("Deck cloned. Re-enter decks to see it.", AnnouncementPriority.Normal);
+                _announcer.Announce(Models.Strings.DeckCloned, AnnouncementPriority.Normal);
                 return true;
             }
 
@@ -391,7 +391,7 @@ namespace AccessibleArena.Core.Services
                     string newName = GetEditingFieldText()?.Trim() ?? "";
                     _isInRenameMode = false;
                     if (!string.IsNullOrEmpty(newName))
-                        _announcer.Announce($"Renamed to {newName}.", AnnouncementPriority.Normal);
+                        _announcer.Announce(Models.Strings.DeckRenamed(newName), AnnouncementPriority.Normal);
                     // Deactivate the field — this fires onEndEdit so the game saves the rename.
                     // We return early so the Enter key is not passed to the now-deactivated field.
                     ForceExitFieldEditMode();
@@ -452,6 +452,9 @@ namespace AccessibleArena.Core.Services
             }
         }
 
+        // Card elements of the current NPE reward screen
+        private readonly HashSet<GameObject> _npeRewardCards = new HashSet<GameObject>();
+
         /// <summary>
         /// Auto-focus the unlocked card on NPE reward screens for better UX.
         /// The card should be the first thing focused so users can read its info.
@@ -462,11 +465,10 @@ namespace AccessibleArena.Core.Services
             if (!_screenDetector.IsNPERewardsScreenActive())
                 return;
 
-            // Find unlocked card elements (they have "Unlocked card" in their label)
+            // Find unlocked card elements (added by FindNPERewardCards)
             for (int i = 0; i < _elements.Count; i++)
             {
-                if (_elements[i].Label != null &&
-                    _elements[i].Label.StartsWith("Unlocked card"))
+                if (_elements[i].GameObject != null && _npeRewardCards.Contains(_elements[i].GameObject))
                 {
                     // Move this element to the front
                     if (i > 0)
@@ -609,6 +611,7 @@ namespace AccessibleArena.Core.Services
             Log.Nav(NavigatorId, $"Found {cardPrefabs.Count} NPE reward card(s)");
 
             int cardNum = 1;
+            _npeRewardCards.Clear();
             foreach (var cardPrefab in cardPrefabs)
             {
                 // Find the CardAnchor child which holds the actual card visuals
@@ -617,12 +620,12 @@ namespace AccessibleArena.Core.Services
 
                 // Extract card info using CardDetector
                 var cardInfo = CardDetector.ExtractCardInfo(cardPrefab);
-                string cardName = cardInfo.IsValid ? cardInfo.Name : "Unknown card";
+                string cardName = cardInfo.IsValid ? cardInfo.Name : Models.Strings.NPE_UnknownCard;
 
                 // Build label with card number if multiple cards
                 string label = cardPrefabs.Count > 1
-                    ? $"Unlocked card {cardNum}: {cardName}"
-                    : $"Unlocked card: {cardName}";
+                    ? Models.Strings.NPE_UnlockedCardNumber(cardNum, cardName)
+                    : $"{Models.Strings.ScreenCardUnlocked}: {cardName}";
 
                 // Add type line if available
                 if (!string.IsNullOrEmpty(cardInfo.TypeLine))
@@ -635,6 +638,7 @@ namespace AccessibleArena.Core.Services
                 // Add as navigable element (even though it's not a button)
                 // Using the card prefab so arrow up/down can read card info blocks
                 AddElement(cardObj, label);
+                _npeRewardCards.Add(cardObj);
                 addedObjects.Add(cardPrefab);
                 cardNum++;
             }
@@ -659,7 +663,7 @@ namespace AccessibleArena.Core.Services
                 if (claimButton != null && !addedObjects.Contains(claimButton.gameObject))
                 {
                     Log.Nav(NavigatorId, $"Adding NullClaimButton as 'Take reward' button (path: {GetFullPath(claimButton)})");
-                    AddElement(claimButton.gameObject, "Take reward, button");
+                    AddElement(claimButton.gameObject, ButtonLabel(Models.Strings.GameClaim));
                     addedObjects.Add(claimButton.gameObject);
                 }
                 else if (claimButton == null)

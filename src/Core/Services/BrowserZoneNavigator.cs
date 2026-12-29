@@ -739,7 +739,7 @@ namespace AccessibleArena.Core.Services
                                 var cardName = CardDetector.GetCardName(go);
 
                                 // Filter out placeholder cards
-                                if (!string.IsNullOrEmpty(cardName) && cardName != "Unknown card" && !go.name.Contains("CDC #0"))
+                                if (!string.IsNullOrEmpty(cardName) && cardName != Strings.NPE_UnknownCard && !go.name.Contains("CDC #0"))
                                 {
                                     // Filter out cards from other zones (e.g., commander from Command zone)
                                     string modelZone = CardStateProvider.GetCardZoneTypeName(go);
@@ -780,7 +780,7 @@ namespace AccessibleArena.Core.Services
                                 var cardName = CardDetector.GetCardName(go);
 
                                 // Filter out placeholder cards
-                                if (!string.IsNullOrEmpty(cardName) && cardName != "Unknown card" && !go.name.Contains("CDC #0"))
+                                if (!string.IsNullOrEmpty(cardName) && cardName != Strings.NPE_UnknownCard && !go.name.Contains("CDC #0"))
                                 {
                                     _bottomCards.Add(go);
                                 }
@@ -1390,7 +1390,7 @@ namespace AccessibleArena.Core.Services
             if (card == null) return false;
             if (!_isActive) return false;
 
-            var cardName = CardDetector.GetCardName(card) ?? "card";
+            var cardName = CardDetector.GetCardName(card) ?? Strings.NPE_UnknownCard;
             var cardZone = DetectCardZone(card);
 
             if (cardZone == BrowserZoneType.None)

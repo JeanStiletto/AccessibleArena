@@ -560,7 +560,7 @@ namespace AccessibleArena.Core.Services
                     if (exitButton.activeInHierarchy)
                     {
                         _continueButton = exitButton;
-                        AddElement(exitButton, BuildLabel("Continue", Models.Strings.RoleButton, UIElementClassifier.ElementRole.Button), default, null, null, UIElementClassifier.ElementRole.Button);
+                        AddElement(exitButton, ButtonLabel(Strings.GameContinue), default, null, null, UIElementClassifier.ElementRole.Button);
                         LogDiscovery($"  ADDED: ExitMatchOverlayButton (active)");
                     }
                     else
@@ -1146,7 +1146,7 @@ namespace AccessibleArena.Core.Services
             else
             {
                 // UI still inactive (animator intro playing) — show title + hint, start polling
-                string label = !string.IsNullOrEmpty(titleText) ? titleText : "Survey";
+                string label = !string.IsNullOrEmpty(titleText) ? titleText : Strings.Survey;
                 _elements.Add(new NavigableElement
                 {
                     GameObject = popup,
@@ -1206,7 +1206,7 @@ namespace AccessibleArena.Core.Services
             var skipButton = FindChildRecursive(popup.transform, "Button_Secondary");
             if (skipButton != null && skipButton.activeInHierarchy)
             {
-                string skipLabel = FindTextByName(popup, "Text") ?? "Skip";
+                string skipLabel = FindTextByName(popup, "Text") ?? Strings.GameSkip;
                 // The generic "Text" name might match wrong elements. Scope to Button_Secondary's children.
                 var skipTextObj = FindChildRecursive(skipButton.transform, "Text");
                 if (skipTextObj != null)
@@ -1361,7 +1361,7 @@ namespace AccessibleArena.Core.Services
                         }
 
                         // Re-announce with discovered elements
-                        _announcer.AnnounceInterrupt($"Popup: {titleText ?? "Survey"}. {Strings.ItemCount(_elements.Count)}.");
+                        _announcer.AnnounceInterrupt(Strings.PopupEntry(titleText ?? Strings.Survey, _elements.Count));
                         if (_currentIndex >= 0 && _currentIndex < _elements.Count)
                             _announcer.Announce(_elements[_currentIndex].Label, AnnouncementPriority.Normal);
                     }

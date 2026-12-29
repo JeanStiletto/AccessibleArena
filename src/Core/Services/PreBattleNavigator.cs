@@ -74,27 +74,27 @@ namespace AccessibleArena.Core.Services
 
                 if (name.Contains("PromptButton_Primary"))
                 {
-                    string label = GetButtonText(selectable.gameObject, "Continue to battle");
+                    string label = GetButtonText(selectable.gameObject, Strings.GameContinue);
                     // Insert at beginning so primary is first
                     _elements.Insert(0, new NavigableElement
                     {
                         GameObject = selectable.gameObject,
-                        Label = $"{label}, button",
+                        Label = ButtonLabel(label),
                         Carousel = default
                     });
                     Log.Msg("{NavigatorId}", $"Found primary button: {label}");
                 }
                 else if (name.Contains("PromptButton_Secondary"))
                 {
-                    string label = GetButtonText(selectable.gameObject, "Cancel");
-                    AddElement(selectable.gameObject, $"{label}, button");
+                    string label = GetButtonText(selectable.gameObject, Strings.GameCancel);
+                    AddElement(selectable.gameObject, ButtonLabel(label));
                     Log.Msg("{NavigatorId}", $"Found secondary button: {label}");
                 }
                 else if (name.Contains("PromptButton"))
                 {
                     // Handle other prompt buttons (Tertiary, Options, etc.)
-                    string label = GetButtonText(selectable.gameObject, "Option");
-                    AddElement(selectable.gameObject, $"{label}, button");
+                    string label = GetButtonText(selectable.gameObject, Strings.RoleButton);
+                    AddElement(selectable.gameObject, ButtonLabel(label));
                     Log.Msg("{NavigatorId}", $"Found other prompt button '{name}': {label}");
                 }
             }
@@ -103,7 +103,7 @@ namespace AccessibleArena.Core.Services
             var settingsButton = GameObject.Find("Nav_Settings");
             if (settingsButton != null && settingsButton.activeInHierarchy)
             {
-                AddElement(settingsButton, "Settings, button");
+                AddElement(settingsButton, ButtonLabel(Strings.GameSettings));
             }
         }
 

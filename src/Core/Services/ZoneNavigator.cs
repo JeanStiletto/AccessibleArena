@@ -1464,7 +1464,7 @@ namespace AccessibleArena.Core.Services
             {
                 uint grpId = inZoneGrpIds[0];
                 var cardInfo = CardModelProvider.GetCardInfoFromGrpId(grpId);
-                string commanderName = cardInfo?.Name ?? CardModelProvider.GetNameFromGrpId(grpId) ?? "Unknown";
+                string commanderName = cardInfo?.Name ?? CardModelProvider.GetNameFromGrpId(grpId) ?? Strings.NPE_UnknownCard;
 
                 _announcer.Announce($"{Strings.GetZoneName(ZoneType.OpponentCommand)}, {commanderName}", AnnouncementPriority.High);
 
@@ -1481,7 +1481,7 @@ namespace AccessibleArena.Core.Services
                 var names = new List<string>();
                 foreach (var grpId in inZoneGrpIds)
                 {
-                    string name = CardModelProvider.GetNameFromGrpId(grpId) ?? "Unknown";
+                    string name = CardModelProvider.GetNameFromGrpId(grpId) ?? Strings.NPE_UnknownCard;
                     names.Add(name);
                 }
 

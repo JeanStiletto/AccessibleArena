@@ -112,7 +112,7 @@ namespace AccessibleArena.Core.Services
                     return !string.IsNullOrEmpty(rank) ? Strings.Rank(rank) : Strings.RankNotAvailable;
 
                 default:
-                    return "Unknown property";
+                    return Strings.Unknown;
             }
         }
 
@@ -282,42 +282,28 @@ namespace AccessibleArena.Core.Services
                 var pi = _piRankCache.Handles;
 
                 // Read RankingClass enum value (None=-1, Spark=0, Bronze=1, Silver=2, Gold=3, Platinum=4, Diamond=5, Master=6, Mythic=7)
-                int rankingClass = Convert.ToInt32(pi.RankingClass.GetValue(playerInfo));
+                object rankingClassValue = pi.RankingClass.GetValue(playerInfo);
+                int rankingClass = Convert.ToInt32(rankingClassValue);
 
-                if (rankingClass <= 0) return "Unranked";
+                if (rankingClass < 0) return null;
 
                 // Mythic rank
                 if (rankingClass == 7)
                 {
                     int placement = pi.MythicPlacement != null ? Convert.ToInt32(pi.MythicPlacement.GetValue(playerInfo)) : 0;
                     if (placement > 0)
-                        return $"Mythic #{placement}";
+                        return Strings.RankMythicPlacement(placement);
 
                     float percentile = pi.MythicPercentile != null ? Convert.ToSingle(pi.MythicPercentile.GetValue(playerInfo)) : 0f;
                     if (percentile > 0f)
-                        return $"Mythic {percentile:0}%";
+                        return Strings.RankMythicPercent((int)Math.Round(percentile));
 
-                    return "Mythic";
+                    return Strings.GameRank("Mythic");
                 }
 
                 // Standard ranks with tier
-                string rankName;
-                switch (rankingClass)
-                {
-                    case 1: rankName = "Bronze"; break;
-                    case 2: rankName = "Silver"; break;
-                    case 3: rankName = "Gold"; break;
-                    case 4: rankName = "Platinum"; break;
-                    case 5: rankName = "Diamond"; break;
-                    case 6: rankName = "Master"; break;
-                    default: rankName = $"Rank {rankingClass}"; break;
-                }
-
                 int tier = pi.RankingTier != null ? Convert.ToInt32(pi.RankingTier.GetValue(playerInfo)) : 0;
-                if (tier > 0)
-                    return $"{rankName} Tier {tier}";
-
-                return rankName;
+                return Strings.GameRank(rankingClassValue.ToString(), tier);
             }
             catch (Exception ex)
             {

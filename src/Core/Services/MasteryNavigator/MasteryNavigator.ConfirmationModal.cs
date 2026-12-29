@@ -198,10 +198,10 @@ namespace AccessibleArena.Core.Services
             if (string.IsNullOrEmpty(labelText))
                 labelText = UITextExtractor.GetText(_confirmationModalMb?.gameObject);
 
-            string announcement = "Confirm purchase";
-            if (!string.IsNullOrEmpty(labelText))
-                announcement += $": {labelText}";
-            announcement += $". {_modalElements.Count} options.";
+            string announcement = string.IsNullOrEmpty(labelText)
+                ? Strings.StoreConfirmPurchase
+                : Strings.StoreConfirmPurchaseItem(labelText);
+            announcement += $". {Strings.ItemCount(_modalElements.Count)}.";
 
             _announcer.AnnounceInterrupt(announcement);
 

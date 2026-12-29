@@ -360,12 +360,12 @@ namespace AccessibleArena.Core.Services
             {
                 // Extract card info using CardDetector
                 var cardInfo = CardDetector.ExtractCardInfo(cardPrefab);
-                string cardName = cardInfo.IsValid ? cardInfo.Name : "Unknown card";
+                string cardName = cardInfo.IsValid ? cardInfo.Name : Strings.NPE_UnknownCard;
 
                 // Build label with card number if multiple cards
                 string label = cardPrefabs.Count > 1
-                    ? $"Card {cardNum}: {cardName}"
-                    : $"Unlocked card: {cardName}";
+                    ? $"{Strings.RewardCardIndex(cardNum)}: {cardName}"
+                    : $"{Strings.ScreenCardUnlocked}: {cardName}";
 
                 // Add type line if available
                 if (cardInfo.IsValid && !string.IsNullOrEmpty(cardInfo.TypeLine))
@@ -397,7 +397,7 @@ namespace AccessibleArena.Core.Services
                 if (string.IsNullOrEmpty(label) || label.ToLower().Contains("navpip"))
                     continue;
 
-                AddElement(button.gameObject, $"{label}, button");
+                AddElement(button.gameObject, ButtonLabel(label));
                 addedObjects.Add(button.gameObject);
             }
 
@@ -440,7 +440,7 @@ namespace AccessibleArena.Core.Services
                 if (isDismissButton)
                 {
                     string label = !string.IsNullOrEmpty(buttonText) ? buttonText : CleanButtonName(buttonName);
-                    AddElement(button.gameObject, $"{label}, button");
+                    AddElement(button.gameObject, ButtonLabel(label));
                     addedObjects.Add(button.gameObject);
                 }
             }
@@ -461,7 +461,7 @@ namespace AccessibleArena.Core.Services
                     // Skip the blocker itself
                     if (label.ToLower().Contains("blocker")) continue;
 
-                    AddElement(trigger.gameObject, $"{label}, button");
+                    AddElement(trigger.gameObject, ButtonLabel(label));
                     addedObjects.Add(trigger.gameObject);
                 }
             }
@@ -480,18 +480,18 @@ namespace AccessibleArena.Core.Services
             name = name.Replace("_", " ").Replace("Button", "").Trim();
             name = System.Text.RegularExpressions.Regex.Replace(name, "([a-z])([A-Z])", "$1 $2");
             if (name.StartsWith("Main ")) name = name.Substring(5);
-            return string.IsNullOrEmpty(name) ? "Continue" : name;
+            return string.IsNullOrEmpty(name) ? Strings.GameContinue : name;
         }
 
         protected override string GetActivationAnnouncement()
         {
-            string countInfo = _elements.Count > 1 ? $" {_elements.Count} items." : "";
+            string countInfo = _elements.Count > 1 ? $" {Strings.ItemCount(_elements.Count)}." : "";
 
             // Include the current page's content for What's New, not just page numbers.
             if (_overlayType == "WhatsNew")
             {
                 string core = string.IsNullOrEmpty(_whatsNewContent)
-                    ? $"{ScreenName} overlay.{countInfo}".TrimEnd()
+                    ? $"{ScreenName}.{countInfo}".TrimEnd()
                     : $"{ScreenName}. {_whatsNewContent}";
                 return Strings.WithHint(core, "NavigateHint");
             }

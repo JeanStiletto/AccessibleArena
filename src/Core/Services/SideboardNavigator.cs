@@ -653,7 +653,7 @@ namespace AccessibleArena.Core.Services
                     _announcer.AnnounceInterrupt(Strings.NoCardSelected);
                     return;
                 }
-                cardName = CardModelProvider.GetNameFromGrpId(_deckCards[_deckIndex].GrpId) ?? "Card";
+                cardName = CardModelProvider.GetNameFromGrpId(_deckCards[_deckIndex].GrpId) ?? Strings.NPE_UnknownCard;
             }
 
             // Get the activation target (pool card GO or deck card TileButton/CardTileBase)
@@ -966,25 +966,25 @@ namespace AccessibleArena.Core.Services
         private string GetPlayerName()
         {
             var h = _navBarCache.Handles;
-            if (_navBar == null || h?.PlayerName == null) return "You";
+            if (_navBar == null || h?.PlayerName == null) return Strings.You;
             try
             {
                 var tmp = h.PlayerName.GetValue(_navBar) as TMP_Text;
-                return tmp?.text ?? "You";
+                return tmp?.text ?? Strings.You;
             }
-            catch { return "You"; }
+            catch { return Strings.You; }
         }
 
         private string GetOpponentName()
         {
             var h = _navBarCache.Handles;
-            if (_navBar == null || h?.OpponentName == null) return "Opponent";
+            if (_navBar == null || h?.OpponentName == null) return Strings.Opponent;
             try
             {
                 var tmp = h.OpponentName.GetValue(_navBar) as TMP_Text;
-                return tmp?.text ?? "Opponent";
+                return tmp?.text ?? Strings.Opponent;
             }
-            catch { return "Opponent"; }
+            catch { return Strings.Opponent; }
         }
 
         private int GetPlayerWins()

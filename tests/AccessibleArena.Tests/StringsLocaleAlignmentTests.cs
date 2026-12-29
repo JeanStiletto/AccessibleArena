@@ -100,6 +100,9 @@ namespace AccessibleArena.Tests
             "MailboxTabLetters_One",          // Strings.MailboxTabLetters (via Plural)
             "MailboxTabLetters_Few",
             "MailboxTabLetters_Format",
+            "FolderDecks_One",                // Strings.FolderDecks (via Plural)
+            "FolderDecks_Few",
+            "FolderDecks_Format",
             "Timer_Minutes_One",              // Strings.TimerMinutes (via Plural)
             "Timer_Minutes_Few",
             "Timer_Minutes_Format",

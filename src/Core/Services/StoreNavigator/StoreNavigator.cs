@@ -356,6 +356,8 @@ namespace AccessibleArena.Core.Services
             public string DisplayName;
             public int FieldIndex;             // -1 for utility entries
             public bool IsUtility;             // true for non-tab entries (payment, redeem, drop rates)
+            public bool IsPaymentSetup;
+            public bool IsInfoOnly;            // Enter only re-reads the text (pack progress)
         }
 
         private struct ItemInfo
@@ -374,6 +376,7 @@ namespace AccessibleArena.Core.Services
             public GameObject ButtonObject;
             public string PriceText;
             public string CurrencyName;
+            public bool IsDetails;             // synthetic entry that opens the details view
         }
 
         private readonly List<TabInfo> _tabs = new List<TabInfo>();
@@ -716,19 +719,19 @@ namespace AccessibleArena.Core.Services
             {
                 case NavigationLevel.SetFilter:
                     string setName = GetSetFilterName(_currentSetFilterIndex);
-                    return $"Store, Packs. {Strings.StoreSetFilterPosition(setName, _currentSetFilterIndex + 1, _setFilterModels.Count)}";
+                    return $"{Strings.ScreenStore}, {Strings.GamePacks}. {Strings.StoreSetFilterPosition(setName, _currentSetFilterIndex + 1, _setFilterModels.Count)}";
 
                 case NavigationLevel.Items:
                     _currentPurchaseOptionIndex = 0;
                     int activeTab = FindActiveTabIndex();
                     string tabName = (activeTab >= 0 && activeTab < _tabs.Count)
-                        ? _tabs[activeTab].DisplayName : "Store";
-                    string core = $"Store, {tabName}. {_items.Count} items";
+                        ? _tabs[activeTab].DisplayName : Strings.ScreenStore;
+                    string core = $"{Strings.ScreenStore}, {tabName}. {Strings.ItemCount(_items.Count)}";
                     return Strings.WithHint(core, "StoreItemsHint");
 
                 default: // Tabs
                     int realTabCount = _tabs.Count(t => !t.IsUtility);
-                    string tabCore = $"Store. {realTabCount} tabs";
+                    string tabCore = $"{Strings.ScreenStore}. {Strings.TabsCount(realTabCount)}";
                     return Strings.WithHint(tabCore, "NavigateHint");
             }
         }

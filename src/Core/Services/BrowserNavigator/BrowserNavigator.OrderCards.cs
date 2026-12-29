@@ -90,7 +90,7 @@ namespace AccessibleArena.Core.Services
             {
                 // Pick up: record current index
                 _orderGrabbedIndex = _currentCardIndex;
-                var cardName = CardDetector.GetCardName(_browserCards[_currentCardIndex]) ?? "card";
+                var cardName = CardDetector.GetCardName(_browserCards[_currentCardIndex]) ?? Strings.NPE_UnknownCard;
                 Log.Msg("BrowserNavigator", $"OrderCards: picked up '{cardName}' at index {_orderGrabbedIndex}");
                 _announcer.Announce(Strings.OrderCardsPickedUp, AnnouncementPriority.Normal);
             }
@@ -121,7 +121,7 @@ namespace AccessibleArena.Core.Services
             }
 
             var card = _browserCards[fromIndex];
-            var cardName = CardDetector.GetCardName(card) ?? "card";
+            var cardName = CardDetector.GetCardName(card) ?? Strings.NPE_UnknownCard;
             var cdc = CardDetector.GetDuelSceneCDC(card);
 
             Log.Msg("BrowserNavigator", $"OrderCards: placing '{cardName}' from {fromIndex} to {toIndex}");

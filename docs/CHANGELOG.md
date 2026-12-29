@@ -31,7 +31,9 @@ All notable changes to Accessible Arena.
 - When choosing X, "maximum" and "minimum" are now announced only at the real limits.
 - Choosing 0 for X now says that the game asks for a second confirmation.
 - Several mana symbols in a row are now read separately in prompts and on buttons.
-- Players offered as targets are now read in your language.
+- Rarities, ranks, play modes, buttons, counts, store entries and many other words that were always read in English are now read in your language, with the game's own wording wherever it has one.
+- The card style picker, the deck details and the deck builder help are now translated in every language.
+- "Reset" and "OK" in the advanced filters and "Change payment method" in the store now work the same in every language.
 
 <h3>Details</h3>
 
@@ -108,9 +110,14 @@ All notable changes to Accessible Arena.
 - The Page Up/Page Down hint was always English.
 - Mana symbols next to each other ran together, for example "Pay 3Blue". They are now separated: "Pay 3, Blue".
 
-**Duel - players as targets:**
+**Announcements in your language:**
 
-- Tab read a player you can target as "You, player" with the English word "player" in every language. It now uses the translated word.
+- About 50 places had English text written into the code, so it was read in English in every language: the rarity of a card, the opponent's rank, "Ranked", "Open Play" and "Brawl" in the play menu, the word "button" on many screens, "4 items", "Pack Contents", "Checked", "player" for a player you can target, and more.
+- Where the game has a text for it, the mod now reads exactly that text, so you hear what is written on screen. The second play mode is therefore called "Play" like on its tab, no longer "Open Play". Everything else uses the mod's translations, with new ones for words the game does not have.
+- The card style picker, the deck details, the cosmetics tiles and parts of the deck builder help existed in the language files but were still in English. They are translated now, using the game's official terms.
+- The filter bar of the collection read internal names for controls that only show an icon: "advanced filters icon" is now "Advanced Filters", "Toggle Magnify" is "Large cards", and the multicolor filter is translated.
+- Opening the advanced filters no longer starts with "Popup" and a count of over 100 entries before the filters themselves are read.
+- Some code recognised a button by its English text. In other languages, the advanced filters did not announce a reset and did not refresh, "Change payment method" took a different path than in English, without the explanation Steam players should hear, and Enter on the bonus pack progress was handled like a button. This no longer depends on the language.
 
 ## v1.7.1
 

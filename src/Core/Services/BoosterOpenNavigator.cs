@@ -313,7 +313,7 @@ namespace AccessibleArena.Core.Services
                         displayName = ExtractCardName(cardObj);
 
                     if (string.IsNullOrEmpty(displayName))
-                        displayName = "Unknown card";
+                        displayName = Strings.NPE_UnknownCard;
 
                     label = displayName;
                     if (cardInfo.IsValid && !string.IsNullOrEmpty(cardInfo.TypeLine))
@@ -520,12 +520,12 @@ namespace AccessibleArena.Core.Services
                     string label;
                     if (name.Contains("ModalFade"))
                     {
-                        label = "Close";
+                        label = Strings.SocialToastClose;
                     }
                     else if (name.Contains("SkipToEnd"))
                     {
                         // Use the actual button text for Skip to End
-                        label = !string.IsNullOrEmpty(buttonText) ? buttonText : "Skip to End";
+                        label = !string.IsNullOrEmpty(buttonText) ? buttonText : Strings.GameSkipToEnd;
                     }
                     else if (!string.IsNullOrEmpty(buttonText) && !buttonText.Contains("x10") && !buttonText.Contains("x 10"))
                     {
@@ -536,7 +536,7 @@ namespace AccessibleArena.Core.Services
                         label = CleanButtonName(name);
                     }
 
-                    AddElement(button, $"{label}, button");
+                    AddElement(button, ButtonLabel(label));
                     addedObjects.Add(button);
                     Log.Msg("{NavigatorId}", $"Found dismiss button: {name} -> {label}");
                 }
@@ -578,7 +578,7 @@ namespace AccessibleArena.Core.Services
             name = name.Replace("_", " ").Replace("Button", "").Trim();
             name = System.Text.RegularExpressions.Regex.Replace(name, "([a-z])([A-Z])", "$1 $2");
             if (name.StartsWith("Main ")) name = name.Substring(5);
-            if (string.IsNullOrEmpty(name)) name = "Continue";
+            if (string.IsNullOrEmpty(name)) name = Strings.GameContinue;
             return name;
         }
 
@@ -652,7 +652,7 @@ namespace AccessibleArena.Core.Services
             var blocks = CardDetector.BuildInfoBlocks(cardInfo.Value);
             if (blocks.Count > 0)
             {
-                cardNavigator.PrepareForCardInfo(blocks, cardInfo.Value.Name ?? "Card");
+                cardNavigator.PrepareForCardInfo(blocks, cardInfo.Value.Name ?? Strings.NPE_UnknownCard);
             }
         }
 
@@ -678,8 +678,7 @@ namespace AccessibleArena.Core.Services
 
         protected override string GetActivationAnnouncement()
         {
-            string countInfo = _totalCards > 0 ? $" {_totalCards} cards." : "";
-            string core = $"Pack Contents.{countInfo}".TrimEnd();
+            string core = (_totalCards > 0 ? Strings.ScreenPackContentsCount(_totalCards) : Strings.ScreenPackContents) + ".";
             return Strings.WithHint(core, "BoosterOpenHint");
         }
 

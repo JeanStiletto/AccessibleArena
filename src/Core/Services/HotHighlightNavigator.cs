@@ -1094,7 +1094,7 @@ namespace AccessibleArena.Core.Services
             string zone = DetectZone(go);
             string cardName = CardDetector.GetCardName(go);
 
-            if (cardName == "Unknown card") return null;
+            if (cardName == Strings.NPE_UnknownCard) return null;
 
             var item = new HighlightedItem
             {

@@ -185,7 +185,7 @@ namespace AccessibleArena.Core.Services
             }
 
             if (_levelData.Count == 0)
-                return $"{_trackTitle}. No levels found.";
+                return $"{_trackTitle}. {Strings.NoItemsFound}";
 
             // Build XP string for current level
             string xpStr = "";

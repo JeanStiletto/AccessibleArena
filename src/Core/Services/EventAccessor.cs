@@ -1138,7 +1138,7 @@ namespace AccessibleArena.Core.Services
                 // Block 2: Colors
                 string colorInfo = GetPacketColorInfo(packet);
                 if (!string.IsNullOrEmpty(colorInfo))
-                    blocks.Add(new CardInfoBlock(Strings.ManaColorless.Contains("Farblos") ? "Farben" : "Colors", colorInfo));
+                    blocks.Add(new CardInfoBlock(Strings.FilterRowColors, colorInfo));
 
                 // Block 3+: Featured card from LandGrpId via CardModelProvider
                 uint landGrpId = GetPacketLandGrpId(packet);
@@ -1192,7 +1192,7 @@ namespace AccessibleArena.Core.Services
                         if (insidePacket) continue;
 
                         seenTexts.Add(text);
-                        blocks.Add(new CardInfoBlock("Description", text));
+                        blocks.Add(new CardInfoBlock(Strings.EventInfoLabel, text));
                     }
                 }
             }

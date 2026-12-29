@@ -49,9 +49,6 @@ namespace AccessibleArena.Core.Services
                 // Get source info - try multiple possible field names
                 string sourceName = GetDamageSourceName(uxEvent);
 
-                // Get damage flags
-                var damageFlags = GetDamageFlags(uxEvent);
-
                 // Build announcement
                 var parts = new List<string>();
 
@@ -63,12 +60,6 @@ namespace AccessibleArena.Core.Services
                 else
                 {
                     damageText = Strings.Duel_DamageAmount(damage, targetName);
-                }
-
-                // Append damage type modifiers (lifelink, trample, etc.)
-                if (!string.IsNullOrEmpty(damageFlags))
-                {
-                    damageText += " " + damageFlags;
                 }
 
                 return damageText;
@@ -144,27 +135,6 @@ namespace AccessibleArena.Core.Services
             return null;
         }
 
-        private string GetDamageFlags(object uxEvent)
-        {
-            var flags = new List<string>();
-
-            // Try to detect damage types/flags
-            bool isLifelink = GetFieldValue<bool>(uxEvent, "IsLifelink") || GetFieldValue<bool>(uxEvent, "Lifelink");
-            bool isTrample = GetFieldValue<bool>(uxEvent, "IsTrample") || GetFieldValue<bool>(uxEvent, "Trample");
-            bool isDeathtouch = GetFieldValue<bool>(uxEvent, "IsDeathtouch") || GetFieldValue<bool>(uxEvent, "Deathtouch");
-            bool isInfect = GetFieldValue<bool>(uxEvent, "IsInfect") || GetFieldValue<bool>(uxEvent, "Infect");
-            bool isCombat = GetFieldValue<bool>(uxEvent, "IsCombatDamage") || GetFieldValue<bool>(uxEvent, "CombatDamage");
-
-            if (isLifelink) flags.Add("lifelink");
-            if (isTrample) flags.Add("trample");
-            if (isDeathtouch) flags.Add("deathtouch");
-            if (isInfect) flags.Add("infect");
-            if (isCombat && !(_currentPhase == "Combat" && _currentStep == "CombatDamage"))
-                flags.Add("combat");
-
-            return flags.Count > 0 ? $"({string.Join(", ", flags)})" : null;
-        }
-
         /// <summary>
         /// Gets all creatures currently declared as attackers with their name and P/T.
         /// Looks for cards with "IsAttacking" child indicator (existence, not active state).
@@ -192,7 +162,7 @@ namespace AccessibleArena.Core.Services
                 if (isAttacking)
                 {
                     var info = CardDetector.ExtractCardInfo(go);
-                    string attackerInfo = info.Name ?? "Unknown";
+                    string attackerInfo = info.Name ?? Strings.NPE_UnknownCard;
                     if (!string.IsNullOrEmpty(info.PowerToughness))
                     {
                         attackerInfo += $" {info.PowerToughness}";

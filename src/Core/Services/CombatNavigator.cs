@@ -328,7 +328,7 @@ namespace AccessibleArena.Core.Services
                     if (!currentAssignedIds.Contains(prevId) && _previousAssignedBlockerObjects.TryGetValue(prevId, out var removedBlocker) && removedBlocker != null)
                     {
                         var info = CardDetector.ExtractCardInfo(removedBlocker);
-                        string blockerName = info.Name ?? "creature";
+                        string blockerName = info.Name ?? Models.Strings.GameCreature;
                         Log.Msg("CombatNavigator", $"Blocker unassigned: {blockerName}");
                         _announcer.Announce($"{blockerName}, {Models.Strings.Combat_CanBlock}", AnnouncementPriority.High);
                     }
@@ -382,7 +382,7 @@ namespace AccessibleArena.Core.Services
                         if (_previousSelectedBlockerObjects.TryGetValue(prevId, out var deselected) && deselected != null)
                         {
                             var info = CardDetector.ExtractCardInfo(deselected);
-                            string blockerName = info.Name ?? "creature";
+                            string blockerName = info.Name ?? Models.Strings.GameCreature;
                             Log.Msg("CombatNavigator", $"Blocker deselected: {blockerName}");
                             _announcer.Announce($"{blockerName}, {Models.Strings.Combat_CanBlock}", AnnouncementPriority.High);
                         }
@@ -578,7 +578,7 @@ namespace AccessibleArena.Core.Services
                 }
 
                 if (names.Count == 0) return null;
-                return formatText(string.Join(" and ", names));
+                return formatText(Models.Strings.ListAnd(names));
             }
             catch { /* Combat state reflection may fail if card model changed */ }
             return null;

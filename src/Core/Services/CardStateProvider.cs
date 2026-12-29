@@ -368,7 +368,7 @@ namespace AccessibleArena.Core.Services
             if (attachments.Count > 0)
             {
                 var names = attachments
-                    .Select(a => a.name ?? "unknown card")
+                    .Select(a => a.name ?? Models.Strings.NPE_UnknownCard)
                     .ToList();
 
                 if (names.Count == 1)

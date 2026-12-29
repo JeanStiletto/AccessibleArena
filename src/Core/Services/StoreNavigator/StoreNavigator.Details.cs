@@ -93,15 +93,14 @@ namespace AccessibleArena.Core.Services
 
             // Build announcement
             var parts = new List<string>();
-            parts.Add("Details");
+            parts.Add(Strings.DeckActionDetails);
 
             if (!string.IsNullOrEmpty(_detailsDescription))
                 parts.Add(_detailsDescription);
 
             if (_detailsCards.Count > 0)
             {
-                string cardCount = _detailsCards.Count == 1 ? "1 card" : $"{_detailsCards.Count} cards";
-                parts.Add(cardCount);
+                parts.Add(Strings.GameCardCount(_detailsCards.Count));
                 // Announce first card
                 parts.Add(FormatCardAnnouncement(_detailsCards[0], 0));
             }

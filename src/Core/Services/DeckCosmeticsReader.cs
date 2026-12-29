@@ -249,13 +249,13 @@ namespace AccessibleArena.Core.Services
         }
 
         /// <summary>
-        /// Short summary of selected emotes (e.g. "4 emotes selected" or "Default").
+        /// Number of selected emotes, or "Default". The tile label already says "Emotes".
         /// </summary>
         public static string GetCurrentEmoteSummary()
         {
             var emotes = GetCurrentEmoteIds();
             if (emotes == null || emotes.Count == 0) return Models.Strings.ProfileItemDefault;
-            return $"{emotes.Count} emotes selected";
+            return emotes.Count.ToString();
         }
 
         /// <summary>

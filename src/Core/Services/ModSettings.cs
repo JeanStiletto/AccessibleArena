@@ -159,7 +159,7 @@ namespace AccessibleArena.Core.Services
         {
             if (index >= 0 && index < LanguageKeys.Length)
                 return LocaleManager.Instance?.Get(LanguageKeys[index]) ?? LanguageCodes[index];
-            return "Unknown";
+            return Models.Strings.Unknown;
         }
 
         private string ToJson()

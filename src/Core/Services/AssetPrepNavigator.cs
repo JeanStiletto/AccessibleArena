@@ -202,17 +202,17 @@ namespace AccessibleArena.Core.Services
                 // Add active buttons as navigable elements
                 if (_downloadButton != null && _downloadButton.gameObject.activeInHierarchy && _downloadButton.interactable)
                 {
-                    AddButton(_downloadButton.gameObject, "Download");
+                    AddButton(_downloadButton.gameObject, Models.Strings.GameDownload);
                 }
 
                 if (_withoutDownloadButton != null && _withoutDownloadButton.gameObject.activeInHierarchy && _withoutDownloadButton.interactable)
                 {
-                    AddButton(_withoutDownloadButton.gameObject, "Continue without download");
+                    AddButton(_withoutDownloadButton.gameObject, Models.Strings.GameContinue);
                 }
 
                 if (_retryButton != null && _retryButton.gameObject.activeInHierarchy && _retryButton.interactable)
                 {
-                    AddButton(_retryButton.gameObject, "Retry");
+                    AddButton(_retryButton.gameObject, Models.Strings.GameRetry);
                 }
             }
             catch (Exception ex)
@@ -291,11 +291,11 @@ namespace AccessibleArena.Core.Services
                 // Add button count
                 if (_elements.Count > 0)
                 {
-                    announcement += $". {_elements.Count} options. {Models.Strings.NavigateWithArrows}";
+                    announcement += $". {Models.Strings.ItemCount(_elements.Count)}. {Models.Strings.NavigateWithArrows}";
                 }
                 else
                 {
-                    announcement += ". Please wait.";
+                    announcement += $". {Models.Strings.GamePleaseWait}";
                 }
 
                 return announcement;

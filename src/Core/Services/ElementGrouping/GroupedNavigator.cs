@@ -959,7 +959,7 @@ namespace AccessibleArena.Core.Services.ElementGrouping
                     folderSelectors.Add(new GroupedElement
                     {
                         GameObject = toggle,
-                        Label = $"{folderName}, {deckCount} {(deckCount == 1 ? "deck" : "decks")}",
+                        Label = Models.Strings.FolderDecks(folderName, deckCount),
                         Group = ElementGroup.PlayBladeFolders,
                         FolderName = folderName
                     });
@@ -1461,7 +1461,7 @@ namespace AccessibleArena.Core.Services.ElementGrouping
                     new GroupedElement
                     {
                         GameObject = null,
-                        Label = "Ranked",
+                        Label = Models.Strings.GameQueueType("Ranked"),
                         Group = ElementGroup.PlayBladeTabs,
                         SubgroupType = ElementGroup.PlayBladeContent,
                         FolderName = "Ranked"
@@ -1469,7 +1469,7 @@ namespace AccessibleArena.Core.Services.ElementGrouping
                     new GroupedElement
                     {
                         GameObject = null,
-                        Label = "Open Play",
+                        Label = Models.Strings.GameQueueType("OpenPlay"),
                         Group = ElementGroup.PlayBladeTabs,
                         SubgroupType = ElementGroup.PlayBladeContent,
                         FolderName = "OpenPlay"
@@ -1477,7 +1477,7 @@ namespace AccessibleArena.Core.Services.ElementGrouping
                     new GroupedElement
                     {
                         GameObject = null,
-                        Label = "Brawl",
+                        Label = Models.Strings.GameQueueType("Brawl"),
                         Group = ElementGroup.PlayBladeTabs,
                         SubgroupType = ElementGroup.PlayBladeContent,
                         FolderName = "Brawl"

@@ -14,7 +14,7 @@ namespace AccessibleArena.Core.Services
         private void DiscoverUtilityElements()
         {
             // Payment info button
-            AddUtilityElement(_storeCache.Handles.PaymentInfoButton, "Change payment method");
+            AddUtilityElement(_storeCache.Handles.PaymentInfoButton, Strings.GameChangePaymentMethod, isPaymentSetup: true);
 
             // Redeem code input
             if (_storeCache.Handles.RedeemCodeInput != null)
@@ -29,7 +29,7 @@ namespace AccessibleArena.Core.Services
                         {
                             string redeemLabel = UITextExtractor.GetText(redeemMb.gameObject);
                             if (string.IsNullOrWhiteSpace(redeemLabel))
-                                redeemLabel = "Redeem code";
+                                redeemLabel = Strings.GameRedeemCode;
 
                             _tabs.Add(new TabInfo
                             {
@@ -46,7 +46,7 @@ namespace AccessibleArena.Core.Services
             }
 
             // Drop rates link
-            AddUtilityElement(_storeCache.Handles.DropRatesLink, "Drop rates");
+            AddUtilityElement(_storeCache.Handles.DropRatesLink, Strings.GameDropRates);
 
             // Pack progress meter (bonus pack progress info)
             AddPackProgressElement();
@@ -77,6 +77,12 @@ namespace AccessibleArena.Core.Services
 
                 if (string.IsNullOrEmpty(goal) && string.IsNullOrEmpty(title)) return;
 
+                // Text_Title can still hold the untranslated layout text, so take the game's own
+                // sentence for the packs that are left
+                var progress = System.Text.RegularExpressions.Regex.Match(goal ?? "", @"(\d+)\s*/\s*(\d+)");
+                if (progress.Success)
+                    title = Strings.GamePacksRemaining(int.Parse(progress.Groups[2].Value) - int.Parse(progress.Groups[1].Value)) ?? title;
+
                 // Format: "0/10: Kaufe 10 weitere..."
                 string text = !string.IsNullOrEmpty(goal) && !string.IsNullOrEmpty(title)
                     ? $"{goal}: {title}"
@@ -86,9 +92,10 @@ namespace AccessibleArena.Core.Services
                 {
                     TabComponent = null,
                     GameObject = go,
-                    DisplayName = $"Pack progress: {text}",
+                    DisplayName = $"{Strings.GamePackProgress}: {text}",
                     FieldIndex = -1,
-                    IsUtility = true
+                    IsUtility = true,
+                    IsInfoOnly = true
                 });
 
                 Log.Msg("Store", $"Found pack progress: {text}");
@@ -99,7 +106,7 @@ namespace AccessibleArena.Core.Services
             }
         }
 
-        private void AddUtilityElement(FieldInfo field, string fallbackName)
+        private void AddUtilityElement(FieldInfo field, string fallbackName, bool isPaymentSetup = false)
         {
             if (field == null || _controller == null) return;
 
@@ -108,7 +115,7 @@ namespace AccessibleArena.Core.Services
                 var obj = field.GetValue(_controller) as GameObject;
                 if (obj != null && obj.activeInHierarchy)
                 {
-                    // Read localized label from the element; fall back to English
+                    // Read localized label from the element; fall back to the game's text for it
                     string label = UITextExtractor.GetText(obj);
                     if (string.IsNullOrWhiteSpace(label))
                         label = fallbackName;
@@ -119,7 +126,8 @@ namespace AccessibleArena.Core.Services
                         GameObject = obj,
                         DisplayName = label,
                         FieldIndex = -1,
-                        IsUtility = true
+                        IsUtility = true,
+                        IsPaymentSetup = isPaymentSetup
                     });
                 }
             }
@@ -135,7 +143,7 @@ namespace AccessibleArena.Core.Services
             // Payment button: call OnButton_PaymentSetup() directly on controller
             // On Steam, OpenPaymentSetup() is a no-op (GeneralStoreManager doesn't override it).
             // Payment methods are managed through Steam itself, so announce that to the user.
-            if (tab.DisplayName == "Change payment method")
+            if (tab.IsPaymentSetup)
             {
                 if (SteamOverlayBlocker.IsSteam)
                 {
@@ -160,7 +168,7 @@ namespace AccessibleArena.Core.Services
             }
 
             // Pack progress: info-only, re-announce stored text
-            if (tab.DisplayName.StartsWith("Pack progress:"))
+            if (tab.IsInfoOnly)
             {
                 _announcer.AnnounceInterrupt(tab.DisplayName);
                 return;

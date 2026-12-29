@@ -299,6 +299,7 @@ namespace AccessibleArena.Core.Services
         public static bool IsValidCardName(string cardName)
         {
             return !string.IsNullOrEmpty(cardName) &&
+                   cardName != Models.Strings.NPE_UnknownCard &&
                    !cardName.Contains("Unknown") &&
                    !cardName.Contains("unknown") &&
                    cardName != "Card";

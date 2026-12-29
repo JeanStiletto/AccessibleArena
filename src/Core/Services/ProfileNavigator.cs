@@ -900,6 +900,19 @@ namespace AccessibleArena.Core.Services
         /// hides the whole button row), so activeInHierarchy is deliberately not required here —
         /// Open() works either way, and the category name stands in when the label can't be read.
         /// </summary>
+        private static string CosmeticTypeLabel(string cosmeticType)
+        {
+            switch (cosmeticType)
+            {
+                case "Avatar": return Strings.CosmeticsAvatar;
+                case "Sleeve": return Strings.CosmeticsSleeve;
+                case "Pet": return Strings.CosmeticsPet;
+                case "Emote": return Strings.CosmeticsEmote;
+                case "Title": return Strings.CosmeticsTitle;
+                default: return cosmeticType;
+            }
+        }
+
         private void AddCosmeticOpener(MonoBehaviour host, FieldInfo openerField, string cosmeticType)
         {
             if (openerField == null || host == null) return;
@@ -910,7 +923,7 @@ namespace AccessibleArena.Core.Services
 
                 string label = UITextExtractor.GetText(opener.gameObject);
                 if (string.IsNullOrEmpty(label))
-                    label = cosmeticType;
+                    label = CosmeticTypeLabel(cosmeticType);
 
                 _infoBlocks.Add(new InfoBlock
                 {
@@ -1744,7 +1757,7 @@ namespace AccessibleArena.Core.Services
 
             DiscoverSubPanelItems(panelGo);
 
-            string panelLabel = _subPanelType ?? "Items";
+            string panelLabel = CosmeticTypeLabel(_subPanelType);
             _announcer.AnnounceInterrupt(Strings.ProfileSubPanelOpened(panelLabel, _subPanelItems.Count));
 
             if (_subPanelItems.Count > 0)

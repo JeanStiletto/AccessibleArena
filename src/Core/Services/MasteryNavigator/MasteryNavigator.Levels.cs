@@ -371,7 +371,7 @@ namespace AccessibleArena.Core.Services
                 case 0: return Strings.MasteryFree;
                 case 1: return Strings.MasteryPremium;
                 case 2: return Strings.MasteryRenewal;
-                default: return $"Tier {t + 1}";
+                default: return Strings.RewardGeneric(t + 1);
             }
         }
 
@@ -704,7 +704,7 @@ namespace AccessibleArena.Core.Services
                             var masteryTitle = GetLocalizedText("MainNav/BattlePass/SetXMastery");
                             if (!string.IsNullOrEmpty(masteryTitle) && masteryTitle.Contains("{setName}"))
                                 return masteryTitle.Replace("{setName}", setName);
-                            return setName + " Mastery";
+                            return $"{setName} {Strings.GameMastery}";
                         }
                         return trackName;
                     }
@@ -712,7 +712,7 @@ namespace AccessibleArena.Core.Services
                 catch { /* Reflection may fail on different game versions */ }
             }
 
-            return "Mastery";
+            return Strings.GameMastery;
         }
 
         #endregion
@@ -1125,7 +1125,7 @@ namespace AccessibleArena.Core.Services
 
             // No in-screen back button found — navigate home as final fallback
             if (!NavigateToHome())
-                _announcer.AnnounceInterrupt("No back button found");
+                _announcer.AnnounceInterrupt(Strings.CannotActivate(Strings.NavigatingBack));
         }
 
         #endregion

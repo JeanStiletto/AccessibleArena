@@ -1746,10 +1746,10 @@ namespace AccessibleArena.Core.Services
         private static string GetNavigationLabel(string name)
         {
             if (ContainsIgnoreCase(name, "left") || ContainsIgnoreCase(name, "previous"))
-                return "Previous";
+                return Models.Strings.GamePrevious;
             if (ContainsIgnoreCase(name, "right") || ContainsIgnoreCase(name, "next"))
-                return "Next";
-            return "Navigate";
+                return Models.Strings.GameNext;
+            return Models.Strings.RoleNavigation;
         }
 
         // Generic element names that should check parent for better label
@@ -1854,7 +1854,7 @@ namespace AccessibleArena.Core.Services
 
         private static string CleanObjectName(string name)
         {
-            if (string.IsNullOrEmpty(name)) return "Unknown";
+            if (string.IsNullOrEmpty(name)) return Models.Strings.Unknown;
 
             // Special handling for color filter toggles: "CardFilterView Color_White" -> localized color
             if (name.StartsWith("CardFilterView Color_", System.StringComparison.OrdinalIgnoreCase))
@@ -1863,17 +1863,23 @@ namespace AccessibleArena.Core.Services
                 return ManaTextFormatter.ConvertManaColorToName(color);
             }
 
-            // Special handling for multicolor filter: "CardFilterView Multicolor" -> "Multicolor"
+            // Special handling for multicolor filter: "CardFilterView Multicolor" -> localized word
             if (name.StartsWith("CardFilterView ", System.StringComparison.OrdinalIgnoreCase))
             {
                 string filterType = name.Substring(15); // After "CardFilterView "
-                return filterType.Replace("_", " ");
+                return ManaTextFormatter.ConvertManaColorToName(filterType).Replace("_", " ");
+            }
+
+            // Collection toggle that shows the cards larger; the game gives it only an icon
+            if (EqualsIgnoreCase(name, "Toggle_Magnify"))
+            {
+                return Models.Strings.LargeCards;
             }
 
             // Special handling for clear search button
             if (EqualsIgnoreCase(name, "Clear Search Button"))
             {
-                return "Clear search";
+                return Models.Strings.ClearSearch;
             }
 
             name = name.Replace("(Clone)", "");
@@ -1980,7 +1986,7 @@ namespace AccessibleArena.Core.Services
             if (!string.IsNullOrEmpty(cleanName) && cleanName.Length > 1)
                 return cleanName;
 
-            return "Volume";  // Ultimate fallback for audio sliders
+            return Models.Strings.Volume;  // Ultimate fallback for audio sliders
         }
 
         private static int CalculateSliderPercent(Slider slider)

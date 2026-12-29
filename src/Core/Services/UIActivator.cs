@@ -136,7 +136,7 @@ namespace AccessibleArena.Core.Services
             {
                 tmpInput.ActivateInputField();
                 tmpInput.Select();
-                return new ActivationResult(true, "Editing", ActivationType.InputField);
+                return new ActivationResult(true, Models.Strings.EditingTextField, ActivationType.InputField);
             }
 
             // Try legacy InputField
@@ -145,7 +145,7 @@ namespace AccessibleArena.Core.Services
             {
                 inputField.ActivateInputField();
                 inputField.Select();
-                return new ActivationResult(true, "Editing", ActivationType.InputField);
+                return new ActivationResult(true, Models.Strings.EditingTextField, ActivationType.InputField);
             }
 
             // Try Toggle
@@ -167,7 +167,7 @@ namespace AccessibleArena.Core.Services
                     ((IPointerClickHandler)toggle).OnPointerClick(pointer);
 
                     bool newState = toggle.isOn;
-                    string state = newState ? "Checked" : "Unchecked";
+                    string state = newState ? Models.Strings.RoleChecked : Models.Strings.RoleUnchecked;
                     Log.Activation("UIActivator", $"Toggle state after click: {oldState} -> {newState} ({state})");
 
                     // Step 2: Trigger CustomButton to run game filtering logic
@@ -181,7 +181,7 @@ namespace AccessibleArena.Core.Services
                     // EventSystemPatch blocks Unity's Submit when we consume Enter/Space,
                     // so we always handle toggling directly here.
                     toggle.isOn = !toggle.isOn;
-                    string state = toggle.isOn ? "Checked" : "Unchecked";
+                    string state = toggle.isOn ? Models.Strings.RoleChecked : Models.Strings.RoleUnchecked;
                     Log.Activation("UIActivator", $"Toggled {element.name} to {state}");
                     return new ActivationResult(true, state, ActivationType.Toggle);
                 }
@@ -793,7 +793,7 @@ namespace AccessibleArena.Core.Services
                 {
                     Log.Activation("UIActivator", "Nav_Mail: Invoking NavBarController.MailboxButton_OnClick()");
                     method.Invoke(navBarController, null);
-                    result = new ActivationResult(true, "Mailbox opened", ActivationType.Button);
+                    result = new ActivationResult(true, Models.Strings.ActivatedBare, ActivationType.Button);
                     return true;
                 }
                 catch (System.Exception ex)
@@ -930,7 +930,7 @@ namespace AccessibleArena.Core.Services
                     {
                         Log.Activation("UIActivator", $"Invoking UpdatePoliciesPanel.OnAccept directly");
                         onAcceptMethod.Invoke(comp, null);
-                        result = new ActivationResult(true, "Accepted", ActivationType.PointerClick);
+                        result = new ActivationResult(true, Models.Strings.ActivatedBare, ActivationType.PointerClick);
                         return true;
                     }
                     catch (System.Exception ex)

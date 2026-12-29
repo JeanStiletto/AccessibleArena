@@ -34,7 +34,7 @@ namespace AccessibleArena.Core.Services
         private const string ToastTypeName = "Wizards.Mtga.Social.SocialUserNotification";
 
         public override string NavigatorId => "SocialToast";
-        public override string ScreenName => "Popup";
+        public override string ScreenName => Strings.Popup;
         public override int Priority => ToastPriority;
         protected override bool SupportsCardNavigation => false;
         protected override bool AcceptSpaceKey => false;
@@ -151,7 +151,7 @@ namespace AccessibleArena.Core.Services
         }
 
         protected override string GetActivationAnnouncement()
-            => $"Popup: {_text}. {_elements.Count} items. {GetElementAnnouncement(_currentIndex)}";
+            => $"{Strings.PopupEntry(_text, _elements.Count)} {GetElementAnnouncement(_currentIndex)}";
 
         protected override void ActivateCurrentElement()
         {

@@ -178,8 +178,8 @@ namespace AccessibleArena.Core.Services
                 if (mb.GetType().Name != "cTMP_Dropdown" && mb is not TMP_Dropdown) continue;
 
                 string path = GetPath(mb.transform);
-                string displayValue = GetDropdownDisplayValue(mb.gameObject) ?? "Unknown";
-                string label = $"Format: {displayValue}, dropdown";
+                string displayValue = GetDropdownDisplayValue(mb.gameObject) ?? Strings.Unknown;
+                string label = $"{Strings.SetCollectionFilterFormat}: {displayValue}, {Strings.RoleDropdown}";
 
                 FilterItem item = new FilterItem
                 {
@@ -318,16 +318,16 @@ namespace AccessibleArena.Core.Services
             // Try text extraction
             string text = UITextExtractor.GetButtonText(button, null);
             if (!string.IsNullOrEmpty(text))
-                return $"{text}, button";
+                return ButtonLabel(text);
 
             // Fallback to name
             string name = button.name;
             if (name.Contains("Reset"))
-                return "Reset, button";
+                return ButtonLabel(Strings.GameReset);
             if (name.Contains("Main") || name.Contains("OK") || name.Contains("Apply"))
-                return "OK, button";
+                return ButtonLabel(Strings.GameOK);
 
-            return "Button";
+            return Strings.RoleButton;
         }
 
         #endregion
@@ -348,7 +348,7 @@ namespace AccessibleArena.Core.Services
                 var item = row.Items[_currentItemIndex];
                 string state = "";
                 if (item.IsToggle && item.ToggleComponent != null)
-                    state = item.ToggleComponent.isOn ? ", on" : ", off";
+                    state = item.ToggleComponent.isOn ? $", {Strings.SettingOn}" : $", {Strings.SettingOff}";
                 string position = Strings.PositionOf(_currentItemIndex + 1, row.Items.Count);
                 withHint += $". {row.Name}. {item.Label}{state}";
                 if (position != "") withHint += $", {position}";
@@ -570,7 +570,7 @@ namespace AccessibleArena.Core.Services
             string state = "";
             if (item.IsToggle && item.ToggleComponent != null)
             {
-                state = item.ToggleComponent.isOn ? ", on" : ", off";
+                state = item.ToggleComponent.isOn ? $", {Strings.SettingOn}" : $", {Strings.SettingOff}";
             }
 
             string position = Strings.PositionOf(_currentItemIndex + 1, row.Items.Count);
@@ -602,7 +602,7 @@ namespace AccessibleArena.Core.Services
                 // Note: Game may asynchronously reset state if it requires at least one option selected
                 if (item.ToggleComponent != null)
                 {
-                    string state = item.ToggleComponent.isOn ? "on" : "off";
+                    string state = item.ToggleComponent.isOn ? Strings.SettingOn : Strings.SettingOff;
                     _announcer.Announce($"{item.Label}, {state}", AnnouncementPriority.Normal);
                 }
                 else
@@ -623,11 +623,11 @@ namespace AccessibleArena.Core.Services
                 UIActivator.Activate(item.GameObject);
 
                 // If it's the OK/Apply button, popup will close
-                if (item.Label.Contains("OK") || item.Label.Contains("Apply"))
+                if (item.Label.Contains(Strings.GameOK) || item.GameObject.name.Contains("OK") || item.GameObject.name.Contains("Apply"))
                 {
                     _announcer.Announce(Strings.ApplyingFilters, AnnouncementPriority.Normal);
                 }
-                else if (item.Label.Contains("Reset"))
+                else if (item.Label.Contains(Strings.GameReset) || item.GameObject.name.Contains("Reset"))
                 {
                     _announcer.Announce(Strings.FiltersReset, AnnouncementPriority.Normal);
                     // Rescan to update toggle states

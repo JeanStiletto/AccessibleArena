@@ -88,11 +88,11 @@ namespace AccessibleArena.Core.Services
 
             var tab = _tabs[index];
             if (tab.IsUtility)
-                return $"{tab.DisplayName}, button";
+                return ButtonLabel(tab.DisplayName);
 
             int tabCount = _tabs.Count(t => !t.IsUtility);
             bool isActive = IsTabActive(tab);
-            string activeIndicator = isActive ? ", active" : "";
+            string activeIndicator = isActive ? $", {Strings.Selected}" : "";
             return Strings.TabPositionOf(index + 1, tabCount,
                 $"{tab.DisplayName}{activeIndicator}");
         }

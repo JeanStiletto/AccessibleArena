@@ -93,8 +93,9 @@ namespace AccessibleArena.Core.Services
                 purchaseOptions.Insert(0, new PurchaseOption
                 {
                     ButtonObject = null,
-                    PriceText = "Details",
-                    CurrencyName = ""
+                    PriceText = Strings.DeckActionDetails,
+                    CurrencyName = "",
+                    IsDetails = true
                 });
             }
 
@@ -317,8 +318,8 @@ namespace AccessibleArena.Core.Services
         private string FormatPurchaseOption(PurchaseOption option)
         {
             // Synthetic Details option
-            if (option.ButtonObject == null && option.PriceText == "Details")
-                return "Details";
+            if (option.IsDetails)
+                return option.PriceText;
             return CurrencyLabels.FormatPrice(option.PriceText, option.CurrencyName) ?? option.PriceText;
         }
 
@@ -379,7 +380,7 @@ namespace AccessibleArena.Core.Services
             var option = item.PurchaseOptions[_currentPurchaseOptionIndex];
 
             // Synthetic Details option - open details view instead of purchasing
-            if (option.ButtonObject == null && option.PriceText == "Details")
+            if (option.IsDetails)
             {
                 OpenDetailsView(item);
                 return;

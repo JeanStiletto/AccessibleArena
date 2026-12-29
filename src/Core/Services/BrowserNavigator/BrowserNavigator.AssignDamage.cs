@@ -481,7 +481,7 @@ namespace AccessibleArena.Core.Services
         private void AnnounceAssignDamageCard(GameObject card)
         {
             var info = CardDetector.ExtractCardInfo(card);
-            string cardName = info.Name ?? "Unknown card";
+            string cardName = info.Name ?? Strings.NPE_UnknownCard;
 
             var parts = new List<string>();
             parts.Add(cardName);
@@ -535,7 +535,7 @@ namespace AccessibleArena.Core.Services
                 // Get _attacker (DuelScene_CDC)
                 var attackerField = layoutType.GetField("_attacker", ReflFlags);
                 object attacker = attackerField?.GetValue(layout);
-                string attackerName = "Attacker";
+                string attackerName = Strings.NPE_UnknownCard;
                 int power = (int)_totalDamage;
 
                 if (attacker != null)

@@ -183,7 +183,9 @@ namespace AccessibleArena.Core.Services
         protected virtual bool IsPopupExcluded(PanelInfo panel)
         {
             if (panel == null) return false;
-            return IsDecorativePanel(panel.Name);
+            // AdvancedFiltersNavigator takes this popup over; reading it here as well would list
+            // every filter as plain text first
+            return IsDecorativePanel(panel.Name) || panel.Name.Contains("AdvancedFiltersPopup");
         }
 
         /// <summary>Return the tutorial hint for this navigator (used by Ctrl+F1)</summary>
@@ -192,7 +194,7 @@ namespace AccessibleArena.Core.Services
         /// <summary>Build the initial screen announcement</summary>
         protected virtual string GetActivationAnnouncement()
         {
-            string countInfo = _elements.Count > 1 ? $" {_elements.Count} items." : "";
+            string countInfo = _elements.Count > 1 ? $" {Strings.ItemCount(_elements.Count)}." : "";
             string core = $"{ScreenName}.{countInfo}".TrimEnd();
             return Strings.WithHint(core, "NavigateHint");
         }
@@ -974,6 +976,10 @@ namespace AccessibleArena.Core.Services
             return $"{label}, {roleLabel}";
         }
 
+        /// <summary>Label of a button: its text plus the localized role.</summary>
+        public static string ButtonLabel(string label) =>
+            BuildLabel(label, Strings.RoleButton, UIElementClassifier.ElementRole.Button);
+
         /// <summary>
         /// Build the display label from a classification result.
         /// Subclasses may override this for custom label formatting.
@@ -1494,7 +1500,7 @@ namespace AccessibleArena.Core.Services
         }
 
         /// <summary>Add a button, auto-extracting label from text</summary>
-        protected void AddButton(GameObject buttonObj, string fallbackLabel = "Button")
+        protected void AddButton(GameObject buttonObj, string fallbackLabel = "")
         {
             if (buttonObj == null) return;
 

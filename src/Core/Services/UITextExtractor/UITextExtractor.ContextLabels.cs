@@ -568,11 +568,11 @@ namespace AccessibleArena.Core.Services
             {
                 case "openplay":
                 case "open play":
-                    return "Open Play";
+                    return Models.Strings.GameQueueType("OpenPlay");
                 case "ranked":
-                    return "Ranked";
+                    return Models.Strings.GameQueueType("Ranked");
                 case "brawl":
-                    return "Brawl";
+                    return Models.Strings.GameQueueType("Brawl");
                 default:
                     // Return the cleaned mode name with proper casing
                     return System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(mode.ToLowerInvariant());

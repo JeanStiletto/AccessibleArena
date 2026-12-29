@@ -478,11 +478,11 @@ namespace AccessibleArena.Core.Services
             {
                 uint instanceId = (uint)_spinnerCache.Handles.InstanceId.GetValue(spinner);
                 string name = CardStateProvider.ResolveInstanceIdToNameWithPT(instanceId);
-                return name ?? $"Card #{instanceId}";
+                return name ?? Strings.NPE_UnknownCard;
             }
             catch
             {
-                return "Unknown card";
+                return Strings.NPE_UnknownCard;
             }
         }
 

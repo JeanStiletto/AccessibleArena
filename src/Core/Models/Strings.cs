@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using AccessibleArena.Core.Services;
 
 namespace AccessibleArena.Core.Models
@@ -2052,6 +2054,114 @@ namespace AccessibleArena.Core.Models
         public static string ScreenDeckDetails => L.Get("ScreenDeckDetails");
         public static string ScreenCardViewer => L.Get("ScreenCardViewer");
         public static string CosmeticsAvatar => L.Get("CosmeticsAvatar");
+
+        // --- The game's own words, read from its localization so they match what is on screen ---
+
+        private static string Game(string locKey, string english) =>
+            Services.UITextExtractor.ResolveLocKey(locKey) ?? english;
+
+        public static string GameContinue => Game("MainNav/BoosterChamber/DismissCards", "Continue");
+        public static string GameSkipToEnd => Game("MainNav/BoosterChamber/SkipToEnd", "Skip to End");
+        public static string GameSkip => Game("DuelScene/EndMatch/PostMatchSurvey_Skip", "Skip");
+        public static string GameClaim => Game("MainNav/Landing/Claim", "Claim");
+        public static string GameMore => Game("MainNav/Shared/More", "More");
+        public static string GameOK => Game("MainNav/Popups/Modal/ModalOptions_OK", "OK");
+        public static string GameCancel => Game("MainNav/Shared/Cancel", "Cancel");
+        public static string GameReset => Game("MainNav/Popups/CollectionFilterPopup/CollectionFilterPopup_Reset_Text", "Reset");
+        public static string GameSettings => Game("DuelScene/EscapeMenu/Settings_Button_Text", "Settings");
+        public static string GameAdvancedFilters => Game("MainNav/Popups/CollectionFilterPopup/CollectionFilterPopup_Title", "Advanced Filters");
+        public static string GameNext => Game("Gatherings/Button/Next", "Next");
+        public static string GamePrevious => Game("Gatherings/Button/Previous", "Previous");
+        public static string GamePassword => Game("MainNav/Login/Password", "Password");
+        public static string GamePack => Game("MainNav/EventRewards/Booster_Pack_Generic", "Pack");
+        public static string GamePacks => Game("MainNav/NavBar/NavBar_Packs_Text", "Packs");
+        public static string GamePet => Game("MainNav/EventRewards/Pet", "Companion");
+        public static string GameMastery => Game("MainNav/BattlePass/Mastery", "Mastery");
+        public static string GameCreature => Game("Enum/CardType/CardType_Creature", "Creature");
+        public static string GameSparkRank => Game("Codex/WaysToPlay/Formats/Precons_SparkRank_Header", "Spark Rank");
+        public static string GameChangePaymentMethod => Game("MainNav/Store/ChangePaymentMethod", "Change payment method");
+        public static string GameRedeemCode => Game("MainNav/Store/Redeem_Code", "Redeem code");
+        public static string GameDropRates => Game("MainNav/Settings/DropRates", "Drop rates");
+        public static string GamePackProgress => Game("MainNav/PackProgressMeter/RewardTitle", "Golden Pack");
+        /// <summary>The sentence the game writes into the bonus pack meter.</summary>
+        public static string GamePacksRemaining(int remaining) =>
+            Services.UITextExtractor.ResolveLocKey("MainNav/PackProgressMeter/CallToAction", ("remaining", remaining.ToString()));
+        public static string GameDownload => Game("Boot/Bootscene_DownloadButton", "Download");
+        public static string GameRetry => Game("Boot/BootScene_Button_Retry", "Retry");
+        public static string GamePleaseWait => Game("Boot/BootScene_Loading", "Loading, please wait...");
+
+        /// <summary>"XP" as the game writes it: its only text for it carries a number.</summary>
+        public static string GameXP =>
+            Services.UITextExtractor.ResolveLocKey("MainNav/EventRewards/XP", ("number1", ""))?.Trim() ?? "XP";
+
+        public static string GameCardCount(int count) =>
+            Services.UITextExtractor.ResolveLocKey(
+                count == 1 ? "DuelScene/Browsers/Card_Text" : "DuelScene/Browsers/Cards_Text",
+                ("numCards", count.ToString()))
+            ?? (count == 1 ? "1 card" : $"{count} cards");
+
+        /// <summary>Name of a CardRarity enum value (Land, Common, Uncommon, Rare, MythicRare).</summary>
+        public static string GameRarity(string rarity)
+        {
+            if (rarity == "Land") return Game("Enum/TypeKind/TypeKind_Land", "Land");
+            return Game("MainNav/General/Rarity/" + rarity, rarity == "MythicRare" ? "Mythic Rare" : rarity);
+        }
+
+        /// <summary>Name of a RankingClassType enum value, with its tier when it has one.</summary>
+        public static string GameRank(string rankingClass, int tier = 0)
+        {
+            string name = Game("Rank/Rank_" + rankingClass, rankingClass);
+            if (tier <= 0) return name;
+            return Services.UITextExtractor.ResolveLocKey("Rank/Rank_Tier_Tooltip",
+                       ("rankDisplayName", name), ("playerTier", tier.ToString()))
+                   ?? $"{name} Tier {tier}";
+        }
+
+        /// <summary>Title of a Find Match queue type (Ranked, OpenPlay, Brawl) as on its tab.</summary>
+        public static string GameQueueType(string queueType)
+        {
+            switch (queueType)
+            {
+                case "Ranked": return Game("PlayBlade/FindMatch/PlayBlade_FindMatch_Title_Ranked", "Ranked");
+                case "OpenPlay": return Game("PlayBlade/FindMatch/PlayBlade_FindMatch_Title_UnRanked", "Play");
+                case "Brawl": return Game("PlayBlade/FindMatch/PlayBlade_FindMatch_Title_Brawl", "Brawl");
+                default: return queueType;
+            }
+        }
+
+        // --- Words the game has no text for ---
+
+        public static string Popup => L.Get("Popup");
+        public static string PopupEntry(string title, int count) =>
+            string.IsNullOrEmpty(title) ? $"{Popup}. {ItemCount(count)}." : $"{Popup}: {title}. {ItemCount(count)}.";
+        public static string Survey => L.Get("Survey");
+        public static string Unknown => L.Get("Unknown");
+        public static string ClearSearch => L.Get("ClearSearch");
+        public static string Volume => L.Get("Volume");
+        public static string LargeCards => L.Get("LargeCards");
+        public static string PageFirst => L.Get("PageFirst");
+        public static string PageLast => L.Get("PageLast");
+        public static string DeckCloned => L.Get("DeckCloned");
+        public static string DeckRenaming(string name) => L.Format("DeckRenaming_Format", name);
+        public static string DeckRenamed(string name) => L.Format("DeckRenamed_Format", name);
+        public static string DeckFavoriteAdded => L.Get("DeckFavoriteAdded");
+        public static string DeckFavoriteRemoved => L.Get("DeckFavoriteRemoved");
+        public static string FolderDecks(string folder, int count) => $"{folder}, {L.Plural(count, "FolderDecks")}";
+        public static string RewardDeckBox => L.Get("RewardDeckBox");
+        public static string RewardVoucher => L.Get("RewardVoucher");
+        public static string RewardEventToken => L.Get("RewardEventToken");
+        public static string RewardEventTicket => L.Get("RewardEventTicket");
+        public static string RewardMythicQualifier => L.Get("RewardMythicQualifier");
+        public static string RewardPrizeWallToken => L.Get("RewardPrizeWallToken");
+        public static string RewardCompleteSet => L.Get("RewardCompleteSet");
+
+        /// <summary>"A", "A and B", "A, B and C".</summary>
+        public static string ListAnd(IReadOnlyList<string> names)
+        {
+            if (names.Count == 1) return names[0];
+            string others = string.Join(", ", names.Take(names.Count - 1));
+            return L.Format("ListAnd_Format", others, names[names.Count - 1]);
+        }
         public static string CosmeticsSleeve => L.Get("CosmeticsSleeve");
         public static string CosmeticsPet => L.Get("CosmeticsPet");
         public static string CosmeticsEmote => L.Get("CosmeticsEmote");
