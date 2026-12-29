@@ -23,7 +23,6 @@ namespace AccessibleArena.Core.Services
             public FieldInfo EffectCost;
             public FieldInfo AutoTapActions;
             public FieldInfo Solutions;             // AutoTapActionsRequest.Solutions
-            public FieldInfo CanCancel;
         }
 
         private static readonly ReflectionCache<Handles> _cache = new ReflectionCache<Handles>(
@@ -41,12 +40,11 @@ namespace AccessibleArena.Core.Services
                 h.EffectCost = request.GetField("EffectCost", PublicInstance);
                 h.AutoTapActions = request.GetField("AutoTapActions", PublicInstance);
                 h.Solutions = h.AutoTapActions?.FieldType.GetField("Solutions", PublicInstance);
-                h.CanCancel = request.GetField("CanCancel", PublicInstance);
                 return h;
             },
             validator: h => h.AppliedState != null && h.Request != null && h.ManaRequirements != null
                 && h.PaymentSelection != null && h.EffectCost != null && h.AutoTapActions != null
-                && h.Solutions != null && h.CanCancel != null,
+                && h.Solutions != null,
             logTag: "ManaPaymentProbe",
             logSubject: "PayCostWorkflow");
 
@@ -54,9 +52,8 @@ namespace AccessibleArena.Core.Services
         /// True when <paramref name="workflow"/> is on screen, asks for mana only, and the game
         /// offers no automatic payment for it.
         /// </summary>
-        public static bool HasNoAutoPayment(object workflow, out bool canCancel)
+        public static bool HasNoAutoPayment(object workflow)
         {
-            canCancel = false;
             if (workflow == null || workflow.GetType().Name != "PayCostWorkflow") return false;
             if (!_cache.EnsureInitialized(workflow.GetType())) return false;
 
@@ -76,7 +73,6 @@ namespace AccessibleArena.Core.Services
                 if (autoTap != null && h.Solutions.GetValue(autoTap) is ICollection solutions && solutions.Count > 0)
                     return false;
 
-                canCancel = (bool)h.CanCancel.GetValue(request);
                 return true;
             }
             catch (Exception ex)

@@ -1160,7 +1160,7 @@
   "ChooseX_AtMin": "Достигнут минимум",
   "ChooseX_CannotSubmit": "Невозможно отправить текущее значение",
   "ChooseX_PageHint": "Page Up/Page Down: плюс или минус 5",
-  "NoAutoPayment": "Недостаточно маны для автоматической оплаты.",
+  "NoAutoPayment": "Недостаточно маны",
   "Popup": "Всплывающее окно",
   "Survey": "Опрос",
   "Unknown": "Неизвестно",

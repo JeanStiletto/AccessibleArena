@@ -1160,7 +1160,7 @@
   "ChooseX_AtMin": "已達最小值",
   "ChooseX_CannotSubmit": "無法提交目前值",
   "ChooseX_PageHint": "Page Up/Page Down：加減5",
-  "NoAutoPayment": "魔法力不足，無法自動支付。",
+  "NoAutoPayment": "魔法力不足",
   "Popup": "彈出視窗",
   "Survey": "問卷調查",
   "Unknown": "未知",

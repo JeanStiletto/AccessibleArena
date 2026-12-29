@@ -1160,7 +1160,7 @@
   "ChooseX_AtMin": "최소값 도달",
   "ChooseX_CannotSubmit": "현재 값을 제출할 수 없습니다",
   "ChooseX_PageHint": "Page Up/Page Down: 5씩 증감",
-  "NoAutoPayment": "자동 지불에 필요한 마나가 부족합니다.",
+  "NoAutoPayment": "마나가 부족합니다",
   "Popup": "팝업",
   "Survey": "설문조사",
   "Unknown": "알 수 없음",

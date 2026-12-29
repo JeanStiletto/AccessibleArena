@@ -1160,7 +1160,7 @@
   "ChooseX_AtMin": "Minimum atteint",
   "ChooseX_CannotSubmit": "Impossible d'envoyer la valeur actuelle",
   "ChooseX_PageHint": "Page précédente/Page suivante : plus ou moins 5",
-  "NoAutoPayment": "Pas assez de mana pour le paiement automatique.",
+  "NoAutoPayment": "Pas assez de mana",
   "Popup": "Fenêtre contextuelle",
   "Survey": "Sondage",
   "Unknown": "Inconnu",

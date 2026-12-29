@@ -60,6 +60,7 @@ namespace AccessibleArena.Core.Services
             public string Label;
             public GameObject GameObject;
             public OverviewEntryType Type;
+            public bool IsClaimableList; // SetTab entry that opens the ready-to-claim list
             // Achievement-specific (only for Type == Achievement)
             public bool IsClaimable;
             public bool IsFavorite;
@@ -79,6 +80,7 @@ namespace AccessibleArena.Core.Services
         {
             public string Label;
             public GameObject GameObject;
+            public object Data; // IClientAchievement
             public bool IsClaimable;
             public bool IsFavorite;
             public int ActionCount;
@@ -116,6 +118,12 @@ namespace AccessibleArena.Core.Services
         private string _selectedGroupName;
         private GameObject _selectedGroupObject;
 
+        // Ready-to-claim list: the Achievements level filled from the game's claimable data.
+        // A reward popup deactivates the navigator, so the list is resumed on reactivation.
+        private const string ReadyToClaimLocKey = "Achievements/UI/ReadyToClaimHeader";
+        private bool _inClaimableList;
+        private bool _resumeClaimableList;
+
         // Sub-action state (for achievement entries at Overview and Achievements levels)
         private int _actionSubIndex;
         private float _rescanTimer;
@@ -144,6 +152,7 @@ namespace AccessibleArena.Core.Services
             public PropertyInfo IsClaimable;
             public PropertyInfo IsFavorite;
             public MethodInfo SetFavorite;
+            public EventInfo OnRewardClaimed;
 
             // AchievementGroupDisplay
             public Type GroupDisplayType;
@@ -155,6 +164,7 @@ namespace AccessibleArena.Core.Services
             public PropertyInfo GroupCompletedCount;
             public PropertyInfo GroupTotalCount;
             public PropertyInfo GroupClaimableCount;
+            public PropertyInfo GroupAchievements;
 
             // AchievementSetItem
             public Type SetItemType;
@@ -169,6 +179,7 @@ namespace AccessibleArena.Core.Services
             public Type AchievementManagerType;
             public PropertyInfo FavoriteAchievements;
             public PropertyInfo UpNextAchievements;
+            public PropertyInfo ClaimableAchievementGroups;
         }
 
         private static readonly ReflectionCache<AchievementsHandles> _achievementsCache = new ReflectionCache<AchievementsHandles>(
@@ -196,6 +207,7 @@ namespace AccessibleArena.Core.Services
                     h.IsClaimable = achievementInterface.GetProperty("IsClaimable", PublicInstance);
                     h.IsFavorite = achievementInterface.GetProperty("IsFavorite", PublicInstance);
                     h.SetFavorite = achievementInterface.GetMethod("SetFavorite", PublicInstance);
+                    h.OnRewardClaimed = achievementInterface.GetEvent("OnRewardClaimed", PublicInstance);
                 }
 
                 h.GroupDisplayType = FindType("AchievementGroupDisplay");
@@ -210,6 +222,7 @@ namespace AccessibleArena.Core.Services
                     h.GroupCompletedCount = groupInterface.GetProperty("CompletedAchievementCount", PublicInstance);
                     h.GroupTotalCount = groupInterface.GetProperty("TotalAchievementCount", PublicInstance);
                     h.GroupClaimableCount = groupInterface.GetProperty("ClaimableAchievementCount", PublicInstance);
+                    h.GroupAchievements = groupInterface.GetProperty("Achievements", PublicInstance);
                 }
 
                 h.SetItemType = FindType("AchievementSetItem");
@@ -229,6 +242,7 @@ namespace AccessibleArena.Core.Services
                 {
                     h.FavoriteAchievements = h.AchievementManagerType.GetProperty("FavoriteAchievements", PublicInstance);
                     h.UpNextAchievements = h.AchievementManagerType.GetProperty("UpNextAchievements", PublicInstance);
+                    h.ClaimableAchievementGroups = h.AchievementManagerType.GetProperty("ClaimableAchievementGroups", PublicInstance);
                 }
 
                 return h;
@@ -255,6 +269,8 @@ namespace AccessibleArena.Core.Services
         {
             _currentScene = sceneName;
             base.OnSceneChanged(sceneName);
+            // After the base call, which may deactivate and thereby request a resume
+            _resumeClaimableList = false;
         }
 
         #endregion
@@ -334,7 +350,9 @@ namespace AccessibleArena.Core.Services
 
         private void DiscoverOverview()
         {
-            // Part 1: Set tabs (excluding Summary tab)
+            // Part 1: ready-to-claim list (only while there is something to claim), then the
+            // set tabs (excluding Summary tab)
+            DiscoverClaimableTab();
             DiscoverSetTabs();
 
             // Part 2: Summary achievements (tracked + up next) from IAchievementManager
@@ -343,24 +361,7 @@ namespace AccessibleArena.Core.Services
 
         private void DiscoverSummaryAchievements()
         {
-            var managerType = FindType("IAchievementManager");
-            if (managerType == null || _achievementsCache.Handles.AchievementManagerType == null) return;
-
-            object manager = null;
-            try
-            {
-                var pantryType = FindType("Pantry");
-                var getMethod = pantryType?.GetMethods(BindingFlags.Public | BindingFlags.Static)
-                    .FirstOrDefault(m => m.Name == "Get" && m.IsGenericMethodDefinition);
-                if (getMethod != null)
-                    manager = getMethod.MakeGenericMethod(_achievementsCache.Handles.AchievementManagerType).Invoke(null, null);
-            }
-            catch (Exception ex)
-            {
-                Log.Warn("{NavigatorId}", $"Pantry.Get<IAchievementManager> failed: {ex.InnerException?.Message ?? ex.Message}");
-                return;
-            }
-
+            var manager = GameServices.Get(_achievementsCache.Handles.AchievementManagerType);
             if (manager == null) return;
 
             AddSummarySection(Strings.AchievementSectionTracked, _achievementsCache.Handles.FavoriteAchievements, manager);
@@ -435,6 +436,50 @@ namespace AccessibleArena.Core.Services
                     Type = OverviewEntryType.SectionLabel
                 });
             }
+        }
+
+        private void DiscoverClaimableTab()
+        {
+            if (GetClaimableAchievements().Count == 0) return;
+
+            _overviewEntries.Add(new OverviewEntry
+            {
+                Label = UITextExtractor.ResolveLocKey(ReadyToClaimLocKey) ?? Strings.AchievementReadyToClaim,
+                GameObject = _controller.gameObject,
+                Type = OverviewEntryType.SetTab,
+                IsClaimableList = true
+            });
+        }
+
+        /// <summary>
+        /// Every achievement ready to claim, across all sets, in the game's own group order.
+        /// The source is the one the game's switched-off "Ready to Claim" section uses.
+        /// </summary>
+        private List<object> GetClaimableAchievements()
+        {
+            var result = new List<object>();
+            var h = _achievementsCache.Handles;
+            var manager = GameServices.Get(h.AchievementManagerType);
+            if (manager == null) return result;
+
+            if (!(h.ClaimableAchievementGroups?.GetValue(manager) is System.Collections.IEnumerable groups)) return result;
+            foreach (var group in groups)
+            {
+                if (!(h.GroupAchievements?.GetValue(group) is System.Collections.IEnumerable achievements)) continue;
+                foreach (var achievement in achievements)
+                {
+                    if (SafeGetBool(h.IsClaimable, achievement))
+                        result.Add(achievement);
+                }
+            }
+            return result;
+        }
+
+        private void DiscoverClaimableItems()
+        {
+            // Not tied to cards on screen, so no card actions here: Enter claims.
+            foreach (var achievement in GetClaimableAchievements())
+                _achievementItems.Add(BuildAchievementItem(achievement, null));
         }
 
         private void DiscoverSetTabs()
@@ -515,37 +560,45 @@ namespace AccessibleArena.Core.Services
                 var achievementData = _achievementsCache.Handles.AchievementData.GetValue(card);
                 if (achievementData == null) continue;
 
-                string title = StripRichText(SafeGetString(_achievementsCache.Handles.Title, achievementData) ?? Strings.Unknown);
-                string description = SafeGetString(_achievementsCache.Handles.Description, achievementData) ?? "";
-                int current = SafeGetInt(_achievementsCache.Handles.CurrentCount, achievementData);
-                int max = SafeGetInt(_achievementsCache.Handles.MaxCount, achievementData);
-                bool isCompleted = SafeGetBool(_achievementsCache.Handles.IsCompleted, achievementData);
-                bool isClaimed = SafeGetBool(_achievementsCache.Handles.IsClaimed, achievementData);
-                bool isClaimable = SafeGetBool(_achievementsCache.Handles.IsClaimable, achievementData);
-                bool isFavorite = SafeGetBool(_achievementsCache.Handles.IsFavorite, achievementData);
-
-                string status = isClaimed ? Strings.AchievementClaimed
-                              : isClaimable ? Strings.AchievementReadyToClaim
-                              : isCompleted ? Strings.AchievementCompleted
-                              : $"{current}/{max}";
-
-                string label = Strings.AchievementEntry(title, description, status, isFavorite);
-
-                int actionIdx = 0;
-                int claimIdx = isClaimable ? ++actionIdx : 0;
-                int trackIdx = ++actionIdx;
-
-                _achievementItems.Add(new AchievementItem
-                {
-                    Label = label,
-                    GameObject = card.gameObject,
-                    IsClaimable = isClaimable,
-                    IsFavorite = isFavorite,
-                    ActionCount = actionIdx,
-                    ClaimActionIndex = claimIdx,
-                    TrackActionIndex = trackIdx
-                });
+                _achievementItems.Add(BuildAchievementItem(achievementData, card.gameObject));
             }
+        }
+
+        /// <summary>Reads one achievement. Without a card on screen it gets no card actions.</summary>
+        private static AchievementItem BuildAchievementItem(object achievementData, GameObject cardObject)
+        {
+            var h = _achievementsCache.Handles;
+            string title = StripRichText(SafeGetString(h.Title, achievementData) ?? Strings.Unknown);
+            string description = SafeGetString(h.Description, achievementData) ?? "";
+            int current = SafeGetInt(h.CurrentCount, achievementData);
+            int max = SafeGetInt(h.MaxCount, achievementData);
+            bool isCompleted = SafeGetBool(h.IsCompleted, achievementData);
+            bool isClaimed = SafeGetBool(h.IsClaimed, achievementData);
+            bool isClaimable = SafeGetBool(h.IsClaimable, achievementData);
+            bool isFavorite = SafeGetBool(h.IsFavorite, achievementData);
+
+            string status = isClaimed ? Strings.AchievementClaimed
+                          : isClaimable ? Strings.AchievementReadyToClaim
+                          : isCompleted ? Strings.AchievementCompleted
+                          : $"{current}/{max}";
+
+            var item = new AchievementItem
+            {
+                Label = Strings.AchievementEntry(title, description, status, isFavorite),
+                GameObject = cardObject,
+                Data = achievementData,
+                IsClaimable = isClaimable,
+                IsFavorite = isFavorite
+            };
+
+            if (cardObject != null)
+            {
+                int actionIdx = 0;
+                item.ClaimActionIndex = isClaimable ? ++actionIdx : 0;
+                item.TrackActionIndex = ++actionIdx;
+                item.ActionCount = actionIdx;
+            }
+            return item;
         }
 
         private GameObject FindAchievementCardByTitle(string strippedTitle)
@@ -782,8 +835,11 @@ namespace AccessibleArena.Core.Services
                 if (_achievementIndex >= 0 && _achievementIndex < _achievementItems.Count)
                 {
                     var item = _achievementItems[_achievementIndex];
-                    ActivateAchievementAction(item.ClaimActionIndex, item.TrackActionIndex,
-                        item.Label, item.GameObject);
+                    if (_inClaimableList)
+                        ClaimAchievement(item.Data);
+                    else
+                        ActivateAchievementAction(item.ClaimActionIndex, item.TrackActionIndex,
+                            item.Label, item.GameObject);
                 }
                 return true;
             }
@@ -806,7 +862,8 @@ namespace AccessibleArena.Core.Services
 
             if (KeyInput.GetKeyDown(KeyCode.Backspace))
             {
-                ReturnToGroups();
+                if (_inClaimableList) ReturnToOverview();
+                else ReturnToGroups();
                 return true;
             }
 
@@ -880,6 +937,15 @@ namespace AccessibleArena.Core.Services
             var entry = _overviewEntries[_overviewIndex];
             if (entry.Type != OverviewEntryType.SetTab) return;
 
+            if (entry.IsClaimableList)
+            {
+                _selectedTabName = entry.Label;
+                _savedOverviewIndex = _overviewIndex;
+                if (OpenClaimableList())
+                    _announcer.AnnounceInterrupt(FormatClaimableListAnnouncement());
+                return;
+            }
+
             var setItem = entry.GameObject.GetComponent(_achievementsCache.Handles.SetItemType) as MonoBehaviour;
             if (setItem == null) return;
 
@@ -901,9 +967,14 @@ namespace AccessibleArena.Core.Services
                     Log.Warn("{NavigatorId}", $"SelectSet error: {ex.InnerException?.Message ?? ex.Message}");
                     return;
                 }
+
+                // SelectSet creates the new groups at once, but Unity removes the previous set's
+                // groups only at the end of the frame. Until then a scan finds both.
+                _pendingLevel = NavigationLevel.Groups;
+                ScheduleRescan(0.1f);
+                return;
             }
 
-            // Try immediate discovery — content may already be loaded
             _groupEntries.Clear();
             DiscoverGroups();
 
@@ -928,9 +999,10 @@ namespace AccessibleArena.Core.Services
             _selectedGroupObject = entry.GameObject;
             _savedGroupIndex = _groupIndex;
 
-            // Open foldout and wait for cards to appear
-            _pendingLevel = NavigationLevel.Achievements;
+            // Open foldout and wait for cards to appear. Input is blocked while a level is pending,
+            // so set it only once the foldout call has returned.
             ToggleFoldout(entry.GameObject);
+            _pendingLevel = NavigationLevel.Achievements;
             ScheduleRescan(0.8f);
         }
 
@@ -983,9 +1055,29 @@ namespace AccessibleArena.Core.Services
             _announcer.AnnounceInterrupt(msg);
         }
 
+        /// <summary>Fills the Achievements level with the ready-to-claim list. False when it is empty.</summary>
+        private bool OpenClaimableList()
+        {
+            _achievementItems.Clear();
+            DiscoverClaimableItems();
+            if (_achievementItems.Count == 0) return false;
+
+            _inClaimableList = true;
+            _navLevel = NavigationLevel.Achievements;
+            _achievementIndex = 0;
+            _actionSubIndex = 0;
+            return true;
+        }
+
+        private string FormatClaimableListAnnouncement() =>
+            Strings.AchievementsInGroup(_selectedTabName, _achievementItems.Count)
+            + " " + FormatAchievementAnnouncement(_achievementIndex);
+
         private void ReturnToOverview()
         {
             _navLevel = NavigationLevel.Overview;
+            _inClaimableList = false;
+            _achievementItems.Clear();
             _groupEntries.Clear();
 
             // Re-discover overview for fresh data
@@ -1063,6 +1155,40 @@ namespace AccessibleArena.Core.Services
             }
         }
 
+        /// <summary>
+        /// Claims through Achievement.ClaimAchievement(), the call behind the card's own Claim
+        /// button. The list is refreshed when the game reports the reward as claimed.
+        /// </summary>
+        private void ClaimAchievement(object achievement)
+        {
+            var claim = achievement.GetType().GetMethod("ClaimAchievement", PublicInstance);
+            var claimedEvent = _achievementsCache.Handles.OnRewardClaimed;
+            if (claim == null || claimedEvent == null)
+            {
+                Log.Warn("{NavigatorId}", "ClaimAchievement or OnRewardClaimed not found");
+                return;
+            }
+
+            Action onClaimed = null;
+            onClaimed = () =>
+            {
+                claimedEvent.RemoveEventHandler(achievement, onClaimed);
+                if (_isActive) ScheduleRescan(0.1f);
+            };
+
+            try
+            {
+                claimedEvent.AddEventHandler(achievement, onClaimed);
+                claim.Invoke(achievement, null);
+                _announcer.Announce(Strings.ActivatedBare);
+            }
+            catch (Exception ex)
+            {
+                claimedEvent.RemoveEventHandler(achievement, onClaimed);
+                Log.Warn("{NavigatorId}", $"ClaimAchievement error: {ex.InnerException?.Message ?? ex.Message}");
+            }
+        }
+
         private void ToggleTracking(GameObject cardObject)
         {
             if (_achievementsCache.Handles.AchievementCardType == null || _achievementsCache.Handles.AchievementData == null || _achievementsCache.Handles.SetFavorite == null) return;
@@ -1117,8 +1243,26 @@ namespace AccessibleArena.Core.Services
 
         public override string GetTutorialHint() => LocaleManager.Instance.Get("AchievementsHint");
 
+        protected override void OnActivated()
+        {
+            base.OnActivated();
+            if (!_resumeClaimableList) return;
+            _resumeClaimableList = false;
+
+            int claimableTab = _overviewEntries.FindIndex(e => e.IsClaimableList);
+            if (claimableTab < 0) return;
+            _selectedTabName = _overviewEntries[claimableTab].Label;
+            _overviewIndex = _savedOverviewIndex = claimableTab;
+
+            int resumeIndex = _achievementIndex;
+            if (OpenClaimableList())
+                _achievementIndex = Math.Min(resumeIndex, _achievementItems.Count - 1);
+        }
+
         protected override string GetActivationAnnouncement()
         {
+            if (_inClaimableList) return FormatClaimableListAnnouncement();
+
             int tabCount = _overviewEntries.Count(e => e.Type == OverviewEntryType.SetTab);
             string core = Strings.AchievementsActivation(tabCount);
             return Strings.WithHint(core, "AchievementsHint");
@@ -1274,7 +1418,19 @@ namespace AccessibleArena.Core.Services
                 case NavigationLevel.Achievements:
                     int savedAch = _achievementIndex;
                     _achievementItems.Clear();
-                    DiscoverAchievementsInGroup(_selectedGroupObject);
+                    if (_inClaimableList)
+                    {
+                        DiscoverClaimableItems();
+                        if (_achievementItems.Count == 0)
+                        {
+                            ReturnToOverview();
+                            break;
+                        }
+                    }
+                    else
+                    {
+                        DiscoverAchievementsInGroup(_selectedGroupObject);
+                    }
                     _achievementIndex = Math.Min(savedAch, Math.Max(0, _achievementItems.Count - 1));
                     if (_achievementIndex >= 0 && _achievementIndex < _achievementItems.Count)
                         AnnounceCurrentAchievement();
@@ -1284,6 +1440,8 @@ namespace AccessibleArena.Core.Services
 
         protected override void OnDeactivating()
         {
+            _resumeClaimableList = _inClaimableList;
+            _inClaimableList = false;
             _controller = null;
             _overviewEntries.Clear();
             _groupEntries.Clear();

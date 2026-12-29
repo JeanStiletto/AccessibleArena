@@ -1162,7 +1162,7 @@
   "ChooseX_AtMin": "Minimum reached",
   "ChooseX_CannotSubmit": "Cannot submit current value",
   "ChooseX_PageHint": "Page Up/Page Down: plus or minus 5",
-  "NoAutoPayment": "Not enough mana for automatic payment.",
+  "NoAutoPayment": "Not enough mana",
   "Popup": "Popup",
   "Survey": "Survey",
   "Unknown": "Unknown",

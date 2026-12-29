@@ -1628,16 +1628,13 @@ namespace AccessibleArena.Core.Services
             Log.Msg("HotHighlightNavigator", $"Added prompt buttons: '{primaryText}' and '{secondaryText}'");
         }
 
-        private const string CancelButtonLocKey = "DuelScene/ClientPrompt/ClientPrompt_Button_Cancel";
-
         /// <summary>
-        /// Announces a payment step the game offers no automatic payment for, once per step, with
-        /// the game's own prompt ("Pay ...") for the cost.
+        /// Announces a payment step the game offers no automatic payment for, once per step.
         /// </summary>
         private void MonitorManaPayment()
         {
             var workflow = CardPlayVerifier.GetCurrentInteraction();
-            if (!ManaPaymentProbe.HasNoAutoPayment(workflow, out bool canCancel))
+            if (!ManaPaymentProbe.HasNoAutoPayment(workflow))
             {
                 _unpaidWorkflow = null;
                 return;
@@ -1645,14 +1642,7 @@ namespace AccessibleArena.Core.Services
             if (ReferenceEquals(workflow, _unpaidWorkflow)) return;
             _unpaidWorkflow = workflow;
 
-            string message = Strings.NoAutoPayment;
-            string cost = GetPromptInstructionText();
-            if (!string.IsNullOrEmpty(cost))
-                message += $" {cost}";
-            if (canCancel)
-                message += $" {Strings.BackspaceAction(UITextExtractor.ResolveLocKey(CancelButtonLocKey))}";
-
-            _announcer.Announce(message, AnnouncementPriority.High);
+            _announcer.Announce(Strings.NoAutoPayment, AnnouncementPriority.High);
             _lastPromptAnnounceTime = UnityEngine.Time.time;
         }
 

@@ -1160,7 +1160,7 @@
   "ChooseX_AtMin": "最小値に達しました",
   "ChooseX_CannotSubmit": "現在の値を送信できません",
   "ChooseX_PageHint": "Page Up/Page Down: 5ずつ増減",
-  "NoAutoPayment": "自動支払いに必要なマナが足りません。",
+  "NoAutoPayment": "マナが足りません",
   "Popup": "ポップアップ",
   "Survey": "アンケート",
   "Unknown": "不明",

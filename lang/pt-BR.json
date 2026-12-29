@@ -1160,7 +1160,7 @@
   "ChooseX_AtMin": "Mínimo atingido",
   "ChooseX_CannotSubmit": "Não é possível enviar o valor atual",
   "ChooseX_PageHint": "Page Up/Page Down: mais ou menos 5",
-  "NoAutoPayment": "Mana insuficiente para o pagamento automático.",
+  "NoAutoPayment": "Mana insuficiente",
   "Popup": "Pop-up",
   "Survey": "Pesquisa",
   "Unknown": "Desconhecido",

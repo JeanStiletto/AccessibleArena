@@ -27,13 +27,15 @@ All notable changes to Accessible Arena.
 - In that window only Up/Down switch the zone; Left/Right go straight to the zone's cards.
 - In the same window, Shift+Tab now continues from the card you moved to with Left/Right, not from the button you were on before.
 - When you look at another zone while a card asks you to choose, Tab now returns to the option you were on instead of skipping to the next one.
-- When the game cannot pay a spell automatically, the mod now says so, reads the cost and says that Backspace cancels.
+- When the game cannot pay a spell automatically, the mod now says "Not enough mana".
 - When choosing X, "maximum" and "minimum" are now announced only at the real limits.
 - Choosing 0 for X now says that the game asks for a second confirmation.
 - Several mana symbols in a row are now read separately in prompts and on buttons.
 - Rarities, ranks, play modes, buttons, counts, store entries and many other words that were always read in English are now read in your language, with the game's own wording wherever it has one.
 - The card style picker, the deck details and the deck builder help are now translated in every language.
 - "Reset" and "OK" in the advanced filters and "Change payment method" in the store now work the same in every language.
+- The achievements screen has a new "Ready to Claim" tab that lists every claimable achievement; Enter claims it.
+- Opening an achievement group right after switching to another set no longer freezes the achievements screen.
 
 <h3>Details</h3>
 
@@ -104,7 +106,7 @@ All notable changes to Accessible Arena.
 
 **Duel - X spells and missing mana:**
 
-- The game lets you choose any X, even one you cannot pay, and shows no maximum. The problem only appears after the target: the button for automatic payment is missing and only Cancel is left. The mod said nothing there. It now reads "Not enough mana for automatic payment", the game's own text with the cost, and that Backspace cancels. This also covers other mana costs the game cannot pay automatically. Paying by hand can still work in rare cases.
+- The game lets you choose any X, even one you cannot pay, and shows no maximum. The problem only appears after the target: the button for automatic payment is missing and only Cancel is left. The mod said nothing there. It now says "Not enough mana"; Backspace cancels the spell. This also covers other mana costs the game cannot pay automatically. Paying by hand can still work in rare cases.
 - In the X window the mod waited for the game's arrows to be disabled, but they stay enabled at the limits. So "Maximum reached" was missing at the maximum, and Page Up could say it at 0 when the range was small. The limits now come from the game's own values.
 - Enter on a number the game does not allow said "Confirmed". It now says that the value cannot be submitted. For 0 the game can ask again; the mod now says so instead of "Confirmed".
 - The Page Up/Page Down hint was always English.
@@ -118,6 +120,14 @@ All notable changes to Accessible Arena.
 - The filter bar of the collection read internal names for controls that only show an icon: "advanced filters icon" is now "Advanced Filters", "Toggle Magnify" is "Large cards", and the multicolor filter is translated.
 - Opening the advanced filters no longer starts with "Popup" and a count of over 100 entries before the filters themselves are read.
 - Some code recognised a button by its English text. In other languages, the advanced filters did not announce a reset and did not refresh, "Change payment method" took a different path than in English, without the explanation Steam players should hear, and Enter on the bonus pack progress was handled like a button. This no longer depends on the language.
+
+**Achievements - "Ready to Claim" tab:**
+
+- Claiming finished achievements meant going through every set and group. The first tab now lists all claimable achievements from all sets, read the same way as in a group. Enter claims the focused one, Backspace returns to the tabs. The tab is only there while something can be claimed. The game contains such a section too, but has it switched off; the title and the list come from the game.
+
+**Achievements - freeze when opening a group:**
+
+- The game builds the groups of a newly chosen set at once, but removes the previous set's groups only at the end of the frame. The mod read the list in between, so it also listed groups of the previous set. Opening one of those failed and left the screen without any reaction to keys. The mod now reads the list after the old groups are gone.
 
 ## v1.7.1
 
