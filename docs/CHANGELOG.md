@@ -2,6 +2,47 @@
 
 All notable changes to Accessible Arena.
 
+## v1.7.2
+
+<h3>Overview</h3>
+
+- The daily deal shown in the store's Featured tab now says which tab it switches to.
+- When the game switches to another store tab by itself, the mod now follows and reads the new tab.
+- After a purchase, the store list is now up to date without reopening the tab.
+- Cards with Station now read every level with its counter number, power/toughness and effects, and on the battlefield whether it is not active yet.
+- "Free" is now only read for cards you can currently cast for no mana although they normally cost some.
+- Creatures in drafts and opened boosters now read their power/toughness.
+- Variable power/toughness is now read as printed, for example "*/*".
+- Planeswalker abilities that cost X loyalty now read their cost.
+
+<h3>Details</h3>
+
+**Store - tab switches made by the game:**
+
+- The Featured tab shows one of the day's deals, for example "550 Gold, 90 % off", whose only button opens the Daily Deals tab. The entry now ends with "switches to ... tab", using the game's own tab name. The Prize Wall entry works the same way.
+- After Enter on it the game changed the tab, but the mod kept reading the Featured list. The old entries pointed at tiles that were gone or already held another offer, so Details did nothing. The same happened when the game sent a player without enough gems to the Gems tab. The mod now loads the new tab like one chosen in the tab list, and lands on the same offer when it is listed there.
+
+**Store - list after a purchase:**
+
+- The game rebuilds the current tab after a purchase or another inventory change, and removes offers that are sold out. The mod kept its old list until the tab was opened again. It now reloads the list whenever the game rebuilds it and stays on the same offer. It only speaks when the current entry has changed, for example because it was sold out.
+
+**Cards - Station levels:**
+
+- Spacecraft and Planets show one stripe per Station level: the number of charge counters, the power/toughness if the card becomes a creature there, and the abilities gained. The mod read only the bare abilities, as if they always applied, and on the battlefield it left out those not reached yet. The size of a ship was not readable anywhere before it became a creature. The card text now reads, for example, "Station. From 2 counters: ... From 8 counters, 6/7: Flying, Vigilance, Haste, ...".
+- On the battlefield, levels the game shows dimmed are read with "not active".
+
+**Cards - "Free" mana cost:**
+
+- Lands in drafts and opened boosters still read "Free", because the check that skips lands looked for a card type field that printed card data does not have. Tokens, transformed backs and abilities on the stack read it too, since they have no mana cost either. Cards without a mana cost now read none.
+- Cards with a printed cost of 0, for example Ornithopter, read "0" like the card shows. "Free" stays for cards the game currently lets you cast for no mana, for example through a cost reduction or a flashback without mana.
+
+**Cards - power/toughness:**
+
+- In drafts and opened boosters creatures had no power/toughness entry. The mod looked for the card types under a name that printed card data does not use, so it never recognised a creature there.
+- Variable values such as "*/*" or "1+*" were read as 0 where the game has no current value for the card. They are now read as printed. During a duel the actual values are read as before.
+- The same fix makes planeswalker abilities with a loyalty cost of X read "Minus X". Their cost was left out before.
+- Linked tokens and other card faces in the I menu use the same card data, so they can now show power/toughness too.
+
 ## v1.7.1
 
 <h3>Overview</h3>
