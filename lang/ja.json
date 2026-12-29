@@ -1132,6 +1132,8 @@
   "CodexLink_Format": "リンク：{0}",
   "CodexCreditsJumpHint_Format": "Enterで{0}へ移動",
   "Duel_NoCounters": "カウンターなし",
+  "StationLevel_Format": "カウンター{0}個以上",
+  "StationLevelInactive": "無効",
   "Duel_NothingResolving": "スタックには何もない",
   "Duel_CounterEntry_Format": "{1}カウンター{0}個",
   "Duel_CounterEntryPlural_Format": "{1}カウンター{0}個",

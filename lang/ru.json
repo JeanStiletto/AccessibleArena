@@ -1132,6 +1132,8 @@
   "CodexLink_Format": "Ссылка: {0}",
   "CodexCreditsJumpHint_Format": "Enter переходит к {0}",
   "Duel_NoCounters": "Нет жетонов",
+  "StationLevel_Format": "От {0} жетонов",
+  "StationLevelInactive": "не активно",
   "Duel_NothingResolving": "Ничего в стеке",
   "Duel_CounterEntry_Format": "{0} жетон {1}",
   "Duel_CounterEntryPlural_Format": "{0} жетонов {1}",

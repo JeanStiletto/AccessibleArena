@@ -1132,6 +1132,8 @@
   "CodexLink_Format": "Link: {0}",
   "CodexCreditsJumpHint_Format": "Enter pula para {0}",
   "Duel_NoCounters": "Sem marcadores",
+  "StationLevel_Format": "A partir de {0} marcadores",
+  "StationLevelInactive": "inativo",
   "Duel_NothingResolving": "Nada na pilha",
   "Duel_CounterEntry_Format": "{0} marcador de {1}",
   "Duel_CounterEntryPlural_Format": "{0} marcadores de {1}",

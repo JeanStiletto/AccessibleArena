@@ -1132,6 +1132,8 @@
   "CodexLink_Format": "連結：{0}",
   "CodexCreditsJumpHint_Format": "按 Enter 跳至{0}",
   "Duel_NoCounters": "沒有指示物",
+  "StationLevel_Format": "{0}個或更多指示物",
+  "StationLevelInactive": "未生效",
   "Duel_NothingResolving": "堆疊上沒有任何東西",
   "Duel_CounterEntry_Format": "{0}個{1}指示物",
   "Duel_CounterEntryPlural_Format": "{0}個{1}指示物",

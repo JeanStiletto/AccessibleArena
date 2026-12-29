@@ -1132,6 +1132,8 @@
   "CodexLink_Format": "Link: {0}",
   "CodexCreditsJumpHint_Format": "Eingabe springt zu {0}",
   "Duel_NoCounters": "Keine Marken",
+  "StationLevel_Format": "Ab {0} Marken",
+  "StationLevelInactive": "nicht aktiv",
   "Duel_NothingResolving": "Nichts auf dem Stapel",
   "Duel_CounterEntry_Format": "{0} {1}-Marke",
   "Duel_CounterEntryPlural_Format": "{0} {1}-Marken",

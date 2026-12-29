@@ -1132,6 +1132,8 @@
   "CodexLink_Format": "Link: {0}",
   "CodexCreditsJumpHint_Format": "Enter przechodzi do {0}",
   "Duel_NoCounters": "Brak liczników",
+  "StationLevel_Format": "Od {0} liczników",
+  "StationLevelInactive": "nieaktywne",
   "Duel_NothingResolving": "Nic na stosie",
   "Duel_CounterEntry_Format": "{0} licznik {1}",
   "Duel_CounterEntryPlural_Format": "{0} liczników {1}",

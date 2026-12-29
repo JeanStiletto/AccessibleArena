@@ -32,6 +32,7 @@
         UITextExtractor.cs       - Text extraction (GetText, GetButtonText, CleanText)
         CardDetector.cs          - Card detection + card info extraction
         CardModelProvider.cs     - Core card data: component access, name lookup, mana parsing, card info extraction
+        StationTextFormatter.cs  - Rules text of Station cards: one line per level with charge number, P/T, effects, active state
         CardTextProvider.cs      - Ability text, flavor text, artist names, localized text lookups
         CardStateProvider.cs     - Attachments, combat state, targeting, counters, card categorization
         DeckCardProvider.cs      - Deck list cards, sideboard cards, read-only deck cards

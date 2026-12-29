@@ -1726,6 +1726,7 @@ namespace AccessibleArena.Core.Services
                 if (abilities is IEnumerable abilityEnum)
                 {
                     var rulesLines = new List<string>();
+                    var abilityLines = new List<(uint id, string text)>();
                     foreach (var ability in abilityEnum)
                     {
                         if (ability == null) continue;
@@ -1750,6 +1751,7 @@ namespace AccessibleArena.Core.Services
                             if (loyaltyPrefix != null)
                                 textValue = loyaltyPrefix + textValue;
                             rulesLines.Add(textValue);
+                            abilityLines.Add((abilityId, textValue));
                         }
                     }
 
@@ -1758,7 +1760,13 @@ namespace AccessibleArena.Core.Services
                         ManaTextFormatter.MergeClassLevelLines(rulesLines);
                         var parsedLines = rulesLines.Select(line => ManaTextFormatter.ParseManaSymbolsInText(line)).ToList();
                         info.RulesLines = parsedLines;
-                        info.RulesText = string.Join(" ", parsedLines);
+
+                        var textLines = StationTextFormatter.Format(abilityLines,
+                            GetModelPropertyValue(dataObj, objType, "IntrinsicAbilities") as IEnumerable,
+                            CardStateProvider.GetModelZoneTypeName(dataObj) == "Battlefield",
+                            (granted, id) => CardTextProvider.GetAbilityText(granted, granted.GetType(), cardGrpId, id, abilityIds, cardTitleId));
+                        ManaTextFormatter.MergeClassLevelLines(textLines);
+                        info.RulesText = string.Join(" ", textLines.Select(line => ManaTextFormatter.ParseManaSymbolsInText(line)));
                     }
 
                     // Cache ability â†’ parent card mapping for ability CDC lookups
@@ -2237,6 +2245,7 @@ namespace AccessibleArena.Core.Services
                     if (abilities != null)
                     {
                         var rulesTexts = new List<string>();
+                        var abilityLines = new List<(uint id, string text)>();
                         foreach (var ability in abilities)
                         {
                             if (ability == null) continue;
@@ -2255,6 +2264,7 @@ namespace AccessibleArena.Core.Services
                                     if (loyaltyPrefix != null)
                                         abilityText = loyaltyPrefix + abilityText;
                                     rulesTexts.Add(abilityText);
+                                    abilityLines.Add((abilityId, abilityText));
                                 }
                             }
                         }
@@ -2264,7 +2274,12 @@ namespace AccessibleArena.Core.Services
                             ManaTextFormatter.MergeClassLevelLines(rulesTexts);
                             var parsedLines = rulesTexts.Select(line => ManaTextFormatter.ParseManaSymbolsInText(line)).ToList();
                             info.RulesLines = parsedLines;
-                            info.RulesText = string.Join(" ", parsedLines);
+
+                            // Printed card data: the ability list itself carries the level definitions
+                            var textLines = StationTextFormatter.Format(abilityLines, abilities, onBattlefield: false,
+                                (granted, id) => CardTextProvider.GetAbilityTextFromProvider(grpId, id, null, 0));
+                            ManaTextFormatter.MergeClassLevelLines(textLines);
+                            info.RulesText = string.Join(" ", textLines.Select(line => ManaTextFormatter.ParseManaSymbolsInText(line)));
                         }
                     }
                 }

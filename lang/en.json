@@ -1134,6 +1134,8 @@
   "CodexLink_Format": "Link: {0}",
   "CodexCreditsJumpHint_Format": "Enter jumps to {0}",
   "Duel_NoCounters": "No counters",
+  "StationLevel_Format": "From {0} counters",
+  "StationLevelInactive": "not active",
   "Duel_NothingResolving": "Nothing on the stack",
   "Duel_CounterEntry_Format": "{0} {1} counter",
   "Duel_CounterEntryPlural_Format": "{0} {1} counters",

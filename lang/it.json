@@ -1132,6 +1132,8 @@
   "CodexLink_Format": "Link: {0}",
   "CodexCreditsJumpHint_Format": "Invio passa a {0}",
   "Duel_NoCounters": "Nessun segnalino",
+  "StationLevel_Format": "Da {0} segnalini",
+  "StationLevelInactive": "non attivo",
   "Duel_NothingResolving": "Niente sulla pila",
   "Duel_CounterEntry_Format": "{0} segnalino {1}",
   "Duel_CounterEntryPlural_Format": "{0} segnalini {1}",
