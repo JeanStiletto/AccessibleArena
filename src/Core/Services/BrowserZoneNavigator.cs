@@ -356,7 +356,7 @@ namespace AccessibleArena.Core.Services
         /// <summary>
         /// Announces the current card in zone navigation.
         /// </summary>
-        private void AnnounceCurrentCard()
+        public void AnnounceCurrentCard()
         {
             var currentList = GetCurrentZoneCards();
             if (_cardIndex < 0 || _cardIndex >= currentList.Count) return;

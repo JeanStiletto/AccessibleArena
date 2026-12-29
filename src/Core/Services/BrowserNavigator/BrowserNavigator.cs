@@ -562,7 +562,11 @@ namespace AccessibleArena.Core.Services
                 bool shift = KeyInput.GetKey(KeyCode.LeftShift) || KeyInput.GetKey(KeyCode.RightShift);
 
                 // Reclaim Browser zone ownership (user may have navigated to graveyard/battlefield)
+                bool returning = _duelZoneNavigator != null && _duelZoneNavigator.CurrentZone != ZoneType.Browser;
                 _duelZoneNavigator?.SetCurrentZone(ZoneType.Browser, "BrowserNavigator");
+
+                // Coming back only reads the item the user left; the next Tab moves on
+                if (returning && AnnounceCurrentItem()) return true;
 
                 // OrderCards: Tab also uses clamped navigation (same as Left/Right)
                 if (_isOrderCards && _browserCards.Count > 0)
@@ -1484,6 +1488,29 @@ namespace AccessibleArena.Core.Services
                 _currentButtonIndex = 0;
                 AnnounceCurrentButton();
             }
+        }
+
+        /// <summary>
+        /// Announces the item Enter would act on (same order as the Enter handling).
+        /// Returns false when nothing is focused.
+        /// </summary>
+        private bool AnnounceCurrentItem()
+        {
+            bool onCard = _currentCardIndex >= 0 && _currentCardIndex < _browserCards.Count;
+            bool onButton = _currentButtonIndex >= 0 && _currentButtonIndex < _browserButtons.Count;
+
+            if (_isOrderCards) ClearEventSystemSelection();
+
+            if (_browserInfo.IsZoneBased && _zoneNavigator.CurrentCard != null)
+                _zoneNavigator.AnnounceCurrentCard();
+            else if (onButton && (_isSelectGroup || _isMutate || !onCard))
+                AnnounceCurrentButton();
+            else if (onCard)
+                AnnounceCurrentCard();
+            else
+                return false;
+
+            return true;
         }
 
         /// <summary>

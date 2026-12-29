@@ -26,6 +26,7 @@ All notable changes to Accessible Arena.
 - The card count of the zone is now read in your language.
 - In that window only Up/Down switch the zone; Left/Right go straight to the zone's cards.
 - In the same window, Shift+Tab now continues from the card you moved to with Left/Right, not from the button you were on before.
+- When you look at another zone while a card asks you to choose, Tab now returns to the option you were on instead of skipping to the next one.
 
 <h3>Details</h3>
 
@@ -89,6 +90,10 @@ All notable changes to Accessible Arena.
 - The number of cards was always read in English ("2 cards"). It now uses your language and comes before the position: "Zone: Your graveyard, 2 cards, 1 of 2".
 - Left/Right on the zone line switched the zone like Up/Down, while on a card they moved between cards. They now always mean cards: from the zone line, Right goes to the first card of the zone and Left to the last.
 - After moving from a button back to a card with Left/Right, the mod still remembered the button, so Shift+Tab continued from there. It now continues from the card.
+
+**Duel - returning to a choice:**
+
+- While a card offers a choice, for example the two modes of Abrade, you can look at the battlefield or another zone and come back with Tab. That Tab also moved one option further, so the option you had left was skipped. The first Tab now only returns and reads that option. After that, Tab and Left/Right move through the options as before.
 
 ## v1.7.1
 
