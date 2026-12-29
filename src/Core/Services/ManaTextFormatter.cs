@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 using AccessibleArena.Core.Models;
 using static AccessibleArena.Core.Utils.ReflectionUtils;
@@ -198,11 +199,10 @@ namespace AccessibleArena.Core.Services
             // Hybrid/Phyrexian symbols are kept as individual entries (can't be meaningfully grouped)
             var complexSymbols = new List<string>();
             int genericCount = 0;
-            bool sawAny = false;
+            bool sawGeneric = false;
 
             foreach (var mq in manaQuantities)
             {
-                sawAny = true;
                 if (mq == null) continue;
 
                 var mqType = mq.GetType();
@@ -242,6 +242,7 @@ namespace AccessibleArena.Core.Services
                     if (isGeneric)
                     {
                         genericCount += count;
+                        sawGeneric = true;
                     }
                     else if (isHybrid || isPhyrexian)
                     {
@@ -306,11 +307,31 @@ namespace AccessibleArena.Core.Services
 
             if (parts.Count > 0) return string.Join(", ", parts);
 
-            // Empty input → genuinely free (cost discounted to 0, Suspend/Cascade exile cast,
-            // printed-0 artifacts like Memnite). Non-empty input that parsed to nothing falls
-            // through to null so the caller can try a different cost source.
-            return sawAny ? null : Strings.ManaFree;
+            // A printed {0} (Ornithopter) is an entry of zero generic mana. An empty list means the
+            // card has no mana cost at all (lands, tokens, transformed backs): nothing to announce.
+            return sawGeneric ? ZeroManaCost : null;
         }
+
+        private const string ZeroManaCost = "0";
+
+        /// <summary>
+        /// The cost to announce for a card. "Free" only when the game currently lets the player
+        /// cast it for no mana although its printed cost is not zero.
+        /// </summary>
+        /// <param name="liveCost">Cost of the available cast action, null when there is none.</param>
+        /// <param name="printedCost">The cost printed on the card.</param>
+        internal static string FormatCastingCost(IEnumerable liveCost, IEnumerable printedCost)
+        {
+            string printed = printedCost != null ? ParseManaQuantityArray(printedCost) : null;
+            if (liveCost == null) return printed;
+
+            string live = liveCost.Cast<object>().Any() ? ParseManaQuantityArray(liveCost) : ZeroManaCost;
+            return IsReducedToFree(live, printed) ? Strings.ManaFree : live;
+        }
+
+        /// <summary>True when a card that normally costs something is castable for no mana.</summary>
+        internal static bool IsReducedToFree(string live, string printed) =>
+            live == ZeroManaCost && printed != ZeroManaCost;
 
         /// <summary>
         /// Converts a mana color enum name to a readable name.

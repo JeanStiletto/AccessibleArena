@@ -1457,18 +1457,11 @@ namespace AccessibleArena.Core.Services
                 // the per-card Actions list carries an Action whose ManaCost reflects the current
                 // discounted requirement. Fall back to PrintedCastingCost / CastingCost when no cast
                 // action is available (battlefield, deck builder, collection — no live instance).
-                IEnumerable castingCost = TryGetLiveCastActionManaCost(dataObj, objType);
-                if (castingCost == null)
-                {
-                    var printedVal = GetModelPropertyValue(dataObj, objType, "PrintedCastingCost")
-                                     ?? GetModelPropertyValue(dataObj, objType, "CastingCost");
-                    castingCost = printedVal as IEnumerable;
-                    if (printedVal is string) castingCost = null;
-                }
-                if (castingCost != null)
-                {
-                    info.ManaCost = ManaTextFormatter.ParseManaQuantityArray(castingCost);
-                }
+                var printedVal = GetModelPropertyValue(dataObj, objType, "PrintedCastingCost")
+                                 ?? GetModelPropertyValue(dataObj, objType, "CastingCost");
+                info.ManaCost = ManaTextFormatter.FormatCastingCost(
+                    TryGetLiveCastActionManaCost(dataObj, objType),
+                    printedVal is string ? null : printedVal as IEnumerable);
                 if (string.IsNullOrEmpty(info.ManaCost))
                 {
                     var manaCostProp = objType.GetProperty("ManaCost") ?? objType.GetProperty("CastingCostText");
@@ -1483,7 +1476,6 @@ namespace AccessibleArena.Core.Services
                 // Type Line - try structured Supertypes + CardTypes + Subtypes first
                 var typeLineParts = new List<string>();
                 bool hasStructuredTypes = false;
-                bool isLandCard = false;
 
                 var supertypes = GetModelPropertyValue(dataObj, objType, "Supertypes");
                 if (supertypes is IEnumerable superEnum)
@@ -1514,18 +1506,10 @@ namespace AccessibleArena.Core.Services
                             {
                                 typeLineParts.Add(c);
                                 hasStructuredTypes = true;
-                                if (c == "Land") isLandCard = true;
                             }
                         }
                     }
                 }
-
-                // Lands have no casting cost, so the empty-cost path renders them as "Free" —
-                // useless noise that adds an Arrow Down press before the player reaches the
-                // type / rules text. Memnite-style printed-0 spells still announce "Free"
-                // because they CAN be cast.
-                if (isLandCard && info.ManaCost == Strings.ManaFree)
-                    info.ManaCost = null;
 
                 var subtypeList = new List<string>();
                 var subtypes = GetModelPropertyValue(dataObj, objType, "Subtypes");
@@ -2166,7 +2150,6 @@ namespace AccessibleArena.Core.Services
                 bool isCreatureCard = false;
                 bool isPlaneswalkerCard = false;
                 bool isVehicleCard = false;
-                bool isLandCard = false;
                 var cardTypesEnum = cardType.GetProperty("CardTypes")?.GetValue(cardData) as IEnumerable;
                 if (cardTypesEnum != null)
                 {
@@ -2176,16 +2159,9 @@ namespace AccessibleArena.Core.Services
                         string ctStr = ct.ToString();
                         if (ctStr.Contains("Creature")) isCreatureCard = true;
                         if (ctStr.Contains("Planeswalker")) isPlaneswalkerCard = true;
-                        if (ctStr == "Land") isLandCard = true;
                     }
                 }
 
-                // Suppress the "Free" mana-cost block on lands — same reasoning as the
-                // duel/model extraction path. Lands have no casting cost so they always
-                // parse as Free, which is just noise before the Arrow Down navigation
-                // reaches the actually relevant info.
-                if (isLandCard && info.ManaCost == Strings.ManaFree)
-                    info.ManaCost = null;
                 var subtypesEnum = cardType.GetProperty("Subtypes")?.GetValue(cardData) as IEnumerable;
                 if (subtypesEnum != null)
                 {
