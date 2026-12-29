@@ -67,6 +67,8 @@ namespace AccessibleArena.Core.Services
         public const string BrowserTypeYesNo = "YesNo";
         public const string BrowserTypeSelectCards = "SelectCards";
         public const string BrowserTypeSelectCardsMultiZone = "SelectCardsMultiZone";
+        /// <summary>Opened by the game when an attachment is clicked that is not the only one on its card.</summary>
+        public const string BrowserTypeAttachments = "AttachmentAndExileStack";
 
         // Button name patterns for detection
         public static readonly string[] ButtonPatterns = { "Button", "Accept", "Confirm", "Cancel", "Done", "Keep", "Submit", "Yes", "No", "Mulligan" };

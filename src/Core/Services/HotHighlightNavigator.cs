@@ -1814,6 +1814,11 @@ namespace AccessibleArena.Core.Services
         {
             yield return new WaitForSeconds(0.2f);
 
+            // The click opened the attachment window instead of selecting the card: the choice
+            // is made there, and BrowserNavigator announces it
+            if (BrowserNavigator.ActiveBrowserTypeStatic == BrowserDetector.BrowserTypeAttachments)
+                yield break;
+
             // Diagnostic: log which CDCs have selection indicators after the click
             if (clickedCdcName != null)
                 LogSelectionIndicatorScan(clickedCdcName);

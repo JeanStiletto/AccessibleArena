@@ -14,6 +14,7 @@ All notable changes to Accessible Arena.
 - Creatures in drafts and opened boosters now read their power/toughness.
 - Variable power/toughness is now read as printed, for example "*/*".
 - Planeswalker abilities that cost X loyalty now read their cost.
+- Selecting one of several attachments on a creature no longer says "selected" before you made the choice, and the attachment window starts on the card you pressed Enter on.
 
 <h3>Details</h3>
 
@@ -42,6 +43,11 @@ All notable changes to Accessible Arena.
 - Variable values such as "*/*" or "1+*" were read as 0 where the game has no current value for the card. They are now read as printed. During a duel the actual values are read as before.
 - The same fix makes planeswalker abilities with a loyalty cost of X read "Minus X". Their cost was left out before.
 - Linked tokens and other card faces in the I menu use the same card data, so they can now show power/toughness too.
+
+**Duel - targeting attachments:**
+
+- When a card has more than one attachment, the game does not target the one you click. It opens a window with all of them, and the choice is made there. The mod announced the clicked card as "selected" although nothing was chosen, and put the focus on the first attachment. A second Enter then targeted the wrong card, for example another equipment on the same creature.
+- The false "selected" is gone, the window starts on the card you pressed Enter on, and a pick in the window is announced with the card's name.
 
 ## v1.7.1
 

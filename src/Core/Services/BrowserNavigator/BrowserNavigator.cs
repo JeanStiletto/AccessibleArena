@@ -1459,6 +1459,13 @@ namespace AccessibleArena.Core.Services
             {
                 // Start on first selectable card (skips non-selectable in filtered browsers)
                 int firstIdx = FindFirstSelectableCard();
+                if (_browserInfo.BrowserType == BrowserDetector.BrowserTypeAttachments)
+                {
+                    // Stay on the attachment whose click opened the window: it is still the
+                    // EventSystem's selected object
+                    int clickedIdx = _browserCards.IndexOf(EventSystem.current?.currentSelectedGameObject);
+                    if (clickedIdx >= 0) firstIdx = clickedIdx;
+                }
                 _currentCardIndex = firstIdx; // -1 if none selectable; guard in AnnounceCurrentCard handles it
                 AnnounceCurrentCard();
             }
@@ -2228,9 +2235,10 @@ namespace AccessibleArena.Core.Services
             {
                 // If the card was Selected before click, this is a toggle-off → "deselected".
                 // Otherwise (was Hot/Cold/None before) this is a selection → "selected".
-                _announcer.Announce(
-                    wasSelected ? Strings.Deselected : Strings.Selected,
-                    AnnouncementPriority.Normal);
+                string state = wasSelected ? Strings.Deselected : Strings.Selected;
+                if (_activeBrowserType == BrowserDetector.BrowserTypeAttachments)
+                    state = $"{cardName} {state}";
+                _announcer.Announce(state, AnnouncementPriority.Normal);
 
                 // Update the card reference
                 if (_currentCardIndex >= 0 && _currentCardIndex < _browserCards.Count)
