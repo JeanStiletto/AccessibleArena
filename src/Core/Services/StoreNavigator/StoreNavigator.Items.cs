@@ -15,6 +15,7 @@ namespace AccessibleArena.Core.Services
         private void DiscoverItems()
         {
             _items.Clear();
+            _knownItemsVersion = GetItemsVersion();
 
             if (_controller == null || _storeCache.Handles.StoreItemBaseType == null) return;
 
@@ -39,12 +40,52 @@ namespace AccessibleArena.Core.Services
             Log.Msg("Store", $"Discovered {_items.Count} items");
         }
 
+        /// <summary>
+        /// Re-read the current tab after the game rebuilt it, staying on the same offer. Speaks
+        /// only when the current entry now reads differently.
+        /// </summary>
+        private void ReloadItems()
+        {
+            int oldIndex = _currentIndex;
+            string oldText = FormatItemAnnouncement(oldIndex);
+            string oldId = oldIndex >= 0 && oldIndex < _items.Count ? _items[oldIndex].ItemId : null;
+
+            DiscoverItems();
+            if (_items.Count == 0)
+            {
+                ReturnToTabs();
+                return;
+            }
+
+            PopulateLevelElements();
+            int index = oldId == null ? -1 : _items.FindIndex(i => i.ItemId == oldId);
+            if (index < 0)
+            {
+                index = Math.Max(0, Math.Min(oldIndex, _items.Count - 1));
+                _currentPurchaseOptionIndex = 0;
+            }
+            _currentIndex = index;
+
+            if (FormatItemAnnouncement(_currentIndex) != oldText)
+                AnnounceCurrentElement();
+        }
+
         private ItemInfo? ExtractItemInfo(MonoBehaviour storeItemBase)
         {
             string label = ExtractItemLabel(storeItemBase);
             string description = ExtractItemDescription(storeItemBase);
             var purchaseOptions = ExtractPurchaseOptions(storeItemBase);
-            bool hasDetails = HasItemDetails(storeItemBase);
+
+            // A teaser's only button opens another tab: say which one instead of the button text.
+            // Its details are read on that tab.
+            string teaserTab = GetTeaserTabName(storeItemBase);
+            if (teaserTab != null && purchaseOptions.Count > 0)
+            {
+                var option = purchaseOptions[0];
+                option.PriceText = Strings.StoreSwitchesToTab(teaserTab);
+                purchaseOptions[0] = option;
+            }
+            bool hasDetails = teaserTab == null && HasItemDetails(storeItemBase);
 
             // Prepend synthetic "Details" option when item has details
             if (hasDetails)
@@ -61,11 +102,46 @@ namespace AccessibleArena.Core.Services
             {
                 StoreItemBase = storeItemBase,
                 GameObject = storeItemBase.gameObject,
+                ItemId = GetStoreItemId(storeItemBase),
                 Label = label,
                 Description = description,
                 PurchaseOptions = purchaseOptions,
                 HasDetails = hasDetails
             };
+        }
+
+        /// <summary>
+        /// Name of the tab a Featured teaser leads to (the daily deal, the Prize Wall), or null
+        /// for a normal offer.
+        /// </summary>
+        private string GetTeaserTabName(MonoBehaviour storeItemBase)
+        {
+            // Tiles are reused across tabs and may keep the callback, so only trust it on Featured
+            int activeTab = FindActiveTabIndex();
+            if (activeTab < 0 || _tabs[activeTab].FieldIndex != FeaturedTabFieldIndex) return null;
+
+            try
+            {
+                if (_storeCache.Handles.TeaserCallback?.GetValue(storeItemBase) == null) return null;
+
+                var storeItem = _storeCache.Handles.StoreItem.GetValue(storeItemBase);
+                string section = _storeCache.Handles.StoreItemSection.GetValue(storeItem).ToString();
+                int target = section == "PrizeWall" ? PrizeWallTabFieldIndex : DailyDealsTabFieldIndex;
+                int index = _tabs.FindIndex(t => !t.IsUtility && t.FieldIndex == target);
+                return index >= 0 ? _tabs[index].DisplayName : null;
+            }
+            catch { return null; /* Reflection may fail on different game versions */ }
+        }
+
+        private string GetStoreItemId(MonoBehaviour storeItemBase)
+        {
+            if (storeItemBase == null) return null;
+            try
+            {
+                var storeItem = _storeCache.Handles.StoreItem?.GetValue(storeItemBase);
+                return storeItem == null ? null : _storeCache.Handles.StoreItemId?.GetValue(storeItem) as string;
+            }
+            catch { return null; /* Reflection may fail on different game versions */ }
         }
 
         private string ExtractItemLabel(MonoBehaviour storeItemBase)
@@ -308,6 +384,9 @@ namespace AccessibleArena.Core.Services
                 OpenDetailsView(item);
                 return;
             }
+
+            // If this makes the game switch tabs, land on the same offer there
+            _focusItemIdAfterLoad = item.ItemId;
 
             Log.Msg("Store", $"Activating purchase: {item.Label} - {option.PriceText} {option.CurrencyName}");
 

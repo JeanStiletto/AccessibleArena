@@ -556,6 +556,7 @@
   "TabItems_Format": "{0}. {1} элементов.",
   "TabNoItems_Format": "{0}. Нет доступных элементов.",
   "NoPurchaseOption": "Нет доступных вариантов покупки",
+  "StoreSwitchesToTab_Format": "переключает на вкладку {0}",
   "StoreConfirmPurchase": "Подтвердите покупку",
   "StoreConfirmPurchase_Format": "Подтвердите покупку: {0}",
   "NoDetailsAvailable": "Нет доступных деталей",

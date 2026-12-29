@@ -556,6 +556,7 @@
   "TabItems_Format": "{0}. {1} Gegenstände.",
   "TabNoItems_Format": "{0}. Keine Gegenstände verfügbar.",
   "NoPurchaseOption": "Keine Kaufoption verfügbar",
+  "StoreSwitchesToTab_Format": "wechselt zum Tab {0}",
   "StoreConfirmPurchase": "Kauf bestätigen",
   "StoreConfirmPurchase_Format": "Kauf bestätigen: {0}",
   "NoDetailsAvailable": "Keine Details verfügbar",

@@ -556,6 +556,7 @@
   "TabItems_Format": "{0}。{1}個項目。",
   "TabNoItems_Format": "{0}。沒有可用項目。",
   "NoPurchaseOption": "沒有購買選項",
+  "StoreSwitchesToTab_Format": "切換到{0}分頁",
   "StoreConfirmPurchase": "確認購買",
   "StoreConfirmPurchase_Format": "確認購買：{0}",
   "NoDetailsAvailable": "沒有詳細資訊",

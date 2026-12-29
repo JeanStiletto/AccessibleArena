@@ -556,6 +556,7 @@
   "TabItems_Format": "{0}。{1}个项目。",
   "TabNoItems_Format": "{0}。没有可用项目。",
   "NoPurchaseOption": "没有购买选项",
+  "StoreSwitchesToTab_Format": "切换到{0}标签页",
   "StoreConfirmPurchase": "确认购买",
   "StoreConfirmPurchase_Format": "确认购买：{0}",
   "NoDetailsAvailable": "没有详细信息",

@@ -1412,6 +1412,7 @@ namespace AccessibleArena.Core.Models
         public static string TabItems(string name, int count) => L.Format("TabItems_Format", name, count);
         public static string TabNoItems(string name) => L.Format("TabNoItems_Format", name);
         public static string NoPurchaseOption => L.Get("NoPurchaseOption");
+        public static string StoreSwitchesToTab(string tab) => L.Format("StoreSwitchesToTab_Format", tab);
         public static string StoreConfirmPurchase => L.Get("StoreConfirmPurchase");
         public static string StoreConfirmPurchaseItem(string item) => L.Format("StoreConfirmPurchase_Format", item);
 

@@ -556,6 +556,7 @@
   "TabItems_Format": "{0}。{1}項目。",
   "TabNoItems_Format": "{0}。利用可能なアイテムがありません。",
   "NoPurchaseOption": "購入オプションがありません",
+  "StoreSwitchesToTab_Format": "{0}タブに切り替え",
   "StoreConfirmPurchase": "購入の確認",
   "StoreConfirmPurchase_Format": "購入の確認：{0}",
   "NoDetailsAvailable": "詳細がありません",

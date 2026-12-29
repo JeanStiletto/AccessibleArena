@@ -25,7 +25,11 @@ namespace AccessibleArena.Core.Services
 
         private const int StorePriority = 55;
         private const float TabLoadCheckInterval = 0.1f;
-        private const int PacksTabFieldIndex = 2; // _packsTab is at index 2 in TabFieldNames
+        // Positions in TabFieldNames
+        private const int FeaturedTabFieldIndex = 0;
+        private const int PacksTabFieldIndex = 2;
+        private const int DailyDealsTabFieldIndex = 3;
+        private const int PrizeWallTabFieldIndex = 7;
 
         #endregion
 
@@ -51,6 +55,10 @@ namespace AccessibleArena.Core.Services
         private NavigationLevel _navLevel = NavigationLevel.Tabs;
         private int _currentPurchaseOptionIndex;
         private bool _waitingForTabLoad;
+        private MonoBehaviour _knownTab; // game tab the current lists were read from
+        private string _focusItemIdAfterLoad; // offer to land on once the tab has loaded
+        private int _knownItemsVersion; // game list version _items was read from
+        private bool _waitingForItemsRebuild; // true when waiting for the game to rebuild the current tab
         private float _loadCheckTimer;
 
         // Set filter state (Packs tab set selection)
@@ -128,6 +136,7 @@ namespace AccessibleArena.Core.Services
             public PropertyInfo VirtualizerEntries;
             public PropertyInfo VirtualizerLiveWidgetCount;
             public PropertyInfo VirtualizerFrozen;
+            public FieldInfo VirtualizerVersion; // goes up whenever entries are rebuilt or removed
             public FieldInfo CurrentTab;
             public FieldInfo ConfirmationModal;
             public FieldInfo StoreTabTypeLookup;
@@ -153,6 +162,9 @@ namespace AccessibleArena.Core.Services
             // StoreItemBase
             public Type StoreItemBaseType;
             public FieldInfo StoreItem;
+            public FieldInfo StoreItemId;      // StoreItem.Id
+            public FieldInfo StoreItemSection; // StoreItem.StoreSection
+            public FieldInfo TeaserCallback;   // set on Featured tiles whose button opens another tab
             public FieldInfo BlueButton;
             public FieldInfo OrangeButton;
             public FieldInfo ClearButton;
@@ -220,6 +232,7 @@ namespace AccessibleArena.Core.Services
                     h.VirtualizerEntries = vt.GetProperty("Entries", PublicInstance);
                     h.VirtualizerLiveWidgetCount = vt.GetProperty("LiveWidgetCount", PublicInstance);
                     h.VirtualizerFrozen = vt.GetProperty("Frozen", PublicInstance);
+                    h.VirtualizerVersion = vt.GetField("_version", flags);
                 }
 
                 if (h.SetFiltersComponent != null)
@@ -252,6 +265,9 @@ namespace AccessibleArena.Core.Services
                 if (h.StoreItemBaseType != null)
                 {
                     h.StoreItem = h.StoreItemBaseType.GetField("_storeItem", flags);
+                    h.StoreItemId = h.StoreItem?.FieldType.GetField("Id", PublicInstance);
+                    h.StoreItemSection = h.StoreItem?.FieldType.GetField("StoreSection", PublicInstance);
+                    h.TeaserCallback = h.StoreItemBaseType.GetField("onFakeGotToDeals", flags);
                     h.BlueButton = h.StoreItemBaseType.GetField("BlueButton", flags);
                     h.OrangeButton = h.StoreItemBaseType.GetField("OrangeButton", flags);
                     h.ClearButton = h.StoreItemBaseType.GetField("ClearButton", flags);
@@ -346,6 +362,7 @@ namespace AccessibleArena.Core.Services
         {
             public MonoBehaviour StoreItemBase;
             public GameObject GameObject;
+            public string ItemId; // StoreItem.Id of the offer
             public string Label;
             public string Description;
             public List<PurchaseOption> PurchaseOptions;
@@ -639,6 +656,9 @@ namespace AccessibleArena.Core.Services
             _waitingForTabLoad = false;
             _currentPurchaseOptionIndex = 0;
             _wasConfirmationModalOpen = false;
+            _knownTab = GetGameTab();
+            _focusItemIdAfterLoad = null;
+            _waitingForItemsRebuild = false;
 
             // Adjust _currentIndex for the level determined by DiscoverElements
             if (_navLevel == NavigationLevel.Tabs)
@@ -839,6 +859,25 @@ namespace AccessibleArena.Core.Services
                         OnTabLoadComplete();
                     }
                 }
+                return;
+            }
+
+            // The game switched tabs itself (teaser button, "not enough gems" redirect).
+            // Not under a popup, which keeps its input until it is closed.
+            if (!IsInPopupMode && HasGameTabChanged())
+            {
+                FollowGameTab();
+                return;
+            }
+
+            // The game rebuilt the current tab's list (after a purchase or inventory change)
+            if (!IsInPopupMode && !modalOpen && !_isDetailsViewActive
+                && _navLevel == NavigationLevel.Items && GetItemsVersion() != _knownItemsVersion)
+            {
+                Log.Msg("Store", "Game rebuilt the item list, reloading");
+                _waitingForItemsRebuild = true;
+                _waitingForTabLoad = true;
+                _loadCheckTimer = TabLoadCheckInterval;
                 return;
             }
 

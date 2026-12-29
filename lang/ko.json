@@ -556,6 +556,7 @@
   "TabItems_Format": "{0}. {1}개 항목.",
   "TabNoItems_Format": "{0}. 사용 가능한 항목이 없습니다.",
   "NoPurchaseOption": "구매 옵션이 없습니다",
+  "StoreSwitchesToTab_Format": "{0} 탭으로 전환",
   "StoreConfirmPurchase": "구매 확인",
   "StoreConfirmPurchase_Format": "구매 확인: {0}",
   "NoDetailsAvailable": "상세 정보가 없습니다",

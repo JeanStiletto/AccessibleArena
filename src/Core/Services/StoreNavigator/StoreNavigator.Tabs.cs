@@ -110,9 +110,40 @@ namespace AccessibleArena.Core.Services
             catch { return false; }
         }
 
+        private MonoBehaviour GetGameTab()
+        {
+            if (_controller == null || _storeCache.Handles.CurrentTab == null) return null;
+            try { return _storeCache.Handles.CurrentTab.GetValue(_controller) as MonoBehaviour; }
+            catch { return null; /* Reflection may fail on different game versions */ }
+        }
+
+        /// <summary>True when the game shows another tab than the one our lists came from.</summary>
+        private bool HasGameTabChanged()
+        {
+            var tab = GetGameTab();
+            if (tab == null) return false;
+            if (_knownTab == null) _knownTab = tab;
+            return tab != _knownTab;
+        }
+
         #endregion
 
         #region Tab Activation
+
+        /// <summary>
+        /// Load a tab the game switched to by itself, the same way as one chosen in the tab list.
+        /// </summary>
+        private void FollowGameTab()
+        {
+            DiscoverTabs();
+            int activeTab = FindActiveTabIndex();
+            string tabName = activeTab >= 0 ? _tabs[activeTab].DisplayName : ScreenName;
+            Log.Msg("Store", $"Game switched to tab: {tabName}");
+
+            _announcer.AnnounceInterrupt(Strings.Loading(tabName));
+            _waitingForTabLoad = true;
+            _loadCheckTimer = TabLoadCheckInterval;
+        }
 
         private void ActivateCurrentTab()
         {
@@ -166,6 +197,7 @@ namespace AccessibleArena.Core.Services
 
             // Activate the tab via OnClicked()
             Log.Msg("Store", $"Activating tab: {tab.DisplayName}");
+            _focusItemIdAfterLoad = null;
 
             if (_storeCache.Handles.TabOnClicked != null)
             {
@@ -210,6 +242,14 @@ namespace AccessibleArena.Core.Services
             if (controller == null || _storeCache.Handles.Virtualizer == null) return null;
             try { return _storeCache.Handles.Virtualizer.GetValue(controller); }
             catch { return null; }
+        }
+
+        private int GetItemsVersion()
+        {
+            var virtualizer = GetVirtualizer(_controller);
+            if (virtualizer == null || _storeCache.Handles.VirtualizerVersion == null) return 0;
+            try { return (int)_storeCache.Handles.VirtualizerVersion.GetValue(virtualizer); }
+            catch { return 0; /* Reflection may fail on different game versions */ }
         }
 
         private void ExpandCarouselBuildWindow(object virtualizer)
@@ -266,11 +306,24 @@ namespace AccessibleArena.Core.Services
         private void OnTabLoadComplete()
         {
             _waitingForTabLoad = false;
+            bool sameTab = !HasGameTabChanged();
+            _knownTab = GetGameTab();
+            string focusItemId = _focusItemIdAfterLoad;
+            _focusItemIdAfterLoad = null;
             Log.Msg("Store", "Tab load complete");
 
             // Refresh tab discovery in case tabs changed
             DiscoverTabs();
             int activeTab = FindActiveTabIndex();
+
+            // The game rebuilt the tab the player is in: stay in place
+            bool itemsRebuild = _waitingForItemsRebuild;
+            _waitingForItemsRebuild = false;
+            if (itemsRebuild && sameTab)
+            {
+                ReloadItems();
+                return;
+            }
 
             // If this was a set filter change, stay at SetFilter level
             if (_waitingForSetChange)
@@ -308,6 +361,9 @@ namespace AccessibleArena.Core.Services
             {
                 _currentPurchaseOptionIndex = 0;
                 PopulateLevelElements();
+
+                if (focusItemId != null)
+                    _currentIndex = Math.Max(0, _items.FindIndex(i => i.ItemId == focusItemId));
 
                 string tabName = (activeTab >= 0 && activeTab < _tabs.Count)
                     ? _tabs[activeTab].DisplayName : "Store";
