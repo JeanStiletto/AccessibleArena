@@ -1198,18 +1198,10 @@ namespace AccessibleArena.Core.Services
 
             var type = stringBackedInt.GetType();
 
-            // First try RawText - this handles variable P/T like "*"
-            var rawTextProp = type.GetProperty("RawText", PublicInstance);
-            if (rawTextProp != null)
-            {
-                try
-                {
-                    var rawText = rawTextProp.GetValue(stringBackedInt)?.ToString();
-                    if (!string.IsNullOrEmpty(rawText))
-                        return rawText;
-                }
-                catch { /* RawText property may not exist on all StringBackedInt variants */ }
-            }
+            // First try RawText (a field) - this handles variable P/T like "*"
+            var rawText = type.GetField("RawText", PublicInstance)?.GetValue(stringBackedInt) as string;
+            if (!string.IsNullOrEmpty(rawText))
+                return rawText;
 
             // Then try Value - the numeric value
             var valueProp = type.GetProperty("Value", PublicInstance);
@@ -2150,7 +2142,8 @@ namespace AccessibleArena.Core.Services
                 bool isCreatureCard = false;
                 bool isPlaneswalkerCard = false;
                 bool isVehicleCard = false;
-                var cardTypesEnum = cardType.GetProperty("CardTypes")?.GetValue(cardData) as IEnumerable;
+                // CardPrintingData names its card types "Types"
+                var cardTypesEnum = cardType.GetProperty("Types")?.GetValue(cardData) as IEnumerable;
                 if (cardTypesEnum != null)
                 {
                     foreach (var ct in cardTypesEnum)
