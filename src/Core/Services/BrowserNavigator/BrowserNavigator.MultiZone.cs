@@ -1,10 +1,12 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Reflection;
 using UnityEngine;
 using UnityEngine.UI;
 using MelonLoader;
 using AccessibleArena.Core.Models;
 using AccessibleArena.Core.Utils;
+using static AccessibleArena.Core.Utils.ReflectionUtils;
 
 namespace AccessibleArena.Core.Services
 {
@@ -15,6 +17,26 @@ namespace AccessibleArena.Core.Services
         private List<GameObject> _zoneButtons = new List<GameObject>();
         private int _currentZoneButtonIndex = -1;
         private bool _onZoneSelector; // true when focus is on the zone selector element
+
+        private sealed class ZoneButtonHandles
+        {
+            public FieldInfo Model;    // StyledButton._model
+            public FieldInfo Enabled;  // PromptButtonData.Enabled
+        }
+
+        private static readonly ReflectionCache<ZoneButtonHandles> _zoneButtonCache = new ReflectionCache<ZoneButtonHandles>(
+            builder: t =>
+            {
+                var model = t.GetField("_model", PrivateInstance);
+                return new ZoneButtonHandles
+                {
+                    Model = model,
+                    Enabled = model?.FieldType.GetField("Enabled", PublicInstance),
+                };
+            },
+            validator: h => h.Model != null && h.Enabled != null,
+            logTag: "BrowserNavigator",
+            logSubject: "ZoneButton");
 
         // Maps game zone names to mod ZoneType, with local/opponent variants
         private static readonly Dictionary<string, (ZoneType local, ZoneType opponent)> MultiZoneMap =
@@ -61,11 +83,10 @@ namespace AccessibleArena.Core.Services
         /// </summary>
         private void AnnounceMultiZoneSelector()
         {
-            string zoneName = GetCurrentZoneButtonLabel();
+            string zone = Strings.ZoneWithCount(GetCurrentZoneButtonLabel(), _browserCards.Count);
             string zonePos = Strings.PositionOf(_currentZoneButtonIndex + 1, _zoneButtons.Count, force: true);
             string hint = zonePos != "" ? $", {zonePos}" : "";
-            string cardInfo = _browserCards.Count > 0 ? $", {_browserCards.Count} cards" : "";
-            string announcement = $"{Strings.ZoneChange}: {zoneName}{hint}{cardInfo}";
+            string announcement = $"{Strings.ZoneChange}: {zone}{hint}";
             _announcer.Announce(announcement, AnnouncementPriority.High);
         }
 
@@ -142,25 +163,24 @@ namespace AccessibleArena.Core.Services
         }
 
         /// <summary>
-        /// Finds which zone button is currently active/selected by checking visual state.
-        /// Falls back to 0 if no active button can be determined.
+        /// Finds the button of the zone the game is showing. The game disables exactly that
+        /// button (AddZoneButtonsToDictionary: Enabled = zone.Id != currentZoneId), and it often
+        /// opens on another zone than the first, e.g. the opponent's graveyard.
         /// </summary>
         private int FindActiveZoneButtonIndex()
         {
-            // Try to detect which zone button is visually active (selected state)
             for (int i = 0; i < _zoneButtons.Count; i++)
             {
-                var button = _zoneButtons[i];
-                // Check if button has a Toggle component that's on
-                var toggle = button.GetComponent<Toggle>();
-                if (toggle != null && toggle.isOn)
-                {
-                    Log.Msg("BrowserNavigator", $"Zone button {i} ({button.name}) is active (Toggle.isOn)");
+                // The game's StyledButton derives from Button
+                var button = _zoneButtons[i].GetComponent<Button>();
+                if (button == null || !_zoneButtonCache.EnsureInitialized(button.GetType())) continue;
+
+                var model = _zoneButtonCache.Handles.Model.GetValue(button);
+                if (model != null && !(bool)_zoneButtonCache.Handles.Enabled.GetValue(model))
                     return i;
-                }
             }
 
-            // Fallback: first button
+            Log.Warn("BrowserNavigator", "Multi-zone: no zone button is marked as open, assuming the first");
             return 0;
         }
     }

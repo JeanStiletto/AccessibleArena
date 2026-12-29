@@ -22,6 +22,8 @@ All notable changes to Accessible Arena.
 - Enter no longer plays a card you have not heard after the focused card has left your hand; it reads that card out first.
 - Backspace now cancels the mode selection of modal spells such as Mystic Confluence.
 - Confirming a discard or another selection with Space no longer triggers the warning about unspent mana.
+- When you choose cards from several zones, the mod now starts on the zone the game has open instead of always naming the first one.
+- The card count of the zone is now read in your language.
 
 <h3>Details</h3>
 
@@ -78,6 +80,11 @@ All notable changes to Accessible Arena.
 **Duel - warning about unspent mana:**
 
 - The selection closes while Space is still held down, and the mod then took the same key press for a pass. A key press that submits a selection now counts only for that selection. The warning before a real pass is unchanged.
+
+**Duel - choosing from several zones:**
+
+- Some effects let you choose cards from more than one zone, for example from both graveyards, with one button per zone. The game often opens the window on the opponent's graveyard, but the mod always named the first zone, usually your own. The cards read after that belonged to the other zone, and your own graveyard could only be reached by switching away and back. The mod now reads from the game which zone is open.
+- The number of cards was always read in English ("2 cards"). It now uses your language and comes before the position: "Zone: Your graveyard, 2 cards, 1 of 2".
 
 ## v1.7.1
 
