@@ -143,6 +143,7 @@
   "NeedHaveSelected_Format": "需要{0}张，已选择{1}张",
   "SubmittingDiscard_Format": "正在提交{0}张弃牌",
   "CouldNotSelect_Format": "无法选择{0}",
+  "BackspaceAction_Format": "退格键：{0}",
   "EndOfCard": "卡牌末尾",
   "BeginningOfCard": "卡牌开头",
   "CardInfoName": "名称",

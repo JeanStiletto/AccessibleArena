@@ -143,6 +143,7 @@
   "NeedHaveSelected_Format": "Potrzeba {0}, wybrano {1}",
   "SubmittingDiscard_Format": "Zatwierdzanie {0} kart do odrzucenia",
   "CouldNotSelect_Format": "Nie udało się wybrać {0}",
+  "BackspaceAction_Format": "Backspace: {0}",
   "EndOfCard": "Koniec karty",
   "BeginningOfCard": "Początek karty",
   "CardInfoName": "Nazwa",

@@ -143,6 +143,7 @@
   "NeedHaveSelected_Format": "Necessarie {0}, {1} selezionate",
   "SubmittingDiscard_Format": "Invio di {0} carte per lo scarto",
   "CouldNotSelect_Format": "Impossibile selezionare {0}",
+  "BackspaceAction_Format": "Backspace: {0}",
   "EndOfCard": "Fine della carta",
   "BeginningOfCard": "Inizio della carta",
   "CardInfoName": "Nome",

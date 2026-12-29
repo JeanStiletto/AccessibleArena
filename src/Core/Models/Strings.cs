@@ -602,6 +602,7 @@ namespace AccessibleArena.Core.Models
         public static string NeedHaveSelected(int required, int selected) =>
             L.Format("NeedHaveSelected_Format", required, selected);
         public static string SubmittingDiscard(int count) => L.Format("SubmittingDiscard_Format", count);
+        public static string BackspaceAction(string action) => L.Format("BackspaceAction_Format", action);
         public static string CouldNotSelect(string name) => L.Format("CouldNotSelect_Format", name);
 
         // ===========================================

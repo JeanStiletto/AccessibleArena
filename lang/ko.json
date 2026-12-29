@@ -143,6 +143,7 @@
   "NeedHaveSelected_Format": "{0}장 필요, {1}장 선택됨",
   "SubmittingDiscard_Format": "버리기로 {0}장 제출 중",
   "CouldNotSelect_Format": "{0}을(를) 선택할 수 없습니다",
+  "BackspaceAction_Format": "Backspace: {0}",
   "EndOfCard": "카드의 끝",
   "BeginningOfCard": "카드의 처음",
   "CardInfoName": "이름",

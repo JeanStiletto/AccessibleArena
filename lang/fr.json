@@ -143,6 +143,7 @@
   "NeedHaveSelected_Format": "{0} requises, {1} sélectionnées",
   "SubmittingDiscard_Format": "Envoi de {0} cartes à la défausse",
   "CouldNotSelect_Format": "Impossible de sélectionner {0}",
+  "BackspaceAction_Format": "Retour arrière : {0}",
   "EndOfCard": "Fin de la carte",
   "BeginningOfCard": "Début de la carte",
   "CardInfoName": "Nom",

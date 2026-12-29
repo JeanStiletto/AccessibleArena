@@ -225,6 +225,60 @@ namespace AccessibleArena.Core.Services
         }
 
         /// <summary>
+        /// True only when the active workflow was asked and definitely said no to a primary
+        /// click on this card. Everything uncertain counts as "not refused": no workflow, a
+        /// round trip in flight, no CanClick to ask, a throwing one. The priority workflow is
+        /// left out because it takes hand cards by double click, so "no" to a single one means
+        /// nothing there. Meant for hand cards: for attachments, graveyard and library cards the
+        /// game opens a browser before or instead of asking CanClick.
+        /// </summary>
+        public static bool WorkflowRefusesClick(GameObject card)
+        {
+            try
+            {
+                var workflow = GetCurrentWorkflow();
+                if (workflow == null || workflow.GetType().Name.Contains("ActionsAvailable")) return false;
+                if (WorkflowIsWaiting(workflow) || !EnsureReflection()) return false;
+
+                var cdc = CardModelProvider.GetDuelSceneCDC(card);
+                return cdc != null && AskCanClick(workflow, cdc) == false;
+            }
+            catch (Exception ex)
+            {
+                Log.Warn("StackInteractionBridge", $"WorkflowRefusesClick failed: {ex.Message}");
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// The answer of a workflow and its children: true if any accepts, false if at least one
+        /// was asked and none accepts, null if there was nothing to ask. Exceptions propagate.
+        /// </summary>
+        private static bool? AskCanClick(object workflow, Component cdc)
+        {
+            bool? answer = null;
+            foreach (var method in workflow.GetType().GetMethods(AllInstanceFlags))
+            {
+                if (method.Name != "CanClick" || method.ReturnType != typeof(bool)) continue;
+                var ps = method.GetParameters();
+                if (ps.Length != 2 || ps[1].ParameterType != _simpleInteractionEnum
+                    || !ps[0].ParameterType.IsInstanceOfType(cdc)) continue;
+
+                answer = (bool)method.Invoke(workflow, new object[] { cdc, _primaryValue });
+                break;
+            }
+            if (answer == true) return true;
+
+            AnyChildWorkflow(workflow, child =>
+            {
+                bool? childAnswer = AskCanClick(child, cdc);
+                if (childAnswer.HasValue) answer = childAnswer;
+                return childAnswer == true;
+            });
+            return answer;
+        }
+
+        /// <summary>
         /// Runs the predicate over a parent workflow's ChildWorkflows, mirroring how the
         /// game's own workflow extensions fall through to a group workflow's children.
         /// </summary>

@@ -143,6 +143,7 @@
   "NeedHaveSelected_Format": "Нужно {0}, выбрано {1}",
   "SubmittingDiscard_Format": "Отправка {0} карт на сброс",
   "CouldNotSelect_Format": "Не удалось выбрать {0}",
+  "BackspaceAction_Format": "Backspace: {0}",
   "EndOfCard": "Конец карты",
   "BeginningOfCard": "Начало карты",
   "CardInfoName": "Название",

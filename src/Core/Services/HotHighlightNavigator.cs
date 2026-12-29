@@ -1197,11 +1197,13 @@ namespace AccessibleArena.Core.Services
                     bool wasSelected = IsCardSelected(item.GameObject);
                     Log.Msg("HotHighlightNavigator", $"Toggling selection on: {item.Name} (was selected: {wasSelected})");
 
+                    bool refused = StackInteractionBridge.WorkflowRefusesClick(item.GameObject);
                     var result = UIActivator.SimulatePointerClick(item.GameObject);
                     if (result.Success)
                     {
                         // Announce toggle result after game updates
-                        MelonCoroutines.Start(AnnounceSelectionToggleDelayed(item.Name, wasSelected, preClickCount));
+                        MelonCoroutines.Start(AnnounceSelectionToggleDelayed(item.Name, wasSelected, preClickCount,
+                            refusedCard: refused ? item.GameObject : null));
                     }
                     else
                     {
@@ -1586,6 +1588,8 @@ namespace AccessibleArena.Core.Services
             Log.Msg("HotHighlightNavigator", $"Added prompt buttons: '{primaryText}' and '{secondaryText}'");
         }
 
+        private const string DeclineButtonLocKey = "DuelScene/ClientPrompt/ClientPrompt_Button_Decline";
+
         /// <summary>
         /// Polls prompt button state each frame. Announces the primary button text
         /// when meaningful choices first appear (both buttons visible with real text).
@@ -1670,6 +1674,12 @@ namespace AccessibleArena.Core.Services
 
                     if (hasInstruction)
                         _lastSpokenInstruction = instruction;
+
+                    // An optional selection ("Discard a creature card?") can be turned down: name
+                    // the game's Decline button, which Backspace clicks
+                    if (zeroCount && announcement != null
+                        && secondaryText == UITextExtractor.ResolveLocKey(DeclineButtonLocKey))
+                        announcement = $"{announcement} {Strings.BackspaceAction(secondaryText)}";
 
                     if (announcement != null)
                     {
@@ -1810,7 +1820,8 @@ namespace AccessibleArena.Core.Services
         /// <param name="cardName">Name of the card that was toggled</param>
         /// <param name="wasSelected">Whether the card was selected before the click</param>
         /// <param name="preClickCount">The submit button count before the click (-1 if unknown)</param>
-        private IEnumerator AnnounceSelectionToggleDelayed(string cardName, bool wasSelected, int preClickCount = -1, string clickedCdcName = null)
+        /// <param name="refusedCard">The clicked hand card when the game's workflow refused it beforehand, else null</param>
+        private IEnumerator AnnounceSelectionToggleDelayed(string cardName, bool wasSelected, int preClickCount = -1, string clickedCdcName = null, GameObject refusedCard = null)
         {
             yield return new WaitForSeconds(0.2f);
 
@@ -1824,6 +1835,15 @@ namespace AccessibleArena.Core.Services
                 LogSelectionIndicatorScan(clickedCdcName);
 
             var info = GetSubmitButtonInfo();
+
+            // Refused beforehand, and the result agrees: nothing counted, card not marked
+            if (refusedCard != null && info != null && info.Value.count == preClickCount && !IsCardSelected(refusedCard))
+            {
+                Log.Msg("HotHighlightNavigator", $"Game refused {cardName} ({StackInteractionBridge.GetCurrentWorkflowName()})");
+                _announcer.Announce(Strings.CouldNotSelect(cardName), AnnouncementPriority.High);
+                yield break;
+            }
+
             if (info != null)
             {
                 // If the count didn't change from pre-click, the game processed immediately
@@ -2033,13 +2053,15 @@ namespace AccessibleArena.Core.Services
             // Use position-aware click for battlefield cards to avoid hitting
             // wrong card in visual stacks (e.g. multiple Islands)
             string zone = DetectZone(card);
+            bool refused = zone == "Hand" && StackInteractionBridge.WorkflowRefusesClick(card);
             var result = (zone == "Battlefield")
                 ? ClickBattlefieldCard(card)
                 : UIActivator.SimulatePointerClick(card);
             if (zone == "Battlefield")
                 _battlefieldNavigator?.MarkDirty();
             if (result.Success)
-                MelonCoroutines.Start(AnnounceSelectionToggleDelayed(cardName, wasSelected, preClickCount, zone == "Battlefield" ? card.name : null));
+                MelonCoroutines.Start(AnnounceSelectionToggleDelayed(cardName, wasSelected, preClickCount, zone == "Battlefield" ? card.name : null,
+                    refusedCard: refused ? card : null));
             else
                 _announcer.Announce(Strings.CouldNotSelect(cardName), AnnouncementPriority.High);
 

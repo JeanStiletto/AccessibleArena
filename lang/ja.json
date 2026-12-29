@@ -143,6 +143,7 @@
   "NeedHaveSelected_Format": "{0}枚必要、{1}枚選択済み",
   "SubmittingDiscard_Format": "ディスカードとして{0}枚を送信中",
   "CouldNotSelect_Format": "{0}を選択できませんでした",
+  "BackspaceAction_Format": "Backspace: {0}",
   "EndOfCard": "カードの最後",
   "BeginningOfCard": "カードの先頭",
   "CardInfoName": "名前",
