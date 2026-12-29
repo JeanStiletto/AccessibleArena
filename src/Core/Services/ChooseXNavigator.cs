@@ -59,11 +59,13 @@ namespace AccessibleArena.Core.Services
         private bool _hasAnnounced;
         private bool _hasFocus; // Whether ChooseX has input focus (vs zone navigation)
         private MonoBehaviour _viewInstance;
-        private uint? _maxValue;
+        private object _workflow; // The game workflow behind the view, holds value and limits
 
         // Polling interval
         private float _lastScanTime;
         private const float ScanInterval = 0.1f;
+
+        private const uint MaxAnnouncedLimit = 100;
 
         public bool IsActive => _isActive;
 
@@ -233,12 +235,12 @@ namespace AccessibleArena.Core.Services
             _isActive = true;
             _hasFocus = true;
             _hasAnnounced = false;
-            _maxValue = FindMaxValue();
+            _workflow = FindWorkflow();
 
             // Deactivate card info navigator so Up/Down controls the spinner, not card blocks
             AccessibleArenaMod.Instance?.CardNavigator?.Deactivate();
 
-            Log.Msg("ChooseXNavigator", $"Entered ChooseX mode (max={_maxValue?.ToString() ?? "unknown"})");
+            Log.Msg("ChooseXNavigator", $"Entered ChooseX mode ({(TryGetRange(out uint current, out uint min, out uint max) ? $"value={current}, min={min}, max={max}" : "range unknown")})");
         }
 
         private void Exit()
@@ -247,7 +249,7 @@ namespace AccessibleArena.Core.Services
             _hasFocus = false;
             _hasAnnounced = false;
             _viewInstance = null;
-            _maxValue = null;
+            _workflow = null;
             Log.Msg("ChooseXNavigator", "Exited ChooseX mode");
         }
 
@@ -259,10 +261,11 @@ namespace AccessibleArena.Core.Services
 
             // Check which buttons are available to determine max range
             bool hasFiveButtons = IsButtonActive(_chooseXCache.Handles.UpFiveArrow);
-            string rangeInfo = hasFiveButtons ? " (PageUp/PageDown: +5/-5)" : "";
+            string rangeInfo = hasFiveButtons ? $". {Strings.ChooseXPageHint}" : "";
 
-            string entryText = _maxValue.HasValue
-                ? Strings.ChooseXEntryWithMax(labelText, _maxValue.Value)
+            // X spells come with a huge placeholder maximum: only name a meaningful one
+            string entryText = TryGetRange(out _, out _, out uint max) && max <= MaxAnnouncedLimit
+                ? Strings.ChooseXEntryWithMax(labelText, max)
                 : Strings.ChooseXEntry(labelText);
 
             _announcer.AnnounceInterrupt(entryText + rangeInfo);
@@ -283,39 +286,37 @@ namespace AccessibleArena.Core.Services
 
             try
             {
-                var button = buttonField.GetValue(_viewInstance) as Button;
-                if (button == null || !button.interactable)
+                // The game leaves its arrows enabled at the limits, so ask the workflow
+                string limit = GetLimitReached(direction);
+                if (limit != null)
                 {
-                    // Button disabled - already at min/max
-                    string limitMsg = direction > 0
-                        ? Strings.ChooseXAtMax
-                        : Strings.ChooseXAtMin;
-                    _announcer.AnnounceInterrupt(limitMsg);
+                    _announcer.AnnounceInterrupt(limit);
                     return;
                 }
 
-                button.onClick.Invoke();
+                // The five-step arrows are hidden for small ranges: then the value just stays
+                var button = buttonField.GetValue(_viewInstance) as Button;
+                if (button != null && button.interactable)
+                    button.onClick.Invoke();
 
-                // Read and announce new value
                 string newLabel = GetLabelText();
-                if (!string.IsNullOrEmpty(newLabel))
-                {
-                    // Check if we just arrived at min/max (button now disabled after click)
-                    string suffix = "";
-                    if (!button.interactable)
-                    {
-                        suffix = direction > 0
-                            ? $", {Strings.ChooseXAtMax}"
-                            : $", {Strings.ChooseXAtMin}";
-                    }
+                if (string.IsNullOrEmpty(newLabel)) return;
 
-                    _announcer.AnnounceInterrupt(newLabel + suffix);
-                }
+                limit = GetLimitReached(direction);
+                _announcer.AnnounceInterrupt(limit != null ? $"{newLabel}, {limit}" : newLabel);
             }
             catch (Exception ex)
             {
                 Log.Warn("ChooseXNavigator", $"Error clicking button: {ex.Message}");
             }
+        }
+
+        /// <summary>The limit message when the value cannot go further in this direction, else null.</summary>
+        private string GetLimitReached(int direction)
+        {
+            if (!TryGetRange(out uint current, out uint min, out uint max)) return null;
+            if (direction > 0) return current >= max ? Strings.ChooseXAtMax : null;
+            return current <= min ? Strings.ChooseXAtMin : null;
         }
 
         private void Submit()
@@ -325,7 +326,7 @@ namespace AccessibleArena.Core.Services
             try
             {
                 var confirmButton = _chooseXCache.Handles.ConfirmButton.GetValue(_viewInstance) as Button;
-                if (confirmButton == null || !confirmButton.interactable)
+                if (confirmButton == null || !CanSubmit())
                 {
                     _announcer.AnnounceInterrupt(Strings.ChooseXCannotSubmit);
                     return;
@@ -333,6 +334,14 @@ namespace AccessibleArena.Core.Services
 
                 string currentValue = GetLabelText() ?? "?";
                 confirmButton.onClick.Invoke();
+                if (IsAskingToConfirmZero())
+                {
+                    // Nothing sent yet: the game closed the window and shows Confirm and Back instead
+                    string back = UITextExtractor.ResolveLocKey("DuelScene/ClientPrompt/ClientPrompt_Button_Back");
+                    _announcer.AnnounceInterrupt($"{currentValue}. {Strings.BrowserConfirmGuard} {Strings.BackspaceAction(back)}");
+                    Log.Msg("ChooseXNavigator", "Zero needs a second confirmation");
+                    return;
+                }
                 _announcer.AnnounceInterrupt(Strings.ChooseXConfirmed(currentValue));
                 Log.Msg("ChooseXNavigator", $"Submitted: {currentValue}");
             }
@@ -409,51 +418,88 @@ namespace AccessibleArena.Core.Services
             }
         }
 
-        /// <summary>
-        /// Finds the maximum X value by walking the ValueModified event's invocation list
-        /// to find the workflow (ChooseXWorkflow or NumericInputWorkflow) and reading its _max field.
-        /// Returns null if the max is unreasonably large (game uses int.MaxValue for "unlimited",
-        /// where the real limit is enforced by button disabled state / mana availability).
-        /// </summary>
-        private uint? FindMaxValue()
-        {
-            if (_viewInstance == null) return null;
+        #region Workflow state
 
+        /// <summary>
+        /// The object behind the view (ChooseXWorkflow, NumericInputWorkflow or ReplicateInterface):
+        /// the subscriber of the view's ValueModified event.
+        /// </summary>
+        private object FindWorkflow()
+        {
             try
             {
-                // The ValueModified event backing field stores the delegate
-                var eventField = _viewType.GetField("ValueModified", PrivateInstance);
-                if (eventField == null) return null;
+                var subscribers = _viewType.GetField("ValueModified", PrivateInstance)?.GetValue(_viewInstance) as Delegate;
+                if (subscribers == null) return null;
 
-                var eventDelegate = eventField.GetValue(_viewInstance) as Delegate;
-                if (eventDelegate == null) return null;
-
-                foreach (var d in eventDelegate.GetInvocationList())
+                foreach (var d in subscribers.GetInvocationList())
                 {
-                    var target = d.Target;
-                    if (target == null) continue;
-
-                    // Both ChooseXWorkflow and NumericInputWorkflow have _max (uint)
-                    var maxField = target.GetType().GetField("_max", PrivateInstance);
-                    if (maxField != null)
-                    {
-                        uint rawMax = (uint)maxField.GetValue(target);
-                        // Game uses huge values (int.MaxValue) for "unlimited" X spells
-                        // where mana availability enforces the real limit via button state.
-                        // Only announce max when it's a meaningful number.
-                        if (rawMax > 100)
-                            return null;
-                        return rawMax;
-                    }
+                    if (d.Target?.GetType().GetField("_current", PrivateInstance) != null)
+                        return d.Target;
                 }
             }
             catch (Exception ex)
             {
-                Log.Warn("ChooseXNavigator", $"Error finding max value: {ex.Message}");
+                Log.Warn("ChooseXNavigator", $"Error finding workflow: {ex.Message}");
             }
-
             return null;
         }
+
+        /// <summary>Reads the chosen value and the limits the game clamps it to.</summary>
+        private bool TryGetRange(out uint current, out uint min, out uint max)
+        {
+            current = min = max = 0;
+            if (_workflow == null) return false;
+
+            try
+            {
+                var type = _workflow.GetType();
+                current = (uint)type.GetField("_current", PrivateInstance).GetValue(_workflow);
+                max = (uint)type.GetField("_max", PrivateInstance).GetValue(_workflow);
+                // Replicate has no _min, it starts at 0
+                min = (uint)(type.GetField("_min", PrivateInstance)?.GetValue(_workflow) ?? 0u);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Log.Warn("ChooseXNavigator", $"Error reading range: {ex.Message}");
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// The game's own check behind the greyed-out confirm button. That button stays
+        /// interactable, only its look changes. Replicate accepts every value.
+        /// </summary>
+        private bool CanSubmit()
+        {
+            try
+            {
+                var requestType = FindType("INumericInputRequest");
+                var request = _workflow == null ? null
+                    : ReflectionWalk.FindField(_workflow.GetType(), "_request", PrivateInstance)?.GetValue(_workflow);
+                if (requestType == null || !requestType.IsInstanceOfType(request)) return true;
+
+                var check = FindType("NumericInputValidation")?.GetMethod("CanSubmit", new[] { typeof(uint), requestType });
+                if (check == null || !TryGetRange(out uint current, out _, out _)) return true;
+                return (bool)check.Invoke(null, new[] { current, request });
+            }
+            catch (Exception ex)
+            {
+                Log.Warn("ChooseXNavigator", $"Error checking value: {ex.Message}");
+                return true;
+            }
+        }
+
+        /// <summary>True when the game answered a zero with its "Confirm 0 / Back" question.</summary>
+        private bool IsAskingToConfirmZero()
+        {
+            var type = _workflow?.GetType();
+            var field = type?.GetField("_confirmZero", PrivateInstance)
+                ?? type?.GetField("_displayingConfirmation", PrivateInstance);
+            return field != null && (bool)field.GetValue(_workflow);
+        }
+
+        #endregion
 
         private static void InitializeReflection()
         {

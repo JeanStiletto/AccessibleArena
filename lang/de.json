@@ -1159,6 +1159,8 @@
   "ChooseX_AtMax": "Maximum erreicht",
   "ChooseX_AtMin": "Minimum erreicht",
   "ChooseX_CannotSubmit": "Aktueller Wert kann nicht bestätigt werden",
+  "ChooseX_PageHint": "Bild auf/Bild ab: plus oder minus 5",
+  "NoAutoPayment": "Nicht genug Mana für automatische Bezahlung.",
   "ChooseXHint": "Hoch/Runter zum Anpassen, Eingabe zum Bestätigen, Rücktaste zum Abbrechen",
   "Spinner_Entry_Format": "Verteile {0}. {1}: {2}. Links/Rechts zum Navigieren, Auf/Ab zum Anpassen, Eingabe zum Bestätigen",
   "SpinnerHint": "Links/Rechts zum Navigieren, Auf/Ab zum Anpassen, Eingabe zum Bestätigen",

@@ -939,6 +939,9 @@ namespace AccessibleArena.Core.Models
         public static string ChooseXAtMax => L.Get("ChooseX_AtMax");
         public static string ChooseXAtMin => L.Get("ChooseX_AtMin");
         public static string ChooseXCannotSubmit => L.Get("ChooseX_CannotSubmit");
+        public static string ChooseXPageHint => L.Get("ChooseX_PageHint");
+        /// <summary>The payment step has no automatic payment: usually not enough mana.</summary>
+        public static string NoAutoPayment => L.Get("NoAutoPayment");
 
         // ===========================================
         // SPINNER NAVIGATOR (counter distribution)

@@ -661,7 +661,8 @@ DuelNavigator delegates to specialized sub-navigators for different game phases:
 - Polls for active `View_ChooseXInterface` with active `_root` every 100ms
 - Up/Down adjusts value by 1, PageUp/PageDown by 5
 - Enter/Space submits, Backspace cancels, Tab re-announces current value
-- Announces min/max limits when arrow buttons are disabled
+- Announces min/max limits from the game workflow (`_current`, `_min`, `_max`); the game's arrows stay enabled at the limits
+- X spells have a huge placeholder maximum, never the affordable X. `ManaPaymentProbe` announces the payment step without automatic payment instead
 - Deactivates CardInfoNavigator on entry to prevent Up/Down arrow conflicts
 - Reflection-cached fields: `_root`, `_upArrowButton`, `_downArrowButton`, `_upFiveArrowButton`, `_downFiveArrowButton`, `_buttonLabel`, `_confirmationButton`
 

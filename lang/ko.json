@@ -1159,6 +1159,8 @@
   "ChooseX_AtMax": "최대값 도달",
   "ChooseX_AtMin": "최소값 도달",
   "ChooseX_CannotSubmit": "현재 값을 제출할 수 없습니다",
+  "ChooseX_PageHint": "Page Up/Page Down: 5씩 증감",
+  "NoAutoPayment": "자동 지불에 필요한 마나가 부족합니다.",
   "ChooseXHint": "위/아래로 조정, Enter로 확인, Backspace로 취소",
   "Spinner_Entry_Format": "{0} 분배. {1}: {2}. 좌/우로 이동, 위/아래로 조정, Enter로 확인",
   "SpinnerHint": "좌/우로 이동, 위/아래로 조정, Enter로 확인",

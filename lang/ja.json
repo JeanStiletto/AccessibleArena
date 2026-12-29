@@ -1159,6 +1159,8 @@
   "ChooseX_AtMax": "最大値に達しました",
   "ChooseX_AtMin": "最小値に達しました",
   "ChooseX_CannotSubmit": "現在の値を送信できません",
+  "ChooseX_PageHint": "Page Up/Page Down: 5ずつ増減",
+  "NoAutoPayment": "自動支払いに必要なマナが足りません。",
   "ChooseXHint": "上下で調整、Enterで確定、Backspaceでキャンセル",
   "Spinner_Entry_Format": "{0}を配分。{1}: {2}。左右で移動、上下で調整、Enterで確定",
   "SpinnerHint": "左右で移動、上下で調整、Enterで確定",

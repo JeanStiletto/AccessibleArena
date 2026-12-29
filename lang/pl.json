@@ -1159,6 +1159,8 @@
   "ChooseX_AtMax": "Osiągnięto maksimum",
   "ChooseX_AtMin": "Osiągnięto minimum",
   "ChooseX_CannotSubmit": "Nie można zatwierdzić bieżącej wartości",
+  "ChooseX_PageHint": "Page Up/Page Down: plus lub minus 5",
+  "NoAutoPayment": "Za mało many do automatycznej płatności.",
   "ChooseXHint": "Góra/Dół aby dostosować, Enter aby potwierdzić, Backspace aby anulować",
   "Spinner_Entry_Format": "Rozdziel {0}. {1}: {2}. Lewo/Prawo nawigacja, Góra/Dół regulacja, Enter potwierdź",
   "SpinnerHint": "Lewo/Prawo nawigacja, Góra/Dół regulacja, Enter potwierdź",

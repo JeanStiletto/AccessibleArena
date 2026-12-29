@@ -1161,6 +1161,8 @@
   "ChooseX_AtMax": "Maximum reached",
   "ChooseX_AtMin": "Minimum reached",
   "ChooseX_CannotSubmit": "Cannot submit current value",
+  "ChooseX_PageHint": "Page Up/Page Down: plus or minus 5",
+  "NoAutoPayment": "Not enough mana for automatic payment.",
   "ChooseXHint": "Up/Down to adjust, Enter to confirm, Backspace to cancel",
   "Spinner_Entry_Format": "Distribute {0}. {1}: {2}. Left/Right to navigate, Up/Down to adjust, Enter to confirm",
   "SpinnerHint": "Left/Right to navigate, Up/Down to adjust, Enter to confirm",

@@ -1159,6 +1159,8 @@
   "ChooseX_AtMax": "Maximum atteint",
   "ChooseX_AtMin": "Minimum atteint",
   "ChooseX_CannotSubmit": "Impossible d'envoyer la valeur actuelle",
+  "ChooseX_PageHint": "Page précédente/Page suivante : plus ou moins 5",
+  "NoAutoPayment": "Pas assez de mana pour le paiement automatique.",
   "ChooseXHint": "Haut/Bas pour ajuster, Entrée pour confirmer, Retour arrière pour annuler",
   "Spinner_Entry_Format": "Distribuer {0}. {1}: {2}. Gauche/Droite pour naviguer, Haut/Bas pour ajuster, Entrée pour confirmer",
   "SpinnerHint": "Gauche/Droite pour naviguer, Haut/Bas pour ajuster, Entrée pour confirmer",

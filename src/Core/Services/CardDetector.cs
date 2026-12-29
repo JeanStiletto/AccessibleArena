@@ -710,6 +710,9 @@ namespace AccessibleArena.Core.Services
         {
             if (string.IsNullOrEmpty(text)) return text;
 
+            // Symbols shown side by side ("{4}{U}{U}") would run together as words
+            text = Regex.Replace(text, @"(<sprite=[^>]*>)(?=<sprite=)", "$1, ");
+
             // Replace sprite tags with readable mana names
             text = Regex.Replace(text, @"<sprite=[^>]*name=""([^""]+)""[^>]*>", match =>
             {

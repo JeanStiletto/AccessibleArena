@@ -1159,6 +1159,8 @@
   "ChooseX_AtMax": "已达最大值",
   "ChooseX_AtMin": "已达最小值",
   "ChooseX_CannotSubmit": "无法提交当前值",
+  "ChooseX_PageHint": "Page Up/Page Down：加减5",
+  "NoAutoPayment": "法术力不足，无法自动支付。",
   "ChooseXHint": "上/下调整，Enter确认，Backspace取消",
   "Spinner_Entry_Format": "分配 {0}。{1}: {2}。左/右导航，上/下调整，回车确认",
   "SpinnerHint": "左/右导航，上/下调整，回车确认",

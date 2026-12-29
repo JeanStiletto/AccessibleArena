@@ -53,6 +53,7 @@
         ZoneNavigator.cs         - Zone navigation in duel (C/B/G/X/S + arrows)
         BattlefieldNavigator.cs  - Battlefield row navigation (B/A/R keys)
         DuelAnnouncer.cs         - Game event announcements via Harmony
+        ManaPaymentProbe.cs - Recognises a payment step the game offers no automatic payment for
         HotHighlightNavigator.cs - Unified Tab navigation for playable cards, targets, AND selection mode
         CombatNavigator.cs       - Combat phase navigation (declare attackers/blockers)
         PlayerPortraitNavigator.cs - Player info zone (V key, life/timer/emotes)

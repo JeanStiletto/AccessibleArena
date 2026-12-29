@@ -1159,6 +1159,8 @@
   "ChooseX_AtMax": "Máximo alcanzado",
   "ChooseX_AtMin": "Mínimo alcanzado",
   "ChooseX_CannotSubmit": "No se puede enviar el valor actual",
+  "ChooseX_PageHint": "Re Pág/Av Pág: más o menos 5",
+  "NoAutoPayment": "No hay suficiente maná para el pago automático.",
   "ChooseXHint": "Arriba/Abajo para ajustar, Enter para confirmar, Retroceso para cancelar",
   "Spinner_Entry_Format": "Distribuir {0}. {1}: {2}. Izquierda/Derecha para navegar, Arriba/Abajo para ajustar, Enter para confirmar",
   "SpinnerHint": "Izquierda/Derecha para navegar, Arriba/Abajo para ajustar, Enter para confirmar",

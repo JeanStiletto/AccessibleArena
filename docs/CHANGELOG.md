@@ -27,6 +27,11 @@ All notable changes to Accessible Arena.
 - In that window only Up/Down switch the zone; Left/Right go straight to the zone's cards.
 - In the same window, Shift+Tab now continues from the card you moved to with Left/Right, not from the button you were on before.
 - When you look at another zone while a card asks you to choose, Tab now returns to the option you were on instead of skipping to the next one.
+- When the game cannot pay a spell automatically, the mod now says so, reads the cost and says that Backspace cancels.
+- When choosing X, "maximum" and "minimum" are now announced only at the real limits.
+- Choosing 0 for X now says that the game asks for a second confirmation.
+- Several mana symbols in a row are now read separately in prompts and on buttons.
+- Players offered as targets are now read in your language.
 
 <h3>Details</h3>
 
@@ -94,6 +99,18 @@ All notable changes to Accessible Arena.
 **Duel - returning to a choice:**
 
 - While a card offers a choice, for example the two modes of Abrade, you can look at the battlefield or another zone and come back with Tab. That Tab also moved one option further, so the option you had left was skipped. The first Tab now only returns and reads that option. After that, Tab and Left/Right move through the options as before.
+
+**Duel - X spells and missing mana:**
+
+- The game lets you choose any X, even one you cannot pay, and shows no maximum. The problem only appears after the target: the button for automatic payment is missing and only Cancel is left. The mod said nothing there. It now reads "Not enough mana for automatic payment", the game's own text with the cost, and that Backspace cancels. This also covers other mana costs the game cannot pay automatically. Paying by hand can still work in rare cases.
+- In the X window the mod waited for the game's arrows to be disabled, but they stay enabled at the limits. So "Maximum reached" was missing at the maximum, and Page Up could say it at 0 when the range was small. The limits now come from the game's own values.
+- Enter on a number the game does not allow said "Confirmed". It now says that the value cannot be submitted. For 0 the game can ask again; the mod now says so instead of "Confirmed".
+- The Page Up/Page Down hint was always English.
+- Mana symbols next to each other ran together, for example "Pay 3Blue". They are now separated: "Pay 3, Blue".
+
+**Duel - players as targets:**
+
+- Tab read a player you can target as "You, player" with the English word "player" in every language. It now uses the translated word.
 
 ## v1.7.1
 

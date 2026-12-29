@@ -63,6 +63,9 @@ namespace AccessibleArena.Core.Services
         // Track prompt button text to announce when meaningful choices appear
         private string _lastPromptButtonText;
 
+        // The payment step the game offers no automatic payment for, while it is on screen
+        private object _unpaidWorkflow;
+
         // Prompt instruction last spoken by the button monitor or the selection-mode entry,
         // so the other one does not repeat it. Cleared when the prompt buttons go away.
         private string _lastSpokenInstruction;
@@ -197,6 +200,7 @@ namespace AccessibleArena.Core.Services
             _opponentIndex = -1;
             _lastItemZone = null;
             _lastPromptButtonText = null;
+            _unpaidWorkflow = null;
             _combatPhaseDefaultButtonText = null;
             _cachedAvatarViews.Clear();
             PhaseSkipGuard.Reset();
@@ -412,8 +416,9 @@ namespace AccessibleArena.Core.Services
                     return true;
                 }
 
-                // 3. No highlights and only primary button = Cancel (e.g. 0 lands to pay)
-                if (_items.Count == 0)
+                // 3. No highlights and only primary button = Cancel (e.g. 0 lands to pay).
+                // At a payment step without automatic payment that button is always Cancel.
+                if (_items.Count == 0 || _unpaidWorkflow != null)
                 {
                     var primaryButton = FindPrimaryButton();
                     if (primaryButton != null && IsButtonVisible(primaryButton))
@@ -1153,7 +1158,7 @@ namespace AccessibleArena.Core.Services
                 int total = _items.Count;
                 string name = item.IsOpponent ? Strings.Opponent : Strings.You;
                 string pos = Strings.PositionOf(position, total, force: true);
-                _announcer.Announce($"{name}, player" + (pos != "" ? $", {pos}" : ""), AnnouncementPriority.High);
+                _announcer.Announce($"{name}, {Strings.PlayerType}" + (pos != "" ? $", {pos}" : ""), AnnouncementPriority.High);
                 _zoneNavigator.SetCurrentZone(ZoneType.Hand, "HotHighlightNavigator");
                 _lastItemZone = "Player";
                 return;
@@ -1623,6 +1628,34 @@ namespace AccessibleArena.Core.Services
             Log.Msg("HotHighlightNavigator", $"Added prompt buttons: '{primaryText}' and '{secondaryText}'");
         }
 
+        private const string CancelButtonLocKey = "DuelScene/ClientPrompt/ClientPrompt_Button_Cancel";
+
+        /// <summary>
+        /// Announces a payment step the game offers no automatic payment for, once per step, with
+        /// the game's own prompt ("Pay ...") for the cost.
+        /// </summary>
+        private void MonitorManaPayment()
+        {
+            var workflow = CardPlayVerifier.GetCurrentInteraction();
+            if (!ManaPaymentProbe.HasNoAutoPayment(workflow, out bool canCancel))
+            {
+                _unpaidWorkflow = null;
+                return;
+            }
+            if (ReferenceEquals(workflow, _unpaidWorkflow)) return;
+            _unpaidWorkflow = workflow;
+
+            string message = Strings.NoAutoPayment;
+            string cost = GetPromptInstructionText();
+            if (!string.IsNullOrEmpty(cost))
+                message += $" {cost}";
+            if (canCancel)
+                message += $" {Strings.BackspaceAction(UITextExtractor.ResolveLocKey(CancelButtonLocKey))}";
+
+            _announcer.Announce(message, AnnouncementPriority.High);
+            _lastPromptAnnounceTime = UnityEngine.Time.time;
+        }
+
         private const string DeclineButtonLocKey = "DuelScene/ClientPrompt/ClientPrompt_Button_Decline";
 
         /// <summary>
@@ -1636,6 +1669,8 @@ namespace AccessibleArena.Core.Services
         public void MonitorPromptButtons(float timeSincePhaseChange, bool isInCombatPhase)
         {
             if (!_isActive) return;
+
+            MonitorManaPayment();
 
             string currentText = null;
 
