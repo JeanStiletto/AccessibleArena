@@ -612,6 +612,14 @@ namespace AccessibleArena.Core.Services
             => _browserInfo?.BrowserType == BrowserDetector.BrowserTypeYesNo && !_isMutate;
 
         /// <summary>
+        /// Browsers whose confirm and cancel sit in scaffold slots ("2Button_Left/Right") that no
+        /// name pattern matches: Mutate Yes/No and the mode picker of modal spells
+        /// (RepeatSelection). Only the provider's logical keys tell which button is which; the
+        /// duel-level prompt buttons behind the browser do nothing for it.
+        /// </summary>
+        private bool UsesProviderButtons => _isMutate || _browserInfo?.BrowserType == "RepeatSelection";
+
+        /// <summary>
         /// Clicks the confirm/primary button.
         /// </summary>
         private void ClickConfirmButton()
@@ -702,11 +710,11 @@ namespace AccessibleArena.Core.Services
                 }
             }
 
-            // Mutate Yes/No (BrowserScaffold_YesNo_Mutate_…): route through the provider's
-            // logical "DoneButton" (resolves to 2Button_Right = Yes). Falling through to
+            // Mutate Yes/No (BrowserScaffold_YesNo_Mutate_…) and the mode picker: route through the provider's
+            // logical "DoneButton" (for Mutate it resolves to 2Button_Right = Yes). Falling through to
             // PromptButton_Primary clicks the duel-level pass button instead, leaving the
             // browser stuck — see GitHub #88.
-            if (_isMutate && TryClickProviderLogicalButton("DoneButton", "BrowserConfirm"))
+            if (UsesProviderButtons && TryClickProviderLogicalButton("DoneButton", "BrowserConfirm"))
             {
                 _announcer.Announce(Strings.Confirmed, AnnouncementPriority.Normal);
                 BrowserDetector.InvalidateCache();
@@ -763,7 +771,7 @@ namespace AccessibleArena.Core.Services
             // their buttons are choices, not confirm/cancel, and the global PromptButtons
             // would click unrelated duel phase buttons (observed: clicked duel-level "Cancel"
             // during an activated-ability cost-payment SelectCards prompt).
-            if (!(_browserInfo?.IsOptionalAction == true) && !_isChoiceList && !_isSelectGroup && !_isHighlightFilteredBrowser && !_isMutate && TryClickPromptButton(BrowserDetector.PromptButtonPrimaryPrefix, out clickedLabel))
+            if (!(_browserInfo?.IsOptionalAction == true) && !_isChoiceList && !_isSelectGroup && !_isHighlightFilteredBrowser && !UsesProviderButtons && TryClickPromptButton(BrowserDetector.PromptButtonPrimaryPrefix, out clickedLabel))
             {
                 // PromptButton_Primary is a duel-level button (pass/submit), not browser-internal.
                 // Clicking it advances the game, which will destroy the scaffold.
@@ -840,9 +848,9 @@ namespace AccessibleArena.Core.Services
                 }
             }
 
-            // Mutate Yes/No: route through the provider's logical "CancelButton"
+            // Mutate Yes/No and the mode picker: route through the provider's logical "CancelButton"
             // (resolves to 2Button_Left = No). Same reason as ClickConfirmButton — see #88.
-            if (_isMutate && TryClickProviderLogicalButton("CancelButton", "BrowserCancel"))
+            if (UsesProviderButtons && TryClickProviderLogicalButton("CancelButton", "BrowserCancel"))
             {
                 _announcer.Announce(Strings.Cancelled, AnnouncementPriority.Normal);
                 BrowserDetector.InvalidateCache();
@@ -880,7 +888,7 @@ namespace AccessibleArena.Core.Services
 
             // Third priority: PromptButton_Secondary
             // Skip for OptionalAction, choice-list, SelectCards, Mutate — would click unrelated duel phase buttons
-            if (!(_browserInfo?.IsOptionalAction == true) && !_isChoiceList && !_isSelectGroup && !_isHighlightFilteredBrowser && !_isMutate && TryClickPromptButton(BrowserDetector.PromptButtonSecondaryPrefix, out clickedLabel))
+            if (!(_browserInfo?.IsOptionalAction == true) && !_isChoiceList && !_isSelectGroup && !_isHighlightFilteredBrowser && !UsesProviderButtons && TryClickPromptButton(BrowserDetector.PromptButtonSecondaryPrefix, out clickedLabel))
             {
                 _announcer.Announce(clickedLabel, AnnouncementPriority.Normal);
                 BrowserDetector.InvalidateCache(); // Force re-detection on next Update
