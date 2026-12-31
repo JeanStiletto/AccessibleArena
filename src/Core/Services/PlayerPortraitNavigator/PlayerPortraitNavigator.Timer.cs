@@ -322,6 +322,24 @@ namespace AccessibleArena.Core.Services
         }
 
         /// <summary>
+        /// Seconds left on the local player's turn timer, also when it is no longer running,
+        /// or null if there is none. Can be negative once the time is up.
+        /// </summary>
+        public float? GetLocalTurnTimeRemaining()
+        {
+            var ltw = _localLowTimeWarning;
+            if (ltw == null || !_ltwCache.EnsureInitialized(ltw.GetType())) return null;
+            var lh = _ltwCache.Handles;
+            if (!_mtgTimerCache.EnsureInitialized(lh.ActiveTimer.FieldType)) return null;
+
+            var activeTimer = lh.ActiveTimer.GetValue(ltw);
+            if (activeTimer == null) return null;
+
+            return (float)_mtgTimerCache.Handles.RemainingTime.GetValue(activeTimer)
+                - (float)lh.TimeRunning.GetValue(ltw);
+        }
+
+        /// <summary>
         /// Formats seconds into a localized "X minutes Y seconds" for screen reader.
         /// </summary>
         private static string FormatSecondsToReadable(float totalSeconds)

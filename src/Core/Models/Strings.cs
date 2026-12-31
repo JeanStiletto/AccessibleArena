@@ -730,6 +730,7 @@ namespace AccessibleArena.Core.Models
         public static string TimerOpponentRopeAnnounce(string timerText, int timeouts) =>
             L.Format("Timer_Opponent_Rope_Format", timerText, Timeouts(timeouts));
         public static string TimerNoTimeLeft => L.Get("Timer_NoTimeLeft");
+        public static string TimerServerActed => L.Get("Timer_ServerActed");
         public static string TimerMinutes(int count) => L.Plural(count, "Timer_Minutes");
         public static string TimerSeconds(int count) => L.Plural(count, "Timer_Seconds");
         public static string TimerMinutesSeconds(int minutes, int seconds) =>

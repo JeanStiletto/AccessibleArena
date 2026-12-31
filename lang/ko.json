@@ -194,6 +194,7 @@
   "Timer_Rope_Format": "턴 타이머: {0}, {1}",
   "Timer_Opponent_Rope_Format": "상대방 턴 타이머: {0}, {1}",
   "Timer_NoTimeLeft": "시간 없음",
+  "Timer_ServerActed": "시간이 다 되었습니다. 게임이 대신 진행했습니다",
   "Timer_Minutes_One": "{0}분",
   "Timer_Minutes_Few": "{0}분",
   "Timer_Minutes_Format": "{0}분",

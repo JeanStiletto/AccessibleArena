@@ -194,6 +194,7 @@
   "Timer_Rope_Format": "ターンタイマー: {0}、{1}",
   "Timer_Opponent_Rope_Format": "対戦相手のターンタイマー: {0}、{1}",
   "Timer_NoTimeLeft": "時間切れ",
+  "Timer_ServerActed": "時間切れです。ゲームが代わりに操作しました",
   "Timer_Minutes_One": "{0}分",
   "Timer_Minutes_Few": "{0}分",
   "Timer_Minutes_Format": "{0}分",

@@ -194,6 +194,7 @@
   "Timer_Rope_Format": "Таймер хода: {0}, {1}",
   "Timer_Opponent_Rope_Format": "Таймер хода оппонента: {0}, {1}",
   "Timer_NoTimeLeft": "время вышло",
+  "Timer_ServerActed": "Время вышло. Игра сделала ход за вас",
   "Timer_Minutes_One": "{0} минута",
   "Timer_Minutes_Few": "{0} минуты",
   "Timer_Minutes_Format": "{0} минут",

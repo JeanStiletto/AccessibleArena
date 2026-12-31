@@ -145,6 +145,28 @@ namespace AccessibleArena.Core.Services
             AnnounceToLog(message, AnnouncementPriority.High);
         }
 
+        // The game itself treats a turn timer at 0.5 seconds as expired; the rest is latency
+        private const float TurnTimeUpThreshold = 1f;
+
+        private PlayerPortraitNavigator _portraitNavigator;
+        public void SetPortraitNavigator(PlayerPortraitNavigator navigator) => _portraitNavigator = navigator;
+
+        /// <summary>
+        /// Called from TimerPatch when the server answered a request in the player's place.
+        /// Always logged; announced only if the player's turn time is up.
+        /// </summary>
+        public void OnServerActedForPlayer(string action)
+        {
+            if (!_isActive) return;
+
+            float? remaining = _portraitNavigator?.GetLocalTurnTimeRemaining();
+            string remainingText = remaining?.ToString("F1", System.Globalization.CultureInfo.InvariantCulture) ?? "none";
+            Log.Msg("DuelAnnouncer", $"Server acted for player: action={action}, turnTimeRemaining={remainingText}, phase={CurrentPhase}, userTurn={IsUserTurn}");
+
+            if (remaining <= TurnTimeUpThreshold)
+                AnnounceToLog(Strings.TimerServerActed, AnnouncementPriority.High);
+        }
+
         /// <summary>
         /// Yields active CDC child GameObjects from a cached holder.
         /// Reads live children each call - no stale card data.

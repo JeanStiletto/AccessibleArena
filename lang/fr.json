@@ -194,6 +194,7 @@
   "Timer_Rope_Format": "Chrono de tour : {0}, {1}",
   "Timer_Opponent_Rope_Format": "Chrono de tour adverse : {0}, {1}",
   "Timer_NoTimeLeft": "plus de temps",
+  "Timer_ServerActed": "Temps écoulé. Le jeu a agi à votre place",
   "Timer_Minutes_One": "{0} minute",
   "Timer_Minutes_Few": "{0} minutes",
   "Timer_Minutes_Format": "{0} minutes",

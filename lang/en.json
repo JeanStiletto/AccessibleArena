@@ -194,6 +194,7 @@
   "Timer_Rope_Format": "Turn timer: {0}, {1}",
   "Timer_Opponent_Rope_Format": "Opponent turn timer: {0}, {1}",
   "Timer_NoTimeLeft": "no time",
+  "Timer_ServerActed": "Time is up. The game acted for you",
   "Timer_Minutes_One": "{0} minute",
   "Timer_Minutes_Few": "{0} minutes",
   "Timer_Minutes_Format": "{0} minutes",

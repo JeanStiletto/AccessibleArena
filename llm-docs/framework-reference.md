@@ -76,9 +76,9 @@ Located at `<game>/MTGA_Data/Managed/`:
 - **Blocks:** Arrow keys during input field editing, Tab from EventSystem, Submit on toggles/dropdowns
 
 ### TimerPatch
-- **Target:** `GameManager.Update_TimerNotification` (MTGA duel timer)
+- **Targets:** `TimeoutNotificationHandler.Handle`, `EdictalUpdateHandler.Handle`
 - **Type:** Postfix (read-only)
-- **Purpose:** Forwards timer-notification state changes so the mod can announce timeout warnings
+- **Purpose:** Announces used timeouts, and server actions taken in the player's place once the turn time is up
 
 ## Decompilation
 

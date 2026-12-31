@@ -194,6 +194,7 @@
   "Timer_Rope_Format": "Zugtimer: {0}, {1}",
   "Timer_Opponent_Rope_Format": "Gegner-Zugtimer: {0}, {1}",
   "Timer_NoTimeLeft": "keine Zeit",
+  "Timer_ServerActed": "Zeit abgelaufen. Das Spiel hat für dich gehandelt",
   "Timer_Minutes_One": "{0} Minute",
   "Timer_Minutes_Few": "{0} Minuten",
   "Timer_Minutes_Format": "{0} Minuten",

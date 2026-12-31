@@ -7,12 +7,17 @@ All notable changes to Accessible Arena.
 <h3>Overview</h3>
 
 - Tab now also offers "Resolve All" when you have a card you could use.
+- When your time runs out and the game acts for you, the mod now says so.
 
 <h3>Details</h3>
 
 **Duel - Resolve All:**
 
 - With several abilities on the stack, Tab offered "Resolve" and "Resolve All" only if no card was highlighted. A single usable permanent was enough to hide both buttons, so a long chain of triggers had to be resolved one by one. "Resolve All" now comes after the cards in the Tab order; Space still resolves a single one.
+
+**Duel - time runs out:**
+
+- When your turn time is up and no timeouts are left, the server answers in your place: it passes your main phase and can also submit your attackers, so the rest of the turn is over within a moment. The mod only read the phases that followed, so the skip seemed to come from nowhere. It now says once that the time is up and the game acted for you. Every such server action is also written to the log with the remaining turn time.
 
 ## v1.7.2
 

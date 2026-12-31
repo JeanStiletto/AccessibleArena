@@ -194,6 +194,7 @@
   "Timer_Rope_Format": "Temporizador de turno: {0}, {1}",
   "Timer_Opponent_Rope_Format": "Temporizador de turno del oponente: {0}, {1}",
   "Timer_NoTimeLeft": "sin tiempo",
+  "Timer_ServerActed": "Se acabó el tiempo. El juego ha actuado por ti",
   "Timer_Minutes_One": "{0} minuto",
   "Timer_Minutes_Few": "{0} minutos",
   "Timer_Minutes_Format": "{0} minutos",

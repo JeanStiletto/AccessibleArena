@@ -194,6 +194,7 @@
   "Timer_Rope_Format": "回合计时器：{0}，{1}",
   "Timer_Opponent_Rope_Format": "对手回合计时器：{0}，{1}",
   "Timer_NoTimeLeft": "时间已用完",
+  "Timer_ServerActed": "时间已用完。游戏已代你操作",
   "Timer_Minutes_One": "{0}分钟",
   "Timer_Minutes_Few": "{0}分钟",
   "Timer_Minutes_Format": "{0}分钟",

@@ -194,6 +194,7 @@
   "Timer_Rope_Format": "Timer tury: {0}, {1}",
   "Timer_Opponent_Rope_Format": "Timer tury przeciwnika: {0}, {1}",
   "Timer_NoTimeLeft": "brak czasu",
+  "Timer_ServerActed": "Czas minął. Gra wykonała ruch za ciebie",
   "Timer_Minutes_One": "{0} minuta",
   "Timer_Minutes_Few": "{0} minuty",
   "Timer_Minutes_Format": "{0} minut",

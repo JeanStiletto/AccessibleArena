@@ -106,6 +106,9 @@ namespace AccessibleArena.Core.Services
             // Connect DuelAnnouncer to BattlefieldNavigator for dirty marking on zone changes
             _duelAnnouncer.SetBattlefieldNavigator(_battlefieldNavigator);
 
+            // Connect DuelAnnouncer to PlayerPortraitNavigator for the remaining turn time
+            _duelAnnouncer.SetPortraitNavigator(_portraitNavigator);
+
             // Connect ZoneNavigator to CombatNavigator for attacker state announcements
             _zoneNavigator.SetCombatNavigator(_combatNavigator);
 

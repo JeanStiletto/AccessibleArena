@@ -194,6 +194,7 @@
   "Timer_Rope_Format": "Timer di turno: {0}, {1}",
   "Timer_Opponent_Rope_Format": "Timer di turno avversario: {0}, {1}",
   "Timer_NoTimeLeft": "tempo esaurito",
+  "Timer_ServerActed": "Tempo scaduto. Il gioco ha agito al posto tuo",
   "Timer_Minutes_One": "{0} minuto",
   "Timer_Minutes_Few": "{0} minuti",
   "Timer_Minutes_Format": "{0} minuti",
