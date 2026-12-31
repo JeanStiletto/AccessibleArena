@@ -718,6 +718,8 @@ namespace AccessibleArena.Core.Services
                 .ThenBy(i => i.GameObject?.transform.position.x ?? 0)
                 .ToList();
 
+            AppendResolveAllButton();
+
             if (logThisPass || _items.Count > 0)
                 Log.Nav("HotHighlightNavigator", $"Found {_items.Count} highlighted items");
             _lastDiscoveryCount = _items.Count;
@@ -773,6 +775,8 @@ namespace AccessibleArena.Core.Services
             // Prompt buttons if empty
             if (_items.Count == 0)
                 DiscoverPromptButtons();
+            else
+                AppendResolveAllButton();
 
             Log.Nav("HotHighlightNavigator", $"Stable refresh: {_items.Count} items ({survivingIds.Count} kept, {newCount} new)");
 
@@ -1626,6 +1630,41 @@ namespace AccessibleArena.Core.Services
             });
 
             Log.Msg("HotHighlightNavigator", $"Added prompt buttons: '{primaryText}' and '{secondaryText}'");
+        }
+
+        /// <summary>
+        /// Puts Resolve All behind the highlighted cards while the game offers it. Resolve
+        /// itself is left out: Space presses it from any card.
+        /// </summary>
+        private void AppendResolveAllButton()
+        {
+            if (_items.Count == 0 || _items.Any(i => i.IsPromptButton)) return;
+
+            var button = FindSecondaryButton();
+            if (!IsResolveAllButton(button) || !IsButtonVisible(button)) return;
+
+            string text = GetButtonTextWithMana(button);
+            if (string.IsNullOrEmpty(text)) return;
+
+            _items.Add(new HighlightedItem
+            {
+                GameObject = button,
+                Name = text,
+                Zone = "Button",
+                IsPromptButton = true
+            });
+            Log.Msg("HotHighlightNavigator", $"Added prompt button behind cards: '{text}'");
+        }
+
+        /// <summary>
+        /// True if the game tagged this prompt button (StyledButton.Tag) as Resolve All.
+        /// </summary>
+        private static bool IsResolveAllButton(GameObject button)
+        {
+            if (button == null) return false;
+            var styledButton = button.GetComponent<Selectable>();
+            if (styledButton == null) return false;
+            return styledButton.GetType().GetProperty("Tag", PublicInstance)?.GetValue(styledButton)?.ToString() == "ResolveAll";
         }
 
         /// <summary>

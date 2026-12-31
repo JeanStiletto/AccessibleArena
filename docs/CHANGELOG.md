@@ -2,6 +2,18 @@
 
 All notable changes to Accessible Arena.
 
+## v1.7.3
+
+<h3>Overview</h3>
+
+- Tab now also offers "Resolve All" when you have a card you could use.
+
+<h3>Details</h3>
+
+**Duel - Resolve All:**
+
+- With several abilities on the stack, Tab offered "Resolve" and "Resolve All" only if no card was highlighted. A single usable permanent was enough to hide both buttons, so a long chain of triggers had to be resolved one by one. "Resolve All" now comes after the cards in the Tab order; Space still resolves a single one.
+
 ## v1.7.2
 
 <h3>Overview</h3>
